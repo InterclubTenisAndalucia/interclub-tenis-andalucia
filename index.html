@@ -546,7 +546,7 @@
       --ease-out: ease-out;
       --ease-spring: ease-out;
     }
-    .nav-links .mobile-club-access { display: none; }
+    .nav-links .club-access { color: var(--gold-soft); }
     .clubs-tools { display: grid; flex: none; grid-template-columns: minmax(0,1fr); justify-content: stretch; margin-top: 16px; }
     .clubs-tools .search-wrap { min-width: 0; }
     .club-results { margin: 10px 0 0; }
@@ -559,7 +559,7 @@
     .reading-progress span { display: block; height: 100%; background: var(--gold); transform-origin: left; }
     .back-to-top { position: fixed; right: 16px; bottom: 16px; z-index: 15; display: grid; place-items: center; width: 42px; height: 42px; color: var(--gold-soft); background: var(--forest); border: 1px solid var(--gold); }
     .back-to-top[hidden] { display: none; }
-    @media (max-width: 700px) { .nav-links .mobile-club-access { display: block; } }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
@@ -576,9 +576,9 @@
         <a href="#clasificacion">Clasificación</a>
         <a href="#enfrentamientos">Enfrentamientos</a>
         <a href="#clubes">Clubes</a>
-        <a class="mobile-club-access" href="admin.html">Acceso a clubes</a>
+        <a class="club-access" href="admin.html">Acceso a clubes</a>
       </nav>
-      <a class="nav-action" href="admin.html">Acceso a clubes ↗</a>
+      <a class="nav-action" href="#clasificacion">Ver la competición ↗</a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">☰</button>
     </div>
     <div class="reading-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
@@ -589,7 +589,7 @@
       <div class="wrap hero-inner">
         <div>
           <div class="eyebrow hero-kicker">XV edición · Andalucía</div>
-          <h1 id="hero-title">Interclub<br><span>Tenis</span><br>Andalucía</h1>
+          <h1 id="hero-title">Andalucía<br><span>juega.</span><br>Un solo<br>Interclub.</h1>
           <p class="hero-copy">La competición donde los pueblos se encuentran en la pista. Tres partidos, una misma camiseta y la ilusión de ver campeón a tu localidad.</p>
           <div class="hero-cta">
             <a class="button button-gold" href="#clasificacion">Descubrir la competición ↗</a>
@@ -611,7 +611,7 @@
     </section>
 
     <div class="ticker" aria-label="Pueblos, clubes y tenis">
-      <div class="wrap ticker-line"><span>Interclub Tenis Andalucía</span><span>Clubes con identidad</span><span>Un solo Interclub</span><span>Tenis entre pueblos</span></div>
+      <div class="wrap ticker-line"><span>Andalucía juega</span><span>Clubes con identidad</span><span>Un solo Interclub</span><span>Tenis entre pueblos</span></div>
     </div>
     <div class="demo-strip">Cargando los datos oficiales…</div>
 
@@ -701,7 +701,7 @@
     <section class="identity" aria-labelledby="identity-heading">
       <div class="wrap identity-inner reveal">
         <div><div class="kicker">Andalucía late tenis</div><h2 id="identity-heading">La ilusión de ver campeón a <em>tu pueblo.</em></h2></div>
-        <p>Una competición hecha de clubes, amistad, esfuerzo y orgullo por los colores de cada localidad.</p>
+        <p>Una competición hecha de clubes, amistad, esfuerzo y orgullo por los colores de cada localidad. Andalucía juega. Un solo Interclub.</p>
       </div>
     </section>
 
@@ -1419,32 +1419,22 @@
       const isOpen = navigation.classList.toggle("is-open");
       menuToggle.setAttribute("aria-expanded",String(isOpen));
       menuToggle.setAttribute("aria-label",isOpen ? "Cerrar menú" : "Abrir menú");
+      menuToggle.textContent = isOpen ? "×" : "☰";
     });
     navigation.querySelectorAll("a").forEach(function(link) {
       link.addEventListener("click",function() {
         navigation.classList.remove("is-open");
         menuToggle.setAttribute("aria-expanded","false");
         menuToggle.setAttribute("aria-label","Abrir menú");
+        menuToggle.textContent = "☰";
       });
     });
-    if ("IntersectionObserver" in window) {
-      const navLinks = Array.from(navigation.querySelectorAll("a[href^='#']"));
-      const observedSections = navLinks.map(function(link) { return document.querySelector(link.getAttribute("href")); }).filter(Boolean);
-      const activeSectionObserver = new IntersectionObserver(function(entries) {
-        const activeEntry = entries.filter(function(entry) { return entry.isIntersecting; }).pop();
-        if (!activeEntry) return;
-        navLinks.forEach(function(link) {
-          if (link.getAttribute("href") === "#" + activeEntry.target.id) link.setAttribute("aria-current","location");
-          else link.removeAttribute("aria-current");
-        });
-      },{rootMargin:"-28% 0px -60% 0px",threshold:0});
-      observedSections.forEach(function(section) { activeSectionObserver.observe(section); });
-    }
     document.addEventListener("keydown",function(event) {
       if (event.key === "Escape" && navigation.classList.contains("is-open")) {
         navigation.classList.remove("is-open");
         menuToggle.setAttribute("aria-expanded","false");
         menuToggle.setAttribute("aria-label","Abrir menú");
+        menuToggle.textContent = "☰";
         menuToggle.focus();
       }
     });
