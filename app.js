@@ -1,0 +1,917 @@
+/* ============================================================
+   Interclub Tenis Andalucía · web oficial
+   Datos reales de Supabase + fichas, plantillas y jugadores.
+   ============================================================ */
+const state = {
+  clubs: [],
+  players: [],
+  playerFavorites: new Set(),
+  playerFavoritesOnly: false,
+  matches: [],
+  season: null,
+  live: false,
+  favorites: new Set(),
+  favoritesOnly: false,
+  search: "",
+  playerSearch: "",
+  playerClub: "all",
+  playerProvince: "all",
+  playerFedOnly: false,
+  playerLimit: 24,
+  activeClub: null,
+  rosterFilter: "all",
+  rosterSort: "name",
+  picked: [],
+  focusPlayer: null,
+  lastTrigger: null
+};
+
+const FAV_KEY = "interclub-oficial-favoritos-v1";
+const PLAYER_FAV_KEY = "interclub-jugadores-favoritos-v1";
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+function escapeHTML(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+}
+
+function normalize(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+function initials(name) {
+  return String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
+}
+
+function slug(value) {
+  return normalize(value).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function safeCrestURL(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "jvqgvdwbbqfoxmhxubkz.supabase.co" && url.pathname.startsWith("/storage/v1/object/public/club-crests/")
+      ? escapeHTML(url.href) : null;
+  } catch (error) { return null; }
+}
+
+function safePhotoURL(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "jvqgvdwbbqfoxmhxubkz.supabase.co" && url.pathname.startsWith("/storage/v1/object/public/player-photos/")
+      ? escapeHTML(url.href) : null;
+  } catch (error) { return null; }
+}
+
+function crestMarkup(club) {
+  if (club && club.crest) {
+    return '<span class="crest crest--photo"><img src="' + club.crest + '" alt="Escudo de ' + escapeHTML(club.name) + '" loading="lazy"></span>';
+  }
+  return '<span class="crest" aria-label="Escudo oficial pendiente">' + escapeHTML((club && (club.code || initials(club.name))) || "ITA") + '</span>';
+}
+
+/* --- Favoritos --- */
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    state.favorites = new Set(Array.isArray(saved) ? saved : []);
+  } catch (error) { state.favorites = new Set(); }
+}
+
+function saveFavorites() {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(state.favorites))); } catch (error) { /* sin almacenamiento */ }
+}
+
+function loadPlayerFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PLAYER_FAV_KEY) || "[]");
+    state.playerFavorites = new Set(Array.isArray(saved) ? saved : []);
+  } catch (error) { state.playerFavorites = new Set(); }
+}
+
+function isPlayerFavorite(id) { return state.playerFavorites.has(id); }
+
+function togglePlayerFavorite(id) {
+  if (!id) return;
+  if (state.playerFavorites.has(id)) state.playerFavorites.delete(id);
+  else state.playerFavorites.add(id);
+  try { localStorage.setItem(PLAYER_FAV_KEY, JSON.stringify(Array.from(state.playerFavorites))); } catch (error) { /* sin almacenamiento */ }
+  syncPlayerFavoriteButtons();
+  renderPlayers();
+  if (state.activeClub) renderRoster();
+  const player = state.players.find((item) => item.id === id);
+  showToast(state.playerFavorites.has(id)
+    ? (player ? player.name + " añadido a favoritos" : "Jugador añadido a favoritos")
+    : (player ? player.name + " quitado de favoritos" : "Jugador quitado de favoritos"));
+}
+
+function syncPlayerFavoriteButtons() {
+  $$("[data-player-fav]").forEach((button) => {
+    const id = button.getAttribute("data-player-fav");
+    const favorite = isPlayerFavorite(id);
+    button.setAttribute("aria-pressed", String(favorite));
+    button.textContent = favorite ? "★" : "☆";
+    const player = state.players.find((item) => item.id === id);
+    button.setAttribute("aria-label", (favorite ? "Quitar de favoritos a " : "Añadir a favoritos a ") + (player ? player.name : "este jugador"));
+  });
+  $$(".player-tile, .player-card-wrap").forEach((item) => {
+    const button = item.querySelector("[data-player-fav]");
+    item.classList.toggle("is-player-favorite", !!button && isPlayerFavorite(button.getAttribute("data-player-fav")));
+  });
+  const count = document.getElementById("player-fav-count");
+  if (count) count.textContent = String(state.playerFavorites.size);
+  const filter = document.getElementById("player-fav-filter");
+  if (filter) {
+    filter.setAttribute("aria-pressed", String(state.playerFavoritesOnly));
+    filter.classList.toggle("is-active", state.playerFavoritesOnly);
+  }
+}
+
+function isFavorite(name) { return state.favorites.has(name); }
+
+function toggleFavorite(name) {
+  if (state.favorites.has(name)) state.favorites.delete(name);
+  else state.favorites.add(name);
+  saveFavorites();
+  syncFavoriteButtons();
+  if (state.favoritesOnly) renderClubs();
+  const button = document.getElementById("fav-filter");
+  if (button) {
+    button.setAttribute("aria-pressed", String(state.favoritesOnly));
+    button.classList.toggle("is-active", state.favoritesOnly);
+  }
+  showToast(isFavorite(name) ? "Club añadido a favoritos" : "Club quitado de favoritos");
+}
+
+function syncFavoriteButtons() {
+  $$("[data-fav]").forEach((button) => {
+    const name = button.getAttribute("data-fav");
+    const favorite = isFavorite(name);
+    button.setAttribute("aria-pressed", String(favorite));
+    if (button.classList.contains("club-fav")) button.textContent = favorite ? "★" : "☆";
+    else if (button.classList.contains("club-dialog__fav")) button.textContent = favorite ? "★ En favoritos" : "☆ Favorito";
+  });
+  $$(".club-card").forEach((card) => card.classList.toggle("is-favorite", isFavorite(card.getAttribute("data-club"))));
+  const count = document.getElementById("fav-count");
+  if (count) count.textContent = String(state.favorites.size);
+  const filter = document.getElementById("fav-filter");
+  if (filter) {
+    filter.classList.toggle("is-active", state.favoritesOnly);
+    filter.setAttribute("aria-pressed", String(state.favoritesOnly));
+  }
+}
+
+/* --- Avisos --- */
+let toastTimer = null;
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2600);
+}
+
+/* --- Competición --- */
+function partResult(part) {
+  let home = 0;
+  let away = 0;
+  (part.sets || []).forEach((set) => {
+    if (set[0] > set[1]) home += 1;
+    else if (set[1] > set[0]) away += 1;
+  });
+  return { home: home, away: away, winner: home > away ? "home" : "away" };
+}
+
+function matchResult(match) {
+  let home = 0;
+  let away = 0;
+  (match.parts || []).forEach((part) => {
+    if (partResult(part).winner === "home") home += 1;
+    else away += 1;
+  });
+  return { home: home, away: away };
+}
+
+function makeStandings() {
+  const table = new Map();
+  state.clubs.forEach((club) => {
+    table.set(club.name, { club: club, points: 0, setsFor: 0, setsAgainst: 0, gamesFor: 0, gamesAgainst: 0 });
+  });
+  state.matches.forEach((match) => {
+    (match.parts || []).forEach((part) => {
+      const result = partResult(part);
+      const home = table.get(match.home);
+      const away = table.get(match.away);
+      if (!home || !away) return;
+      home.points += result.winner === "home" ? 1 : 0;
+      away.points += result.winner === "away" ? 1 : 0;
+      home.setsFor += result.home;
+      home.setsAgainst += result.away;
+      away.setsFor += result.away;
+      away.setsAgainst += result.home;
+      (part.sets || []).forEach((set) => {
+        home.gamesFor += set[0]; home.gamesAgainst += set[1];
+        away.gamesFor += set[1]; away.gamesAgainst += set[0];
+      });
+    });
+  });
+  return Array.from(table.values()).sort((a, b) =>
+    (b.points - a.points) ||
+    (b.setsFor - a.setsFor) ||
+    (a.setsAgainst - b.setsAgainst) ||
+    ((b.setsFor - b.setsAgainst) - (a.setsFor - a.setsAgainst)) ||
+    (b.gamesFor - a.gamesFor) ||
+    (a.gamesAgainst - b.gamesAgainst) ||
+    ((b.gamesFor - b.gamesAgainst) - (a.gamesFor - a.gamesAgainst))
+  );
+}
+
+function signed(value) { return value > 0 ? "+" + value : String(value); }
+
+function renderPodium(standings) {
+  const podium = document.getElementById("standings-podium");
+  if (!podium) return;
+  if (!state.matches.length) {
+    podium.innerHTML = "";
+    podium.setAttribute("aria-label", "Sin resultados que mostrar");
+    return;
+  }
+  const leaders = standings.slice(0, 3);
+  const topPoints = Math.max(1, leaders[0] ? leaders[0].points : 1);
+  podium.setAttribute("aria-label", "Tres primeras posiciones oficiales");
+  podium.innerHTML = leaders.map((item, index) => {
+    const club = item.club;
+    const progress = Math.round((item.points / topPoints) * 100);
+    return '<li class="podium-card podium-card--' + (index + 1) + '" aria-label="Puesto ' + (index + 1) + ': ' + escapeHTML(club.name) + ', ' + item.points + ' puntos"><div class="podium-place"><strong>' + String(index + 1).padStart(2, "0") + '</strong><span>' + (index === 0 ? "Líder" : "Puesto") + '</span></div><div class="podium-team">' + crestMarkup(club) + '<span><strong>' + escapeHTML(club.name) + '</strong><small>' + escapeHTML(club.town) + '</small></span></div><div><div class="podium-score"><strong>' + item.points + '</strong><span>puntos</span></div><div class="podium-meter" aria-hidden="true"><span style="width:' + progress + '%"></span></div></div></li>';
+  }).join("");
+}
+
+function renderStandings() {
+  const standings = makeStandings();
+  renderPodium(standings);
+  const table = document.querySelector(".standings-table");
+  if (table) table.classList.toggle("is-pending", !state.matches.length);
+  const rows = standings.map((item, index) => {
+    const club = item.club;
+    const setDiff = signed(item.setsFor - item.setsAgainst);
+    const gameDiff = signed(item.gamesFor - item.gamesAgainst);
+    const mobileStats = '<span class="standings-mobile-stats"><span>Sets + <b>' + item.setsFor + '</b></span><span>Sets − <b>' + item.setsAgainst + '</b></span><span>Dif. sets <b>' + setDiff + '</b></span><span>Juegos + <b>' + item.gamesFor + '</b></span><span>Juegos − <b>' + item.gamesAgainst + '</b></span><span>Dif. juegos <b>' + gameDiff + '</b></span></span>';
+    return '<tr><td class="rank">' + (state.matches.length ? String(index + 1).padStart(2, "0") : "—") + '</td><td><button type="button" class="club-name-cell club-name-btn" data-open-club="' + escapeHTML(club.name) + '">' + crestMarkup(club) + '<span><strong>' + escapeHTML(club.name) + '</strong><small>' + escapeHTML(club.town) + '</small>' + mobileStats + '</span></button></td><td class="points">' + item.points + '</td><td>' + item.setsFor + '</td><td>' + item.setsAgainst + '</td><td>' + setDiff + '</td><td>' + item.gamesFor + '</td><td>' + item.gamesAgainst + '</td><td>' + gameDiff + '</td></tr>';
+  }).join("");
+  document.getElementById("standings-rows").innerHTML = rows || '<tr><td colspan="9">Todavía no hay clubes que mostrar.</td></tr>';
+}
+
+function renderPart(part, index, match) {
+  const result = partResult(part);
+  const setLine = (part.sets || []).map((set) => set[0] + "–" + set[1]).join(" · ");
+  const winnerName = result.winner === "home" ? match.home : match.away;
+  const homePlayers = part.homePlayers || String((part.players || [])[0] || "").split(/\s*\/\s*/).filter(Boolean);
+  const awayPlayers = part.awayPlayers || String((part.players || [])[1] || "").split(/\s*\/\s*/).filter(Boolean);
+  return '<article class="part-card"><div class="part-label"><span>0' + (index + 1) + " / " + escapeHTML(part.type) + '</span><span>Mejor de 3 sets</span></div><div class="part-player"><span class="match-player-list">' + matchPlayersMarkup(homePlayers, match.home) + '</span><strong>' + result.home + '</strong></div><div class="part-player"><span class="match-player-list">' + matchPlayersMarkup(awayPlayers, match.away) + '</span><strong>' + result.away + '</strong></div><div class="part-sets">Sets: ' + escapeHTML(setLine) + '</div><div class="part-winner">Punto para ' + escapeHTML(winnerName) + '</div></article>';
+}
+
+function matchPlayersMarkup(names, clubName) {
+  return (names || []).map((rawName) => {
+    const name = String(rawName || "").trim();
+    if (!name) return "";
+    const rosterPlayer = state.players.find((player) =>
+      player.clubName === clubName && normalize(player.name) === normalize(name)
+    );
+    const photo = rosterPlayer && rosterPlayer.photo
+      ? '<img src="' + rosterPlayer.photo + '" alt="" loading="lazy">'
+      : '<span class="match-player__initials" aria-hidden="true">' + escapeHTML(initials(name)) + '</span>';
+    return '<span class="match-player"><span class="match-player__photo">' + photo + '</span><span class="match-player__name">' + escapeHTML(name) + '</span></span>';
+  }).join("");
+}
+
+function renderMatches(round) {
+  const list = document.getElementById("match-list");
+  const toolbar = document.querySelector(".match-toolbar");
+  if (!state.matches.length) {
+    if (toolbar) toolbar.hidden = true;
+    list.innerHTML = '<div class="empty-state">Todavía no hay actas validadas. Cuando la organización publique los primeros resultados, aparecerán aquí con sus tres partidos y marcadores.</div>';
+    return;
+  }
+  if (toolbar) toolbar.hidden = false;
+  const filtered = state.matches.filter((match) => round === "all" || String(match.round) === round);
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty-state">No hay cruces validados para esta jornada.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map((match) => {
+    const score = matchResult(match);
+    const home = state.clubs.find((club) => club.name === match.home) || { name: match.home, code: initials(match.home) };
+    const away = state.clubs.find((club) => club.name === match.away) || { name: match.away, code: initials(match.away) };
+    return '<details class="match-card"><summary class="match-summary"><div class="match-meta"><span>Jornada ' + String(match.round).padStart(2, "0") + ' · ' + escapeHTML(match.status) + '</span><span>3 partidos</span></div><div class="team-side">' + crestMarkup(home) + '<strong>' + escapeHTML(match.home) + '</strong></div><div class="match-score">' + score.home + ' <span>—</span> ' + score.away + '</div><div class="team-side away">' + crestMarkup(away) + '<strong>' + escapeHTML(match.away) + '</strong></div><span class="expand-hint">Ver marcador por sets ↓</span></summary><div class="match-parts">' + match.parts.map((part, index) => renderPart(part, index, match)).join("") + '</div></details>';
+  }).join("");
+}
+
+/* --- Clubes --- */
+function renderClubCard(club) {
+  const favorite = isFavorite(club.name);
+  const players = club.players || [];
+  const federated = players.filter((player) => player.federated).length;
+  const rosterLabel = players.length ? players.length + (players.length === 1 ? " jugador" : " jugadores") : "Sin plantilla";
+  const statusLabel = players.length ? (federated ? federated + " federados" : "Plantilla oficial") : "Ficha del club";
+  return '<article class="club-card' + (favorite ? " is-favorite" : "") + '" data-club="' + escapeHTML(club.name) + '"><button class="club-fav" type="button" data-fav="' + escapeHTML(club.name) + '" aria-pressed="' + favorite + '" aria-label="' + (favorite ? "Quitar " : "Añadir ") + escapeHTML(club.name) + (favorite ? " de favoritos" : " a favoritos") + '">' + (favorite ? "★" : "☆") + '</button><div class="club-card-top">' + crestMarkup(club) + '<div class="club-card-heading"><h3>' + escapeHTML(club.name) + '</h3><p>' + escapeHTML(club.town) + '</p></div></div><div class="club-card-footer"><span>' + rosterLabel + '</span><span>' + statusLabel + '</span></div><button class="club-open" type="button" data-club="' + escapeHTML(club.name) + '">Ver ficha <span class="club-open__meta">' + rosterLabel + ' <i aria-hidden="true">→</i></span></button></article>';
+}
+
+function renderClubs() {
+  const grid = document.getElementById("club-grid");
+  if (!grid) return;
+  const term = normalize(state.search);
+  const filtered = state.clubs.filter((club) => {
+    const matches = !term || normalize(club.name + " " + club.town + " " + club.province).includes(term);
+    return matches && (!state.favoritesOnly || isFavorite(club.name));
+  });
+  if (!filtered.length) {
+    const message = state.favoritesOnly
+      ? (state.favorites.size ? "No hay favoritos que coincidan con esta búsqueda." : "Todavía no has marcado ningún club. Pulsa la estrella de una ficha para guardarlo aquí.")
+      : "No encontramos clubes con ese nombre. Prueba con otra búsqueda.";
+    grid.innerHTML = '<div class="club-empty"><p>' + message + '</p><button class="club-empty__reset" type="button" data-clear-clubs>Ver todos los clubes</button></div>';
+    updateClubTools();
+    return;
+  }
+  grid.innerHTML = filtered.map(renderClubCard).join("");
+  updateClubTools();
+}
+
+function updateClubTools() {
+  const results = document.getElementById("club-results");
+  if (results) {
+    const total = state.clubs.length;
+    const term = state.search.trim();
+    let text = total + " clubes · pulsa una ficha para ver la plantilla";
+    if (state.favoritesOnly) text = state.favorites.size + " de " + total + " clubes en favoritos";
+    if (term) text = "Buscando “" + term + "” en " + total + " clubes";
+    if (state.favoritesOnly && term) text = "Buscando “" + term + "” en tus favoritos";
+    results.textContent = text;
+  }
+  const clear = document.getElementById("club-search-clear");
+  if (clear) clear.hidden = state.search.length === 0;
+  const count = document.getElementById("fav-count");
+  if (count) count.textContent = String(state.favorites.size);
+  const filter = document.getElementById("fav-filter");
+  if (filter) {
+    filter.classList.toggle("is-active", state.favoritesOnly);
+    filter.setAttribute("aria-pressed", String(state.favoritesOnly));
+  }
+}
+
+function resetClubFilters() {
+  state.favoritesOnly = false;
+  state.search = "";
+  const search = document.getElementById("club-search");
+  if (search) search.value = "";
+  renderClubs();
+  if (search) search.focus();
+}
+
+/* --- Jugadores --- */
+function renderPlayerTile(player) {
+  const photo = player.photo
+    ? '<img class="player-tile__photo" src="' + player.photo + '" alt="Foto de ' + escapeHTML(player.name) + '" loading="lazy">'
+    : '<span class="player-tile__photo" aria-hidden="true">' + escapeHTML(initials(player.name)) + '</span>';
+  const badges = (player.federated ? '<span class="badge badge--fed">Federado</span>' : "") + (player.captain ? '<span class="badge">Capitán</span>' : "");
+  const favorite = isPlayerFavorite(player.id);
+  return '<article class="player-tile' + (favorite ? " is-player-favorite" : "") + '"><button class="player-fav player-fav--tile" type="button" data-player-fav="' + escapeHTML(player.id) + '" aria-pressed="' + favorite + '" aria-label="' + (favorite ? "Quitar de favoritos a " : "Añadir a favoritos a ") + escapeHTML(player.name) + '">' + (favorite ? "★" : "☆") + '</button><button class="player-tile-open" type="button" data-player-id="' + escapeHTML(player.id) + '" data-club="' + escapeHTML(player.clubName) + '">' + photo + '<span class="player-tile__body"><span class="player-tile__name">' + escapeHTML(player.name) + '</span><span class="player-tile__club">' + escapeHTML(player.clubName) + ' · ' + escapeHTML(player.province || player.clubTown) + '</span><span class="player-tile__badges">' + (badges || '<span class="badge">Jugador</span>') + '</span></span></button></article>';
+}
+
+function filteredPlayers() {
+  const term = normalize(state.playerSearch);
+  return state.players.filter((player) => {
+    if (state.playerFavoritesOnly && !isPlayerFavorite(player.id)) return false;
+    if (state.playerFedOnly && !player.federated) return false;
+    if (state.playerClub !== "all" && player.clubName !== state.playerClub) return false;
+    if (state.playerProvince !== "all" && player.province !== state.playerProvince) return false;
+    if (!term) return true;
+    return normalize(player.name + " " + player.clubName + " " + player.clubTown).includes(term);
+  }).sort((a, b) => a.name.localeCompare(b.name, "es"));
+}
+
+function renderPlayers() {
+  const grid = document.getElementById("player-grid");
+  if (!grid) return;
+  const players = filteredPlayers();
+  const visible = players.slice(0, state.playerLimit);
+  grid.innerHTML = visible.length
+    ? visible.map(renderPlayerTile).join("")
+    : '<div class="club-empty"><p>No encontramos jugadores con esos filtros. Prueba a quitar alguno.</p><button class="club-empty__reset" type="button" data-clear-players>Ver todos los jugadores</button></div>';
+  const results = document.getElementById("player-results");
+  if (results) {
+    results.textContent = players.length
+      ? players.length + " jugadores · mostrando " + Math.min(visible.length, players.length) + (state.playerFavoritesOnly ? " · tus favoritos" : "")
+      : (state.playerFavoritesOnly && !state.playerFavorites.size ? "Aún no has guardado jugadores favoritos" : "Sin jugadores que coincidan con la búsqueda");
+  }
+  const more = document.getElementById("player-more");
+  if (more) more.hidden = visible.length >= players.length;
+  const clear = document.getElementById("player-search-clear");
+  if (clear) clear.hidden = state.playerSearch.length === 0;
+  syncPlayerFavoriteButtons();
+}
+
+function fillPlayerFilters() {
+  const clubSelect = document.getElementById("player-club");
+  if (clubSelect) {
+    clubSelect.innerHTML = '<option value="all">Todos los clubes</option>' + state.clubs.map((club) => '<option value="' + escapeHTML(club.name) + '">' + escapeHTML(club.name) + '</option>').join("");
+  }
+  const provinceSelect = document.getElementById("player-province");
+  if (provinceSelect) {
+    const provinces = Array.from(new Set(state.clubs.map((club) => club.province).filter(Boolean))).sort((a, b) => a.localeCompare(b, "es"));
+    provinceSelect.innerHTML = '<option value="all">Todas</option>' + provinces.map((province) => '<option value="' + escapeHTML(province) + '">' + escapeHTML(province) + '</option>').join("");
+  }
+}
+
+/* --- Ficha de club --- */
+function getRoster(club) {
+  let players = (club.players || []).slice();
+  if (state.rosterFilter === "federated") players = players.filter((player) => player.federated);
+  if (state.rosterFilter === "captains") players = players.filter((player) => player.captain);
+  if (state.rosterSort === "federated") players.sort((a, b) => (Number(b.federated) - Number(a.federated)) || a.name.localeCompare(b.name, "es"));
+  else if (state.rosterSort === "captains") players.sort((a, b) => (Number(b.captain) - Number(a.captain)) || a.name.localeCompare(b.name, "es"));
+  else players.sort((a, b) => a.name.localeCompare(b.name, "es"));
+  return players;
+}
+
+function rosterTab(filter, label, count) {
+  return '<button type="button" role="tab" id="roster-tab-' + filter + '" data-roster-filter="' + filter + '" aria-selected="' + (state.rosterFilter === filter) + '" aria-controls="roster-panel" tabindex="' + (state.rosterFilter === filter ? "0" : "-1") + '">' + label + ' <span>' + count + '</span></button>';
+}
+
+function playerCardMarkup(player) {
+  const picked = state.picked.indexOf(player.id) >= 0;
+  const favorite = isPlayerFavorite(player.id);
+  const photo = player.photo
+    ? '<img src="' + player.photo + '" alt="" loading="lazy">'
+    : escapeHTML(initials(player.name));
+  const meta = [player.federated ? "Federado" : "No federado"];
+  if (player.note) meta.push(player.note);
+  const record = player.captain
+    ? '<span class="player-card__record"><strong>★</strong><small>Capitán</small></span>'
+    : (player.federated ? '<span class="player-card__record"><strong>✓</strong><small>Federado</small></span>' : '<span class="player-card__record"><strong>·</strong><small>Jugador</small></span>');
+  return '<div class="player-card-wrap' + (favorite ? " is-player-favorite" : "") + '"><button class="player-fav player-fav--row" type="button" data-player-fav="' + escapeHTML(player.id) + '" aria-pressed="' + favorite + '" aria-label="' + (favorite ? "Quitar de favoritos a " : "Añadir a favoritos a ") + escapeHTML(player.name) + '">' + (favorite ? "★" : "☆") + '</button><button type="button" class="player-card' + (picked ? " is-picked" : "") + '" data-player-id="' + escapeHTML(player.id) + '" aria-pressed="' + picked + '"><span class="player-card__pick" aria-hidden="true">' + (picked ? "✓" : "＋") + '</span><span class="player-card__avatar" aria-hidden="true">' + photo + '</span><span class="player-card__body"><span class="player-card__name">' + escapeHTML(player.name) + (player.captain ? '<span class="player-card__badge">Capitán</span>' : "") + '</span><span class="player-card__meta">' + escapeHTML(meta.join(" · ")) + '</span></span>' + record + '</button></div>';
+}
+
+function renderRoster() {
+  const club = state.activeClub;
+  const panel = document.getElementById("roster-panel");
+  if (!club || !panel) return;
+  const players = getRoster(club);
+  panel.innerHTML = players.length
+    ? players.map(playerCardMarkup).join("")
+    : '<div class="roster-empty"><strong>Plantilla pendiente</strong><p>Este club todavía no ha registrado sus jugadores en el área privada.</p></div>';
+  panel.setAttribute("aria-labelledby", "roster-tab-" + state.rosterFilter);
+  $$("[data-roster-filter]").forEach((button) => {
+    const selected = button.getAttribute("data-roster-filter") === state.rosterFilter;
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+  });
+  renderCompare();
+  if (state.focusPlayer) {
+    const target = panel.querySelector('[data-player-id="' + CSS.escape(state.focusPlayer) + '"]');
+    state.focusPlayer = null;
+    if (target) {
+      target.classList.add("is-highlighted");
+      setTimeout(() => target.scrollIntoView({ block: "center", behavior: "smooth" }), 120);
+      setTimeout(() => target.classList.remove("is-highlighted"), 2200);
+    }
+  }
+}
+
+function comparePersonMarkup(player) {
+  return '<article class="compare-person"><span class="compare-person__tag">Jugador</span><strong>' + escapeHTML(player.name) + '</strong><small>' + escapeHTML(player.clubName) + '</small><div class="compare-stats"><div><strong>' + (player.federated ? "Sí" : "No") + '</strong><span>Federado</span></div><div><strong>' + (player.captain ? "Sí" : "No") + '</strong><span>Capitán</span></div><div><strong>' + escapeHTML(player.province || "—") + '</strong><span>Provincia</span></div></div></article>';
+}
+
+function renderCompare() {
+  const wrap = document.getElementById("roster-compare");
+  if (!wrap) return;
+  const club = state.activeClub;
+  const players = state.picked.map((id) => (club.players || []).find((player) => player.id === id)).filter(Boolean);
+  if (players.length < 2) {
+    wrap.hidden = true;
+    wrap.innerHTML = "";
+    return;
+  }
+  wrap.hidden = false;
+  wrap.innerHTML = '<div class="compare-head"><strong>Comparación rápida</strong><button type="button" data-compare-clear>Quitar selección</button></div><div class="compare-grid">' + players.map(comparePersonMarkup).join('<span class="compare-vs" aria-hidden="true">VS</span>') + '</div>';
+}
+
+function renderDialog() {
+  const club = state.activeClub;
+  const body = document.getElementById("club-dialog-body");
+  if (!club || !body) return;
+  const players = club.players || [];
+  const federated = players.filter((player) => player.federated).length;
+  const captains = players.filter((player) => player.captain).length;
+  const favorite = isFavorite(club.name);
+  body.innerHTML = '<header class="club-dialog__head"><span class="club-dialog__crest">' + crestMarkup(club) + '</span><div class="club-dialog__id"><p class="club-dialog__kicker">Ficha oficial · ' + escapeHTML(club.code || "ITA") + '</p><h2 id="club-dialog-title">' + escapeHTML(club.name) + '</h2><p>' + escapeHTML(club.town) + '</p></div><button class="club-dialog__fav" type="button" data-fav="' + escapeHTML(club.name) + '" aria-pressed="' + favorite + '">' + (favorite ? "★ En favoritos" : "☆ Favorito") + '</button></header><div class="club-dialog__body"><div class="club-facts"><div class="club-fact"><strong>' + String(players.length).padStart(2, "0") + '</strong><span>Jugadores</span></div><div class="club-fact"><strong>' + String(federated).padStart(2, "0") + '</strong><span>Federados</span></div><div class="club-fact"><strong>' + String(captains).padStart(2, "0") + '</strong><span>Capitanes</span></div><div class="club-fact"><strong>' + escapeHTML(club.province || "—") + '</strong><span>Provincia</span></div></div><div class="club-dialog__section-head"><div><p class="club-dialog__kicker">Plantilla</p><h3>Jugadores</h3></div><label class="roster-sort">Ordenar por <select id="roster-sort"><option value="name"' + (state.rosterSort === "name" ? " selected" : "") + '>Nombre</option><option value="federated"' + (state.rosterSort === "federated" ? " selected" : "") + '>Federados primero</option><option value="captains"' + (state.rosterSort === "captains" ? " selected" : "") + '>Capitanes primero</option></select></label></div><div class="roster-tabs" role="tablist" aria-label="Filtrar plantilla">' + rosterTab("all", "Todos", players.length) + rosterTab("federated", "Federados", federated) + rosterTab("captains", "Capitanes", captains) + '</div><div class="roster-panel" id="roster-panel" role="tabpanel" aria-labelledby="roster-tab-all" tabindex="0"></div><div class="roster-compare" id="roster-compare" aria-live="polite" hidden></div><p class="roster-note">Plantilla registrada por el club. Los resultados deportivos se completan con las actas validadas por la organización.</p><div class="club-actions"><button class="club-action" type="button" data-share-club>Compartir club</button><button class="club-action" type="button" data-csv-club>Descargar plantilla (CSV)</button></div></div>';
+  renderRoster();
+}
+
+function openClubDialog(name, trigger, focusPlayerId) {
+  const club = state.clubs.find((item) => item.name === name);
+  if (!club) return;
+  state.activeClub = club;
+  state.lastTrigger = trigger || null;
+  state.rosterFilter = "all";
+  state.rosterSort = "name";
+  state.picked = [];
+  state.focusPlayer = focusPlayerId || null;
+  renderDialog();
+  const dialog = document.getElementById("club-dialog");
+  if (dialog && !dialog.open) {
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+  document.body.classList.add("is-modal-open");
+  const panel = document.querySelector(".club-dialog__panel");
+  if (panel) panel.scrollTop = 0;
+  requestAnimationFrame(() => {
+    const close = document.getElementById("club-dialog-close");
+    if (close) close.focus({ preventScroll: true });
+  });
+}
+
+function closeClubDialog() {
+  const dialog = document.getElementById("club-dialog");
+  if (!dialog) return;
+  if (dialog.open && typeof dialog.close === "function") dialog.close();
+  else dialog.removeAttribute("open");
+  document.body.classList.remove("is-modal-open");
+}
+
+/* --- Datos --- */
+function fail(message) {
+  state.live = false;
+  const strip = document.getElementById("data-strip");
+  if (strip) strip.textContent = "No se pudieron cargar los datos oficiales";
+  const note = document.getElementById("backend-note");
+  if (note) note.innerHTML = "<strong>Sin conexión con la base de datos:</strong> " + escapeHTML(message) + " Recarga la página para volver a intentarlo.";
+  const grid = document.getElementById("club-grid");
+  if (grid) grid.innerHTML = '<div class="club-empty"><p>No se pudieron cargar los clubes. Comprueba la conexión y recarga la página.</p></div>';
+  const playerGrid = document.getElementById("player-grid");
+  if (playerGrid) playerGrid.innerHTML = '<div class="club-empty"><p>No se pudieron cargar los jugadores.</p></div>';
+}
+
+async function loadData() {
+  const config = window.INTERCLUB_SUPABASE_CONFIG;
+  if (!config || !config.url || !config.publishableKey || String(config.publishableKey).includes("PENDING")) {
+    fail("falta la configuración de Supabase.");
+    return;
+  }
+  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+  const db = createClient(config.url, config.publishableKey);
+  const [clubResult, seasonResult, playerResult] = await Promise.all([
+    db.from("clubs").select("id,name,municipality,province,short_code,crest_url").eq("is_active", true).order("name"),
+    db.from("seasons").select("id,name,is_current").eq("is_current", true).maybeSingle(),
+    db.from("club_players").select("id,club_id,name,bio,photo_url,is_federated").eq("is_active", true).order("name")
+  ]);
+  if (clubResult.error) throw clubResult.error;
+  if (seasonResult.error) throw seasonResult.error;
+  if (playerResult.error) throw playerResult.error;
+  const playerRows = playerResult.data || [];
+  const season = seasonResult.data || null;
+
+  state.clubs = (clubResult.data || []).map((club) => ({
+    id: club.id,
+    name: club.name || "",
+    municipality: club.municipality || "",
+    province: club.province || "",
+    town: [club.municipality, club.province].filter(Boolean).join(" · "),
+    code: club.short_code || "",
+    crest: safeCrestURL(club.crest_url),
+    players: []
+  }));
+
+  const playersByClub = new Map();
+  playerRows.forEach((row) => {
+    const bio = String(row.bio || "").trim();
+    const player = {
+      id: row.id,
+      name: String(row.name || "").trim(),
+      bio: bio,
+      note: bio && !/capit/i.test(bio) ? bio : "",
+      captain: /capit/i.test(bio),
+      federated: !!row.is_federated,
+      photo: safePhotoURL(row.photo_url)
+    };
+    if (!player.name) return;
+    if (!playersByClub.has(row.club_id)) playersByClub.set(row.club_id, []);
+    playersByClub.get(row.club_id).push(player);
+  });
+  state.clubs.forEach((club) => {
+    club.players = (playersByClub.get(club.id) || []).sort((a, b) => a.name.localeCompare(b.name, "es"));
+    club.players.forEach((player) => {
+      player.clubName = club.name;
+      player.clubTown = club.town;
+      player.province = club.province;
+    });
+  });
+  state.players = state.clubs.flatMap((club) => club.players);
+  state.season = season;
+  state.matches = [];
+
+  if (season) {
+    const fixtureResult = await db.from("fixtures").select("id,round_number,scheduled_on,home_club_id,away_club_id,accepted_report_id").eq("season_id", season.id).eq("status", "validated").order("round_number").order("scheduled_on");
+    if (fixtureResult.error) throw fixtureResult.error;
+    const ids = (fixtureResult.data || []).map((fixture) => fixture.accepted_report_id).filter(Boolean);
+    const reportResult = ids.length ? await db.from("fixture_reports").select("id,games").in("id", ids).eq("status", "approved") : { data: [], error: null };
+    if (reportResult.error) throw reportResult.error;
+    const reports = new Map((reportResult.data || []).map((report) => [report.id, report.games]));
+    const byId = new Map(state.clubs.map((club) => [club.id, club]));
+    state.matches = (fixtureResult.data || []).flatMap((fixture) => {
+      const home = byId.get(fixture.home_club_id);
+      const away = byId.get(fixture.away_club_id);
+      const games = reports.get(fixture.accepted_report_id);
+      if (!home || !away || !Array.isArray(games) || games.length !== 3) return [];
+      return [{
+        round: fixture.round_number,
+        home: home.name,
+        away: away.name,
+        status: "Resultado validado",
+        parts: games.map((game) => ({
+          type: game.type === "doubles" ? "Dobles" : game.type === "individual_1" ? "Individual 1" : "Individual 2",
+          players: [(game.homePlayers || []).join(" / "), (game.awayPlayers || []).join(" / ")],
+          homePlayers: (game.homePlayers || []).map((name) => String(name || "").trim()).filter(Boolean),
+          awayPlayers: (game.awayPlayers || []).map((name) => String(name || "").trim()).filter(Boolean),
+          sets: (game.sets || []).map((set) => [Number(set.home), Number(set.away)])
+        }))
+      }];
+    });
+  }
+
+  state.live = true;
+  updateTexts();
+  fillPlayerFilters();
+  renderStandings();
+  renderClubs();
+  renderPlayers();
+  renderSampleStats();
+  renderMatches("all");
+  const rounds = Array.from(new Set(state.matches.map((match) => match.round))).sort((a, b) => a - b);
+  const roundFilter = document.getElementById("round-filter");
+  if (roundFilter) {
+    roundFilter.innerHTML = '<option value="all">Todas las jornadas</option>' + rounds.map((round) => '<option value="' + round + '">Jornada ' + String(round).padStart(2, "0") + '</option>').join("");
+  }
+  syncFavoriteButtons();
+}
+
+function updateTexts() {
+  const season = state.season;
+  const strip = document.getElementById("data-strip");
+  if (strip) strip.textContent = season ? season.name + " · Datos oficiales · Solo actas validadas" : "Clubes y plantillas oficiales · Temporada pendiente de configurar";
+  const kicker = document.getElementById("hero-kicker");
+  if (kicker) kicker.textContent = (season ? season.name : "Clubes oficiales") + " · Andalucía";
+  const standingsCopy = document.getElementById("standings-copy");
+  if (standingsCopy) standingsCopy.textContent = season ? "Clasificación actualizada con resultados validados" : "Sin actas validadas todavía";
+  const stamp = document.getElementById("standings-stamp");
+  if (stamp) stamp.textContent = season ? season.name : "Temporada pendiente";
+  const matchesCopy = document.getElementById("matches-copy");
+  if (matchesCopy) matchesCopy.textContent = state.matches.length
+    ? "Abre un cruce para ver cada individual, el dobles, los jugadores y los sets. El marcador global se calcula con las tres victorias."
+    : "Todavía no hay actas validadas. Cuando la organización publique los primeros resultados, aparecerán aquí con sus tres partidos y marcadores.";
+  const backend = document.getElementById("backend-note");
+  if (backend) backend.innerHTML = "<strong>Datos oficiales:</strong> " + state.clubs.length + " clubes y " + state.players.length + " jugadores registrados. Los resultados se publican después de que la organización valide las actas.";
+  const footer = document.getElementById("footer-copy");
+  if (footer) footer.textContent = "Clubes y plantillas oficiales · Resultados publicados tras la validación de la organización.";
+  const statsCopy = document.getElementById("stats-copy");
+  if (statsCopy) statsCopy.textContent = state.clubs.length + " clubes y " + state.players.length + " jugadores forman la competición. Estas cifras se calculan con los datos oficiales registrados por los clubes.";
+  const playersCopy = document.getElementById("players-copy");
+  if (playersCopy) playersCopy.textContent = state.players.length + " jugadores registrados por " + state.clubs.length + " clubes. Busca por nombre, filtra por club o provincia y abre la ficha para ver la plantilla completa.";
+}
+
+function renderSampleStats() {
+  const totalClubs = state.clubs.length;
+  const totalPlayers = state.players.length;
+  const federated = state.players.filter((player) => player.federated).length;
+  const provinces = new Set(state.clubs.map((club) => club.province).filter(Boolean)).size;
+  const wrap = document.getElementById("sample-stats");
+  if (!wrap) return;
+  wrap.innerHTML = '<div class="format-feature"><strong>' + totalClubs + '</strong><span>Clubes oficiales</span></div><div class="format-item"><strong>' + totalPlayers + '</strong><span>Jugadores registrados</span><small>Plantillas inscritas por los clubes</small></div><div class="format-item"><strong>' + federated + '</strong><span>Jugadores federados</span><small>Datos de la base oficial</small></div><div class="format-item"><strong>' + provinces + '</strong><span>Provincias</span><small>Andalucía en la pista</small></div>';
+}
+
+/* --- Acciones de ficha --- */
+async function shareClub(club) {
+  const text = club.name + " · Interclub Tenis Andalucía";
+  if (navigator.share) {
+    try { await navigator.share({ title: text, text: text, url: location.href }); return; } catch (error) { /* cancelado */ }
+  }
+  try {
+    await navigator.clipboard.writeText(location.href);
+    showToast("Enlace copiado al portapapeles");
+  } catch (error) { showToast("No se pudo compartir el enlace"); }
+}
+
+function downloadClubCSV(club) {
+  const rows = [["Nombre", "Federado", "Capitán"]].concat((club.players || []).map((player) => [player.name, player.federated ? "Sí" : "No", player.captain ? "Sí" : "No"]));
+  const csv = "\uFEFF" + rows.map((row) => row.map((cell) => '"' + String(cell).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "plantilla-" + slug(club.name) + ".csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(link.href);
+  showToast("Plantilla descargada");
+}
+
+/* --- Eventos --- */
+function bindEvents() {
+  const clubGrid = document.getElementById("club-grid");
+  if (clubGrid) {
+    clubGrid.addEventListener("click", (event) => {
+      const favorite = event.target.closest("[data-fav]");
+      if (favorite) { event.stopPropagation(); toggleFavorite(favorite.getAttribute("data-fav")); return; }
+      const clear = event.target.closest("[data-clear-clubs]");
+      if (clear) { resetClubFilters(); return; }
+      const open = event.target.closest("[data-club]");
+      if (open) openClubDialog(open.getAttribute("data-club"), open);
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    const clubButton = event.target.closest(".club-name-btn, [data-open-club]");
+    if (clubButton) { openClubDialog(clubButton.getAttribute("data-club") || clubButton.getAttribute("data-open-club"), clubButton); return; }
+    const playerFavorite = event.target.closest("[data-player-fav]");
+    if (playerFavorite) { togglePlayerFavorite(playerFavorite.getAttribute("data-player-fav")); return; }
+    const favorite = event.target.closest("[data-fav]");
+    if (favorite && !favorite.closest("#club-grid")) { toggleFavorite(favorite.getAttribute("data-fav")); return; }
+    const compareClear = event.target.closest("[data-compare-clear]");
+    if (compareClear) {
+      state.picked = [];
+      $$("#roster-panel .player-card").forEach((card) => { card.classList.remove("is-picked"); card.setAttribute("aria-pressed", "false"); const pick = card.querySelector(".player-card__pick"); if (pick) pick.textContent = "＋"; });
+      renderCompare();
+      return;
+    }
+    if (event.target.closest("[data-share-club]") && state.activeClub) { shareClub(state.activeClub); return; }
+    if (event.target.closest("[data-csv-club]") && state.activeClub) { downloadClubCSV(state.activeClub); return; }
+    if (event.target.closest("[data-clear-players]")) {
+      state.playerSearch = ""; state.playerClub = "all"; state.playerProvince = "all"; state.playerFedOnly = false; state.playerFavoritesOnly = false; state.playerLimit = 24;
+      const search = document.getElementById("player-search"); if (search) search.value = "";
+      const club = document.getElementById("player-club"); if (club) club.value = "all";
+      const province = document.getElementById("player-province"); if (province) province.value = "all";
+      const fed = document.getElementById("player-fed-filter"); if (fed) fed.setAttribute("aria-pressed", "false");
+      const fav = document.getElementById("player-fav-filter"); if (fav) fav.setAttribute("aria-pressed", "false");
+      renderPlayers();
+      return;
+    }
+    const tile = event.target.closest(".player-tile-open");
+    if (tile) { openClubDialog(tile.getAttribute("data-club"), tile, tile.getAttribute("data-player-id")); return; }
+  });
+
+  const dialog = document.getElementById("club-dialog");
+  if (dialog) {
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeClubDialog();
+      const playerFavorite = event.target.closest("[data-player-fav]");
+      if (playerFavorite) {
+        event.stopPropagation();
+        togglePlayerFavorite(playerFavorite.getAttribute("data-player-fav"));
+        return;
+      }
+      const tab = event.target.closest("[data-roster-filter]");
+      if (tab) { state.rosterFilter = tab.getAttribute("data-roster-filter"); renderRoster(); return; }
+      const card = event.target.closest("#roster-panel .player-card");
+      if (card) {
+        const id = card.getAttribute("data-player-id");
+        const index = state.picked.indexOf(id);
+        if (index >= 0) state.picked.splice(index, 1);
+        else { if (state.picked.length >= 2) state.picked.shift(); state.picked.push(id); }
+        $$("#roster-panel .player-card").forEach((item) => {
+          const selected = state.picked.indexOf(item.getAttribute("data-player-id")) >= 0;
+          item.classList.toggle("is-picked", selected);
+          item.setAttribute("aria-pressed", String(selected));
+          const pick = item.querySelector(".player-card__pick");
+          if (pick) pick.textContent = selected ? "✓" : "＋";
+        });
+        renderCompare();
+        return;
+      }
+    });
+    dialog.addEventListener("change", (event) => {
+      if (event.target.id === "roster-sort") { state.rosterSort = event.target.value; renderRoster(); }
+    });
+    dialog.addEventListener("keydown", (event) => {
+      if (!event.target.closest("[data-roster-filter]")) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const tabs = $$("#club-dialog [data-roster-filter]");
+      const index = tabs.indexOf(event.target);
+      if (index < 0) return;
+      event.preventDefault();
+      const next = tabs[(index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      state.rosterFilter = next.getAttribute("data-roster-filter");
+      renderRoster();
+      const fresh = document.querySelector('[data-roster-filter="' + state.rosterFilter + '"]');
+      if (fresh) fresh.focus();
+    });
+    dialog.addEventListener("close", () => {
+      document.body.classList.remove("is-modal-open");
+      const trigger = state.lastTrigger;
+      if (trigger && typeof trigger.focus === "function") {
+        requestAnimationFrame(() => trigger.focus({ preventScroll: true }));
+        setTimeout(() => trigger.focus({ preventScroll: true }), 60);
+      }
+    });
+  }
+  const close = document.getElementById("club-dialog-close");
+  if (close) close.addEventListener("click", closeClubDialog);
+
+  const search = document.getElementById("club-search");
+  if (search) search.addEventListener("input", (event) => { state.search = event.target.value; renderClubs(); });
+  const searchClear = document.getElementById("club-search-clear");
+  if (searchClear) searchClear.addEventListener("click", resetClubFilters);
+  const favFilter = document.getElementById("fav-filter");
+  if (favFilter) {
+    favFilter.addEventListener("click", () => {
+      state.favoritesOnly = !state.favoritesOnly;
+      renderClubs();
+      if (state.favoritesOnly && !state.favorites.size) showToast("Marca clubes con la estrella para crear tu lista");
+    });
+  }
+
+  const playerSearch = document.getElementById("player-search");
+  if (playerSearch) playerSearch.addEventListener("input", (event) => { state.playerSearch = event.target.value; state.playerLimit = 24; renderPlayers(); });
+  const playerSearchClear = document.getElementById("player-search-clear");
+  if (playerSearchClear) playerSearchClear.addEventListener("click", () => {
+    state.playerSearch = ""; state.playerLimit = 24;
+    if (playerSearch) { playerSearch.value = ""; playerSearch.focus(); }
+    renderPlayers();
+  });
+  const playerClub = document.getElementById("player-club");
+  if (playerClub) playerClub.addEventListener("change", (event) => { state.playerClub = event.target.value; state.playerLimit = 24; renderPlayers(); });
+  const playerProvince = document.getElementById("player-province");
+  if (playerProvince) playerProvince.addEventListener("change", (event) => { state.playerProvince = event.target.value; state.playerLimit = 24; renderPlayers(); });
+  const playerFed = document.getElementById("player-fed-filter");
+  if (playerFed) playerFed.addEventListener("click", () => {
+    state.playerFedOnly = !state.playerFedOnly;
+    playerFed.setAttribute("aria-pressed", String(state.playerFedOnly));
+    state.playerLimit = 24;
+    renderPlayers();
+  });
+  const playerFav = document.getElementById("player-fav-filter");
+  if (playerFav) playerFav.addEventListener("click", () => {
+    state.playerFavoritesOnly = !state.playerFavoritesOnly;
+    playerFav.setAttribute("aria-pressed", String(state.playerFavoritesOnly));
+    state.playerLimit = 24;
+    renderPlayers();
+    if (state.playerFavoritesOnly && !state.playerFavorites.size) showToast("Pulsa la estrella de un jugador para guardarlo");
+  });
+  const playerMore = document.getElementById("player-more");
+  if (playerMore) playerMore.addEventListener("click", () => { state.playerLimit += 24; renderPlayers(); });
+
+  const roundFilter = document.getElementById("round-filter");
+  if (roundFilter) roundFilter.addEventListener("change", (event) => renderMatches(event.target.value));
+
+  const menuToggle = document.getElementById("menu-toggle");
+  const navigation = document.getElementById("site-navigation");
+  if (menuToggle && navigation) {
+    const closeMenu = () => {
+      navigation.classList.remove("is-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Abrir menú");
+    };
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navigation.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
+    });
+    navigation.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && navigation.classList.contains("is-open")) { closeMenu(); menuToggle.focus(); } });
+  }
+}
+
+function bindReveal() {
+  const elements = $$(".reveal");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); }
+      });
+    }, { threshold: 0.12 });
+    elements.forEach((element) => observer.observe(element));
+  } else {
+    elements.forEach((element) => element.classList.add("is-visible"));
+  }
+}
+
+async function start() {
+  loadFavorites();
+  loadPlayerFavorites();
+  bindEvents();
+  bindReveal();
+  const clubGrid = document.getElementById("club-grid");
+  if (clubGrid) clubGrid.innerHTML = '<div class="club-empty"><p>Cargando clubes oficiales…</p></div>';
+  const playerGrid = document.getElementById("player-grid");
+  if (playerGrid) playerGrid.innerHTML = '<div class="club-empty"><p>Cargando jugadores…</p></div>';
+  try {
+    await loadData();
+  } catch (error) {
+    console.error("No se pudieron cargar los datos oficiales", error);
+    fail(error && error.message ? error.message : "error de conexión.");
+  }
+}
+
+start();
