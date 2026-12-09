@@ -903,7 +903,21 @@
   <link rel="stylesheet" href="addons.css?v=9">
   <style>
     .nav-links .mobile-club-access { display: none; }
-    @media (max-width: 740px) { .nav-links .mobile-club-access { display: block; } }
+    @media (max-width: 740px) {
+      .site-header .nav { gap: 8px; }
+      .site-header .brand { flex: 1 1 auto; min-width: 0; gap: 6px; }
+      .site-header .brand-mark { width: 36px; height: 36px; }
+      .site-header .brand-name { font-size: .59rem; letter-spacing: .05em; }
+      .site-header .nav-action {
+        display: inline-flex;
+        flex: 0 0 auto;
+        padding-inline: 8px;
+        font-size: .59rem;
+        white-space: nowrap;
+      }
+      .site-header .menu-toggle { flex: 0 0 44px; width: 44px; height: 44px; }
+      .nav-links .mobile-club-access { display: block; }
+    }
     @media (min-width: 741px) { .standings-mobile-stats { display: none; } }
   </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsOrganization","name":"Interclub Tenis Andalucía","url":"https://interclubtenisandalucia.github.io/interclub-tenis-andalucia/","description":"Competición de tenis por clubes de Andalucía. Clasificaciones, resultados, clubes y jugadores.","areaServed":{"@type":"AdministrativeArea","name":"Andalucía"},"sport":"Tennis"}</script>
