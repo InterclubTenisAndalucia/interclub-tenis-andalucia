@@ -78,6 +78,7 @@
     .nav-links a:hover { color:#e7ecdf; }
     .nav-links a[aria-current="location"] { color:#e8eee1; text-decoration:underline; text-decoration-color:#a8c08f; text-decoration-thickness:2px; text-underline-offset:7px; }
     .nav-action { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 17px; color:var(--forest-deep); background:#e5ecdf; border:1px solid #f5f2e7; font-size:.7rem; font-weight:800; letter-spacing:.07em; text-decoration:none; text-transform:uppercase; transition:transform .18s ease,background .18s ease; }
+    .nav-links .nav-club-access { display:none; }
     .nav-action:hover { transform:translateY(-2px); background:#f5f2e7; }
     .menu-toggle { display:none; width:46px; height:46px; color:var(--porcelain); background:transparent; border:1px solid rgba(255,255,255,.55); font-size:1.25rem; cursor:pointer; }
     .hero { position:relative; isolation:isolate; display:flex; align-items:center; min-height:min(840px,calc(100svh - 78px)); overflow:hidden; color:var(--porcelain); background:var(--forest-deep) url("assets/interclub-court.jpg?v=1") center/cover no-repeat; }
@@ -319,6 +320,7 @@
       .nav { min-height:70px; }
       .brand-mark { width:50px; height:50px; }
       .nav-action { display:none; }
+      .nav-links .nav-club-access { display:block; }
       .menu-toggle { display:grid; }
       .nav-links { position:absolute; top:calc(100% + 4px); right:0; left:0; display:none; flex-direction:column; align-items:stretch; gap:0; padding:8px 17px 17px; background:var(--forest-deep); border-bottom:3px solid var(--tile-highlight); box-shadow:0 12px 20px rgba(2,32,20,.2); }
       .nav-links.is-open { display:flex; }
@@ -917,8 +919,9 @@
         <a href="#enfrentamientos">Enfrentamientos</a>
         <a href="#clubes">Clubes</a>
         <a href="#jugadores">Jugadores</a>
+        <a class="nav-club-access" href="https://interclubtenisandalucia.github.io/interclub-azulejo-andaluz/admin.html">Acceso a clubes</a>
       </nav>
-      <a class="nav-action" href="#clasificacion">Ver cómo va la tabla</a>
+      <a class="nav-action" href="https://interclubtenisandalucia.github.io/interclub-azulejo-andaluz/admin.html">Acceso a clubes</a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">
         <span class="menu-icon" aria-hidden="true">
           <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
