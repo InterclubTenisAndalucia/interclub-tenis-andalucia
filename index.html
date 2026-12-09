@@ -6,14 +6,13 @@
   <meta name="theme-color" content="#0a442c">
   <meta name="description" content="Interclub Tenis Andalucía: la competición donde los clubes y los pueblos se encuentran en la pista.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Interclub Tenis Andalucía — Andalucía juega">
+  <meta property="og:title" content="Interclub Andalucía — Azulejo y tenis">
   <meta property="og:description" content="Tres partidos. Una misma camiseta. La ilusión de ver campeón a tu pueblo.">
   <meta property="og:url" content="https://interclubtenisandalucia.github.io/interclub-tenis-andalucia/">
   <meta property="og:image" content="https://interclubtenisandalucia.github.io/interclub-tenis-andalucia/assets/interclub-court.jpg">
   <meta property="og:image:alt" content="Pista de tenis con la identidad del Interclub Andalucía">
   <meta name="twitter:card" content="summary_large_image">
-  <title>Interclub Tenis Andalucía — Andalucía juega</title>
-  <link rel="canonical" href="https://interclubtenisandalucia.github.io/interclub-tenis-andalucia/">
+  <title>Interclub Andalucía — Azulejo y tenis</title>
   <link rel="icon" href="assets/interclub-logo.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/interclub-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,7 +77,6 @@
     .nav-links a:hover { color:#e7ecdf; }
     .nav-links a[aria-current="location"] { color:#e8eee1; text-decoration:underline; text-decoration-color:#a8c08f; text-decoration-thickness:2px; text-underline-offset:7px; }
     .nav-action { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 17px; color:var(--forest-deep); background:#e5ecdf; border:1px solid #f5f2e7; font-size:.7rem; font-weight:800; letter-spacing:.07em; text-decoration:none; text-transform:uppercase; transition:transform .18s ease,background .18s ease; }
-    .nav-links .nav-club-access { display:none; }
     .nav-action:hover { transform:translateY(-2px); background:#f5f2e7; }
     .menu-toggle { display:none; width:46px; height:46px; color:var(--porcelain); background:transparent; border:1px solid rgba(255,255,255,.55); font-size:1.25rem; cursor:pointer; }
     .hero { position:relative; isolation:isolate; display:flex; align-items:center; min-height:min(840px,calc(100svh - 78px)); overflow:hidden; color:var(--porcelain); background:var(--forest-deep) url("assets/interclub-court.jpg?v=1") center/cover no-repeat; }
@@ -320,7 +318,6 @@
       .nav { min-height:70px; }
       .brand-mark { width:50px; height:50px; }
       .nav-action { display:none; }
-      .nav-links .nav-club-access { display:block; }
       .menu-toggle { display:grid; }
       .nav-links { position:absolute; top:calc(100% + 4px); right:0; left:0; display:none; flex-direction:column; align-items:stretch; gap:0; padding:8px 17px 17px; background:var(--forest-deep); border-bottom:3px solid var(--tile-highlight); box-shadow:0 12px 20px rgba(2,32,20,.2); }
       .nav-links.is-open { display:flex; }
@@ -902,8 +899,6 @@
       .podium-meter span { width:var(--meter,0%)!important; }
       .table-shell.is-visible tbody tr,.match-list.is-visible .match-card,.club-grid.is-visible .club-card { animation:none!important; }
     }</style>
-  <link rel="stylesheet" href="addons.css?v=9">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsOrganization","name":"Interclub Tenis Andalucía","url":"https://interclubtenisandalucia.github.io/interclub-tenis-andalucia/","description":"Competición de tenis por clubes de Andalucía. Clasificaciones, resultados, clubes y jugadores.","areaServed":{"@type":"AdministrativeArea","name":"Andalucía"},"sport":"Tennis"}</script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -918,10 +913,9 @@
         <a href="#clasificacion">Clasificación</a>
         <a href="#enfrentamientos">Enfrentamientos</a>
         <a href="#clubes">Clubes</a>
-        <a href="#jugadores">Jugadores</a>
-        <a class="nav-club-access" href="https://interclubtenisandalucia.github.io/interclub-azulejo-andaluz/admin.html">Acceso a clubes</a>
+        <a href="admin.html">Acceso de clubes</a>
       </nav>
-      <a class="nav-action" href="https://interclubtenisandalucia.github.io/interclub-azulejo-andaluz/admin.html">Acceso a clubes</a>
+      <a class="nav-action" href="#clasificacion">Ver cómo va la tabla</a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">
         <span class="menu-icon" aria-hidden="true">
           <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -951,7 +945,7 @@
       </div>
       <div class="wrap hero-layout">
         <div class="hero-copy">
-          <div class="hero-kicker" id="hero-kicker">Clubes oficiales · Andalucía</div>
+          <div class="hero-kicker">XV edición · Andalucía</div>
           <h1 id="hero-title"><span>Andalucía</span><span class="hero-ivory">juega.</span><span class="hero-last">Un solo</span><span>Interclub.</span></h1>
           <p class="hero-copyline">El tenis que une a los pueblos. Tres partidos, una misma camiseta y la ilusión de ver campeón a tu localidad.</p>
           <div class="hero-actions">
@@ -960,7 +954,7 @@
           </div>
         </div>
         <aside class="hero-card" aria-label="Formato de cada eliminatoria">
-          <div class="hero-card-top"><span>La fórmula</span><span>3 partidos · Andalucía</span></div>
+          <div class="hero-card-top"><span>La fórmula</span><span>XV · Andalucía</span></div>
           <div class="hero-card-main"><strong data-count-to="3" data-pad="2">03</strong><span>partidos por eliminatoria</span></div>
           <div class="hero-card-split"><div><strong data-count-to="2" data-pad="2">02</strong>Individuales</div><div><strong data-count-to="1" data-pad="2">01</strong>Dobles</div></div>
           <p class="hero-card-foot"><strong>1 punto</strong> por cada partido ganado.</p>
@@ -980,7 +974,7 @@
       </div>
       <button class="ribbon__toggle" id="ribbon-toggle" type="button" aria-label="Pausar la cinta animada" aria-pressed="false">❚❚</button>
     </div>
-    <div class="demo-strip" id="data-strip">Clubes y plantillas oficiales · Temporada pendiente de configurar</div>
+    <div class="demo-strip">Temporada ilustrativa · Clubes y marcadores de demostración, no oficiales</div>
 
     <section class="paper-section" id="formato" aria-labelledby="format-title">
       <div class="wrap">
@@ -1004,10 +998,10 @@
           <p class="section-copy">La tabla sigue los siete criterios oficiales de desempate. El orden solo debe cambiar cuando la organización valide los resultados reales.</p>
         </div>
         <div class="standings-top">
-          <div class="standings-title"><span class="roundel">ITA</span><div><h3>Clasificación global</h3><p id="standings-copy">Sin actas validadas todavía</p></div></div>
-          <span class="standings-stamp" id="standings-stamp">Temporada pendiente</span>
+          <div class="standings-title"><span class="roundel">XV</span><div><h3>Clasificación global</h3><p>Calculada con marcadores de demostración</p></div></div>
+          <span class="standings-stamp">Temporada ilustrativa</span>
         </div>
-        <ol class="standings-podium reveal reveal-group" id="standings-podium" aria-label="Tres primeras posiciones de la clasificación"></ol>
+        <ol class="standings-podium reveal reveal-group" id="standings-podium" aria-label="Tres primeras posiciones de muestra"></ol>
         <div class="table-shell reveal">
           <div class="table-scroll" role="region" aria-label="Clasificación global; desliza horizontalmente para ver todas las columnas" tabindex="0">
             <table class="standings-table">
@@ -1024,9 +1018,9 @@
       <div class="wrap">
         <div class="section-top">
           <div><p class="section-kicker">El marcador completo</p><h2 class="section-title" id="matches-heading">Tres partidos.<br><em>Una eliminatoria.</em></h2></div>
-          <p class="section-copy" id="matches-copy">Todavía no hay actas validadas. Los resultados se publicarán después de la revisión de la organización.</p>
+          <p class="section-copy" id="match-copy">Abre un cruce para ver cada individual, el dobles, los jugadores de ejemplo y los sets. El marcador global se calcula con las tres victorias.</p>
         </div>
-        <div class="match-toolbar"><label for="round-filter">Ver jornada</label><select id="round-filter"><option value="all">Todas las jornadas</option></select></div>
+        <div class="match-toolbar"><label for="round-filter">Ver jornada</label><select id="round-filter"><option value="all">Todas las jornadas</option><option value="1">Jornada 01 · ejemplo</option></select></div>
         <div class="match-list reveal reveal-group" id="match-list"></div>
       </div>
     </section>
@@ -1037,7 +1031,7 @@
           <div class="section-top" style="display:block;margin:0">
             <p class="section-kicker">Los protagonistas</p>
             <h2 class="section-title" id="clubs-heading">Cada club.<br><em>Su pueblo.</em></h2>
-            <p class="section-copy">Explora los clubes andaluces y abre sus fichas para ver la plantilla oficial, las fotos y los datos de cada jugador.</p>
+            <p class="section-copy">Pulsa una ficha para abrir la plantilla del club: jugadores, puesto, puntos y cruces. Marca tus favoritos con la estrella.</p>
           </div>
           <div class="clubs-tools">
             <div class="search-wrap">
@@ -1052,33 +1046,11 @@
       </div>
     </section>
 
-    <section class="players-section" id="jugadores" aria-labelledby="players-heading">
-      <div class="wrap">
-        <div class="section-top">
-          <div><p class="section-kicker">Las caras del Interclub</p><h2 class="section-title" id="players-heading">Todos los<br><em>jugadores.</em></h2></div>
-          <p class="section-copy" id="players-copy">Busca entre las plantillas oficiales por nombre, club o provincia.</p>
-        </div>
-        <div class="player-tools">
-          <div class="search-wrap">
-            <label class="search-field search-field--players"><span aria-hidden="true">⌕</span><span class="visually-hidden">Buscar jugador</span><input id="player-search" type="search" placeholder="Buscar jugador" autocomplete="off" aria-describedby="player-results"></label>
-            <button class="search-clear" id="player-search-clear" type="button" aria-label="Borrar búsqueda de jugadores" hidden>×</button>
-          </div>
-          <label class="player-select">Club<select id="player-club"><option value="all">Todos los clubes</option></select></label>
-          <label class="player-select">Provincia<select id="player-province"><option value="all">Todas</option></select></label>
-          <button class="fav-filter player-fed-filter" id="player-fed-filter" type="button" aria-pressed="false">Solo federados</button>
-          <button class="fav-filter player-fav-filter" id="player-fav-filter" type="button" aria-pressed="false">★ Favoritos <span id="player-fav-count">0</span></button>
-        </div>
-        <p class="player-results" id="player-results" aria-live="polite"></p>
-        <div class="player-grid reveal reveal-group" id="player-grid" aria-live="polite"></div>
-        <div class="player-more-wrap"><button class="button button-ivory player-more" id="player-more" type="button" hidden>Ver más jugadores</button></div>
-      </div>
-    </section>
-
     <section class="stats-section" id="estadisticas" aria-labelledby="stats-heading">
       <div class="wrap">
         <div class="section-top">
-          <div><p class="section-kicker">El Interclub en números</p><h2 class="section-title" id="stats-heading">Un juego<br><em>de equipo.</em></h2></div>
-          <p class="section-copy" id="stats-copy">Datos actualizados con las plantillas oficiales de los clubes.</p>
+          <div><p class="section-kicker">La temporada en números</p><h2 class="section-title" id="stats-heading">Un juego<br><em>de equipo.</em></h2></div>
+          <p class="section-copy" id="stats-copy">Estas cifras se calculan con los cruces de muestra. La plataforma podrá reunir estadísticas de clubes, jugadores y temporadas.</p>
         </div>
         <div class="stats-scoreboard reveal" id="sample-stats" aria-live="polite"></div>
       </div>
@@ -1102,7 +1074,7 @@
           <article class="flow-step"><span>02</span><h3>La organización revisa</h3><p>Puede validar el resultado o devolverlo para corregir datos.</p></article>
           <article class="flow-step"><span>03</span><h3>La tabla se actualiza</h3><p>Solo los resultados validados cuentan en la clasificación compartida.</p></article>
         </div>
-        <p class="backend-note" id="backend-note"><strong>Datos oficiales:</strong> los resultados se publican tras la validación de las actas por la organización.</p>
+        <p class="backend-note" id="backend-note"><strong>Estado de esta versión:</strong> demostración visual. Los datos se reemplazarán por el calendario oficial al activar la conexión de competición.</p>
       </div>
     </section>
   </main>
@@ -1118,12 +1090,973 @@
   <a class="back-to-top" id="back-to-top" href="#inicio" aria-label="Volver arriba" hidden>↑</a>
 
   <footer>
-    <div class="wrap footer-row"><div class="footer-brand">Interclub Tenis Andalucía</div><div class="footer-copy" id="footer-copy">Clubes y plantillas oficiales · Resultados publicados tras validación de la organización.</div></div>
+    <div class="wrap footer-row"><div class="footer-brand">Interclub Tenis Andalucía</div><div class="footer-copy" id="footer-copy">Propuesta visual · Datos y resultados de demostración · Escudos oficiales pendientes · Los resultados reales solo deberán publicarse tras su validación.</div></div>
   </footer>
 
   <script src="supabase-config.js"></script>
-  <script src="motion.js?v=1"></script>
-  <script src="app.js?v=2"></script>
+  <script>
+    let clubs = [
+      {name:"CD Tenis Gilena", town:"Gilena · Sevilla", code:"GI"},
+      {name:"Club Tenis Rute", town:"Rute · Córdoba", code:"RU"},
+      {name:"Open Hytasa Sevilla", town:"Sevilla", code:"HY"},
+      {name:"Club Ventippo Tenis", town:"Casariche · Sevilla", code:"VE"},
+      {name:"Club Tenis Pedrera", town:"Pedrera · Sevilla", code:"PE"},
+      {name:"Club Tenis Priego", town:"Priego · Córdoba", code:"PR"},
+      {name:"Club Tenis Arahal", town:"Arahal · Sevilla", code:"AR"},
+      {name:"Club Tenis La Rambla", town:"La Rambla · Córdoba", code:"LR"}
+    ];
+
+    /* Plantillas de demostración. En modo oficial se sustituyen por los nombres
+       que aparecen en las actas validadas. */
+    const demoRosters = {
+      "CD Tenis Gilena": [["Á. Molina",5,1,"Individual",true],["R. Vega",4,2,"Individual"],["J. Luque",4,1,"Individual"],["M. Rivas",3,3,"Individual"],["D. Camacho",4,1,"Dobles"],["P. Osuna",3,2,"Dobles"]],
+      "Club Tenis Rute": [["S. Prieto",5,2,"Individual",true],["N. Arjona",4,1,"Individual"],["A. Lara",3,3,"Individual"],["J. Mesa",3,2,"Individual"],["R. Cañete",4,2,"Dobles"],["L. Roldán",2,3,"Dobles"]],
+      "Open Hytasa Sevilla": [["M. Ortega",6,0,"Individual",true],["D. Salas",5,1,"Individual"],["P. Hidalgo",4,2,"Individual"],["Á. Núñez",3,2,"Individual"],["J. Cordero",4,1,"Dobles"],["F. Marín",3,2,"Dobles"]],
+      "Club Ventippo Tenis": [["C. Vidal",4,2,"Individual",true],["I. Pineda",4,3,"Individual"],["A. Reina",3,2,"Individual"],["S. Bermúdez",3,3,"Individual"],["R. Palma",4,2,"Dobles"],["T. Aguilar",3,1,"Dobles"]],
+      "Club Tenis Pedrera": [["J. Cabezas",3,3,"Individual",true],["M. Fuentes",4,2,"Individual"],["A. Barea",3,2,"Individual"],["N. Romero",2,4,"Individual"],["D. Lozano",4,2,"Dobles"],["P. Vílchez",2,3,"Dobles"]],
+      "Club Tenis Priego": [["R. Alcalá",5,1,"Individual",true],["M. Luna",4,2,"Individual"],["J. Espinosa",3,3,"Individual"],["A. Castro",3,2,"Individual"],["S. Martos",4,1,"Dobles"],["L. Córdoba",3,2,"Dobles"]],
+      "Club Tenis Arahal": [["F. Morilla",4,2,"Individual",true],["P. Soria",3,3,"Individual"],["A. Gavira",3,2,"Individual"],["M. Peña",2,3,"Individual"],["J. Rueda",3,2,"Dobles"],["C. Muñoz",2,2,"Dobles"]],
+      "Club Tenis La Rambla": [["D. Acosta",4,1,"Individual",true],["N. Pizarro",4,3,"Individual"],["R. Galán",3,2,"Individual"],["A. Varo",2,3,"Individual"],["M. Leiva",3,1,"Dobles"],["S. Ocaña",2,3,"Dobles"]]
+    };
+    const demoHands = ["Diestro","Diestro","Zurdo","Diestro","Zurdo","Diestro"];
+    const demoStyles = ["Revés a dos manos","Juego de fondo","Saque y red","Revés a una mano","Especialista en dobles","Juego agresivo"];
+    clubs.forEach(function(club, clubIndex) {
+      club.players = (demoRosters[club.name] || []).map(function(data, playerIndex) {
+        return {
+          name: data[0],
+          wins: data[1],
+          losses: data[2],
+          role: data[3],
+          captain: !!data[4],
+          hand: demoHands[playerIndex],
+          style: demoStyles[playerIndex],
+          age: 20 + ((clubIndex * 3 + playerIndex * 2) % 12)
+        };
+      });
+    });
+
+    const demoMatches = [
+      {
+        round:1, home:"CD Tenis Gilena", away:"Club Tenis Rute", status:"Resultado de ejemplo",
+        parts:[
+          {type:"Individual 1", players:["Jugador/a 1 · Gilena","Jugador/a 1 · Rute"], sets:[[6,3],[6,4]]},
+          {type:"Individual 2", players:["Jugador/a 2 · Gilena","Jugador/a 2 · Rute"], sets:[[4,6],[6,3],[3,6]]},
+          {type:"Dobles", players:["Pareja · Gilena","Pareja · Rute"], sets:[[6,4],[4,6],[6,3]]}
+        ]
+      },
+      {
+        round:1, home:"Open Hytasa Sevilla", away:"Club Ventippo Tenis", status:"Resultado de ejemplo",
+        parts:[
+          {type:"Individual 1", players:["Jugador/a 1 · Hytasa","Jugador/a 1 · Ventippo"], sets:[[6,2],[6,3]]},
+          {type:"Individual 2", players:["Jugador/a 2 · Hytasa","Jugador/a 2 · Ventippo"], sets:[[6,4],[7,5]]},
+          {type:"Dobles", players:["Pareja · Hytasa","Pareja · Ventippo"], sets:[[6,4],[4,6],[6,4]]}
+        ]
+      },
+      {
+        round:1, home:"Club Tenis Pedrera", away:"Club Tenis Priego", status:"Resultado de ejemplo",
+        parts:[
+          {type:"Individual 1", players:["Jugador/a 1 · Pedrera","Jugador/a 1 · Priego"], sets:[[4,6],[5,7]]},
+          {type:"Individual 2", players:["Jugador/a 2 · Pedrera","Jugador/a 2 · Priego"], sets:[[6,4],[6,3]]},
+          {type:"Dobles", players:["Pareja · Pedrera","Pareja · Priego"], sets:[[3,6],[4,6]]}
+        ]
+      }
+    ];
+
+    let activeMatches = demoMatches;
+    let liveMode = false;
+
+    function partResult(part) {
+      let homeSets = 0;
+      let awaySets = 0;
+      part.sets.forEach(function(set) {
+        if (set[0] > set[1]) homeSets += 1;
+        else if (set[1] > set[0]) awaySets += 1;
+      });
+      return {home:homeSets, away:awaySets, winner:homeSets > awaySets ? "home" : "away"};
+    }
+
+    function matchResult(match) {
+      let home = 0;
+      let away = 0;
+      match.parts.forEach(function(part) {
+        if (partResult(part).winner === "home") home += 1;
+        else away += 1;
+      });
+      return {home:home, away:away};
+    }
+
+    function makeStandings() {
+      const table = new Map();
+      clubs.forEach(function(club) {
+        table.set(club.name, {club:club, points:0, setsFor:0, setsAgainst:0, gamesFor:0, gamesAgainst:0});
+      });
+      activeMatches.forEach(function(match) {
+        match.parts.forEach(function(part) {
+          const result = partResult(part);
+          const home = table.get(match.home);
+          const away = table.get(match.away);
+          home.points += result.winner === "home" ? 1 : 0;
+          away.points += result.winner === "away" ? 1 : 0;
+          home.setsFor += result.home;
+          home.setsAgainst += result.away;
+          away.setsFor += result.away;
+          away.setsAgainst += result.home;
+          part.sets.forEach(function(set) {
+            home.gamesFor += set[0]; home.gamesAgainst += set[1];
+            away.gamesFor += set[1]; away.gamesAgainst += set[0];
+          });
+        });
+      });
+      return Array.from(table.values()).sort(function(a,b) {
+        return (b.points-a.points) || (b.setsFor-a.setsFor) || (a.setsAgainst-b.setsAgainst) || ((b.setsFor-b.setsAgainst)-(a.setsFor-a.setsAgainst)) || (b.gamesFor-a.gamesFor) || (a.gamesAgainst-b.gamesAgainst) || ((b.gamesFor-b.gamesAgainst)-(a.gamesFor-a.gamesAgainst));
+      });
+    }
+
+    function signed(value) { return value > 0 ? "+" + value : String(value); }
+    function renderPodium(standings) {
+      const podium = document.getElementById("standings-podium");
+      if (!podium) return;
+      if (liveMode && !activeMatches.length) { podium.innerHTML=""; return; }
+      const leaders = standings.slice(0,3);
+      if (!leaders.length) {
+        podium.innerHTML = "";
+        return;
+      }
+      const topPoints = Math.max(1,leaders[0].points);
+      podium.innerHTML = leaders.map(function(item,index) {
+        const club = item.club;
+        const place = String(index+1).padStart(2,"0");
+        const progress = Math.round((item.points/topPoints)*100);
+        const label = liveMode ? (index === 0 ? "Líder" : "Puesto") : (index === 0 ? "Líder de muestra" : "Puesto de muestra");
+        return "<li class=\"podium-card podium-card--" + (index+1) + "\" aria-label=\"Puesto " + (index+1) + ": " + club.name + ", " + item.points + (liveMode ? " puntos" : " puntos de muestra") + "\"><div class=\"podium-place\"><strong>" + place + "</strong><span>" + label + "</span></div><div class=\"podium-team\">" + crestMarkup(club) + "<span><button class=\"club-name-btn\" type=\"button\" data-club=\"" + club.name + "\"><strong>" + club.name + "</strong></button><small>" + club.town + "</small></span></div><div><div class=\"podium-score\"><strong>" + item.points + "</strong><span>" + (liveMode ? "puntos" : "puntos de muestra") + "</span></div><div class=\"podium-meter\" aria-hidden=\"true\"><span style=\"--meter:" + progress + "%\"></span></div></div></li>";
+      }).join("");
+    }
+
+    function renderStandings() {
+      const standings = makeStandings();
+      renderPodium(standings);
+      const rows = standings.map(function(item,index) {
+        const club = item.club;
+        const setDiff = item.setsFor-item.setsAgainst;
+        const gameDiff = item.gamesFor-item.gamesAgainst;
+        return "<tr><td class=\"rank\">" + String(index+1).padStart(2,"0") + "</td><td><div class=\"club-name-cell\">" + crestMarkup(club) + "<span><button class=\"club-name-btn\" type=\"button\" data-club=\"" + club.name + "\"><strong>" + club.name + "</strong></button><small>" + club.town + "</small></span></div></td><td class=\"points\">" + item.points + "</td><td>" + item.setsFor + "</td><td>" + item.setsAgainst + "</td><td>" + signed(setDiff) + "</td><td>" + item.gamesFor + "</td><td>" + item.gamesAgainst + "</td><td>" + signed(gameDiff) + "</td></tr>";
+      }).join("");
+      document.getElementById("standings-rows").innerHTML = rows;
+    }
+
+    function initials(name) {
+      return name.split(/\s+/).filter(Boolean).slice(0,2).map(function(word) { return word[0]; }).join("").toUpperCase();
+    }
+    function crestMarkup(club) {
+      return club.crest ? '<span class="crest has-image"><img src="'+club.crest+'" alt="" loading="lazy"></span>' : '<span class="crest" aria-label="Escudo pendiente">'+club.code+'</span>';
+    }
+
+    function renderPart(part,index,match) {
+      const result = partResult(part);
+      const homeWon = result.winner === "home";
+      const setLine = part.sets.map(function(set) { return set[0] + "–" + set[1]; }).join(" · ");
+      const winnerName = homeWon ? match.home : match.away;
+      return "<article class=\"part-card\"><div class=\"part-label\"><span>0" + (index+1) + " / " + part.type + "</span><span>Mejor de 3 sets</span></div><div class=\"part-player\"><span>" + part.players[0] + "</span><strong>" + result.home + "</strong></div><div class=\"part-player\"><span>" + part.players[1] + "</span><strong>" + result.away + "</strong></div><div class=\"part-sets\">Sets: " + setLine + "</div><div class=\"part-winner\">" + (liveMode ? "Punto para: " : "Punto de ejemplo: ") + winnerName + "</div></article>";
+    }
+
+    function renderMatches(round) {
+      const list = document.getElementById("match-list");
+      const filtered = activeMatches.filter(function(match) { return round === "all" || String(match.round) === round; });
+      if (!filtered.length) {
+        list.innerHTML = "<div class=\"empty-state\">" + (liveMode ? "Todavía no hay actas validadas. La clasificación aparecerá cuando la organización publique los primeros resultados." : "No hay cruces de demostración para esta jornada. El calendario oficial se cargará cuando lo facilite la organización.") + "</div>";
+        return;
+      }
+      list.innerHTML = filtered.map(function(match) {
+        const score = matchResult(match);
+        const home = clubs.find(function(club) { return club.name === match.home; });
+        const away = clubs.find(function(club) { return club.name === match.away; });
+        return "<details class=\"match-card\"><summary class=\"match-summary\"><div class=\"match-meta\"><span>Jornada 0" + match.round + " · " + match.status + "</span><span>3 partidos</span></div><div class=\"team-side\">" + crestMarkup(home) + "<strong>" + match.home + "</strong></div><div class=\"match-score\">" + score.home + " <span>—</span> " + score.away + "</div><div class=\"team-side away\">" + crestMarkup(away) + "<strong>" + match.away + "</strong></div><span class=\"expand-hint\">Ver marcador por sets ↓</span></summary><div class=\"match-parts\">" + match.parts.map(function(part,index) { return renderPart(part,index,match); }).join("") + "</div></details>";
+      }).join("");
+    }
+
+    /* ============================================================
+       FICHAS DE CLUB · favoritos, plantillas y comparador
+       ============================================================ */
+    const FAVORITES_KEY = "interclub-favoritos-v1";
+    function readFavorites() {
+      try {
+        const raw = window.localStorage.getItem(FAVORITES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed.filter(function(item) { return typeof item === "string"; }) : []);
+      } catch (error) {
+        return new Set();
+      }
+    }
+    function saveFavorites() {
+      try { window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(favoriteClubs))); } catch (error) {}
+    }
+    let favoriteClubs = readFavorites();
+    let favoritesOnly = false;
+    let currentSearch = "";
+    let activeClubName = null;
+    let lastClubTrigger = null;
+    let rosterFilter = "all";
+    let rosterSort = "wins";
+    let pickedPlayers = [];
+    let toastTimer = null;
+
+    const clubSearch = document.getElementById("club-search");
+    const clubSearchClear = document.getElementById("club-search-clear");
+    const clubResults = document.getElementById("club-results");
+    const favFilter = document.getElementById("fav-filter");
+    const clubDialog = document.getElementById("club-dialog");
+    const clubDialogBody = document.getElementById("club-dialog-body");
+
+    function activeClub() {
+      return clubs.find(function(club) { return club.name === activeClubName; }) || null;
+    }
+
+    function deriveOfficialRoster(club) {
+      const records = new Map();
+      activeMatches.forEach(function(match) {
+        const isHome = match.home === club.name;
+        const isAway = match.away === club.name;
+        if (!isHome && !isAway) return;
+        const side = isHome ? 0 : 1;
+        match.parts.forEach(function(part) {
+          const names = String(part.players[side] || "").split("/").map(function(name) { return name.trim(); }).filter(Boolean);
+          const result = partResult(part);
+          const won = (isHome && result.winner === "home") || (isAway && result.winner === "away");
+          const isDoubles = part.type === "Dobles";
+          names.forEach(function(name) {
+            const record = records.get(name) || {name:name, wins:0, losses:0, singles:0, doubles:0};
+            record.wins += won ? 1 : 0;
+            record.losses += won ? 0 : 1;
+            if (isDoubles) record.doubles += 1;
+            else record.singles += 1;
+            records.set(name, record);
+          });
+        });
+      });
+      return Array.from(records.values()).map(function(record) {
+        return {
+          name: record.name,
+          role: record.doubles > record.singles ? "Dobles" : "Individual",
+          wins: record.wins,
+          losses: record.losses,
+          captain: false,
+          hand: null,
+          age: null
+        };
+      });
+    }
+
+    function normalizeName(value) {
+      return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+    function buildOfficialRoster(club, rows) {
+      const records = deriveOfficialRoster(club);
+      const byName = new Map(records.map(function(record) { return [normalizeName(record.name), record]; }));
+      return (rows || []).map(function(row) {
+        const name = String(row.name || "").trim();
+        if (!name) return null;
+        const record = byName.get(normalizeName(name));
+        const bio = String(row.bio || "").trim();
+        return {
+          name: escapeHTML(name),
+          role: record ? record.role : "Individual",
+          wins: record ? record.wins : 0,
+          losses: record ? record.losses : 0,
+          captain: /capit/i.test(bio),
+          hand: null,
+          age: null,
+          federated: !!row.is_federated
+        };
+      }).filter(Boolean);
+    }
+
+    function getClubPlayers(club) {
+      if (!club) return [];
+      if (club.players && club.players.length) return club.players.slice();
+      if (liveMode) return deriveOfficialRoster(club);
+      return [];
+    }
+
+    function updateClubTools() {
+      if (clubResults) {
+        const total = clubs.length;
+        const term = currentSearch.trim();
+        let text = total + " clubes · pulsa una ficha para ver la plantilla";
+        if (favoritesOnly) text = favoriteClubs.size + " de " + total + " clubes en favoritos";
+        if (term) text = "Buscando “" + term + "” en " + total + " clubes";
+        if (favoritesOnly && term) text = "Buscando “" + term + "” en tus favoritos";
+        clubResults.textContent = text;
+      }
+      if (clubSearchClear) clubSearchClear.hidden = currentSearch.length === 0;
+      const favCount = document.getElementById("fav-count");
+      if (favCount) favCount.textContent = favoriteClubs.size;
+      if (favFilter) {
+        favFilter.setAttribute("aria-pressed", String(favoritesOnly));
+        favFilter.classList.toggle("is-active", favoritesOnly);
+      }
+    }
+
+    function syncFavoriteButtons() {
+      document.querySelectorAll("[data-fav]").forEach(function(button) {
+        const clubName = button.getAttribute("data-fav");
+        const isFavorite = favoriteClubs.has(clubName);
+        button.setAttribute("aria-pressed", String(isFavorite));
+        if (button.classList.contains("club-dialog__fav")) {
+          button.textContent = isFavorite ? "★ En favoritos" : "☆ Favorito";
+        } else {
+          button.textContent = isFavorite ? "★" : "☆";
+          button.setAttribute("aria-label", (isFavorite ? "Quitar " : "Añadir ") + clubName + (isFavorite ? " de favoritos" : " a favoritos"));
+        }
+      });
+      document.querySelectorAll(".club-card[data-club]").forEach(function(card) {
+        card.classList.toggle("is-favorite", favoriteClubs.has(card.getAttribute("data-club")));
+      });
+      updateClubTools();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function() { toast.classList.remove("is-visible"); }, 2400);
+    }
+
+    function spawnFavoriteBurst(button) {
+      if (!button || !window.matchMedia) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const rect = button.getBoundingClientRect();
+      if (!rect.width && !rect.height) return;
+      const burst = document.createElement("span");
+      burst.className = "fav-burst";
+      burst.setAttribute("aria-hidden", "true");
+      burst.style.left = (rect.left + rect.width / 2) + "px";
+      burst.style.top = (rect.top + rect.height / 2) + "px";
+      for (let i = 0; i < 10; i += 1) {
+        const dot = document.createElement("i");
+        dot.style.setProperty("--a", (i * 36) + "deg");
+        burst.appendChild(dot);
+      }
+      (clubDialog.open ? clubDialog : document.body).appendChild(burst);
+      window.setTimeout(function() { burst.remove(); }, 900);
+    }
+
+    function toggleFavorite(clubName) {
+      const wasFavorite = favoriteClubs.has(clubName);
+      if (wasFavorite) favoriteClubs.delete(clubName);
+      else favoriteClubs.add(clubName);
+      saveFavorites();
+      if (favoritesOnly) renderClubs(currentSearch);
+      syncFavoriteButtons();
+      if (!clubDialog.open) showToast(wasFavorite ? clubName + " fuera de favoritos" : clubName + " añadido a favoritos");
+    }
+
+    function renderClubs(query) {
+      currentSearch = query;
+      const normalized = query.trim().toLocaleLowerCase("es");
+      const standings = makeStandings();
+      const filtered = clubs.filter(function(club) {
+        const matchesSearch = (club.name + " " + club.town).toLocaleLowerCase("es").includes(normalized);
+        return matchesSearch && (!favoritesOnly || favoriteClubs.has(club.name));
+      });
+      const grid = document.getElementById("club-grid");
+      if (!filtered.length) {
+        const emptyText = favoritesOnly
+          ? (favoriteClubs.size ? "No hay favoritos que coincidan con esta búsqueda." : "Todavía no has marcado ningún club. Pulsa la estrella de una ficha para guardarlo aquí.")
+          : "No encontramos clubes con ese nombre. Prueba con otra búsqueda.";
+        grid.innerHTML = "<div class=\"club-empty\"><p>" + emptyText + "</p><button class=\"club-empty__reset\" type=\"button\" data-clear-clubs>Ver todos los clubes</button></div>";
+        updateClubTools();
+        return;
+      }
+      grid.innerHTML = filtered.map(function(club) {
+        const row = standings.find(function(item) { return item.club.name === club.name; }) || {points:0};
+        const played = activeMatches.filter(function(match) { return match.home === club.name || match.away === club.name; }).length;
+        const pointsLabel = row.points === 1 ? "1 punto" : row.points + " puntos";
+        const players = getClubPlayers(club);
+        const isFavorite = favoriteClubs.has(club.name);
+        const rosterLabel = players.length ? players.length + " " + (players.length === 1 ? "jugador" : "jugadores") : "Ver actas";
+        return "<article class=\"club-card" + (isFavorite ? " is-favorite" : "") + "\" data-club=\"" + club.name + "\"><button class=\"club-fav\" type=\"button\" data-fav=\"" + club.name + "\" aria-pressed=\"" + isFavorite + "\" aria-label=\"" + (isFavorite ? "Quitar " : "Añadir ") + club.name + (isFavorite ? " de favoritos" : " a favoritos") + "\">" + (isFavorite ? "★" : "☆") + "</button><div class=\"club-card-top\">" + crestMarkup(club) + (club.crest ? "" : "<span class=\"crest-pending\">Escudo oficial<br>pendiente</span>") + "</div><div><h3>" + club.name + "</h3><p>" + club.town + "</p></div><div class=\"club-card-footer\"><span>" + pointsLabel + (liveMode ? "" : " de muestra") + "</span><span>" + played + " " + (played === 1 ? "cruce" : "cruces") + (liveMode ? "" : " de muestra") + "</span></div><button class=\"club-open\" type=\"button\" data-club=\"" + club.name + "\">Ver plantilla <span class=\"club-open__meta\">" + rosterLabel + " <i aria-hidden=\"true\">→</i></span></button></article>";
+      }).join("");
+      updateClubTools();
+    }
+
+    function rosterTab(filter, label, count) {
+      return "<button type=\"button\" role=\"tab\" id=\"roster-tab-" + filter + "\" data-roster-filter=\"" + filter + "\" aria-selected=\"" + (rosterFilter === filter) + "\" aria-controls=\"roster-panel\" tabindex=\"" + (rosterFilter === filter ? "0" : "-1") + "\">" + label + " <span>" + count + "</span></button>";
+    }
+
+    function clubDialogMarkup(club) {
+      const standings = makeStandings();
+      const position = standings.findIndex(function(item) { return item.club.name === club.name; });
+      const row = position >= 0 ? standings[position] : null;
+      const players = getClubPlayers(club);
+      const played = activeMatches.filter(function(match) { return match.home === club.name || match.away === club.name; }).length;
+      const individualCount = players.filter(function(player) { return player.role !== "Dobles"; }).length;
+      const doublesCount = players.length - individualCount;
+      const isFavorite = favoriteClubs.has(club.name);
+      return "" +
+        "<header class=\"club-dialog__head\">" +
+          "<span class=\"club-dialog__crest\">" + crestMarkup(club) + "</span>" +
+          "<div class=\"club-dialog__id\"><p class=\"club-dialog__kicker\">" + (liveMode ? "Ficha oficial" : "Ficha de muestra") + " · " + club.code + "</p><h2 id=\"club-dialog-title\">" + club.name + "</h2><p>" + club.town + "</p></div>" +
+          "<button class=\"club-dialog__fav\" type=\"button\" data-fav=\"" + club.name + "\" aria-pressed=\"" + isFavorite + "\">" + (isFavorite ? "★ En favoritos" : "☆ Favorito") + "</button>" +
+        "</header>" +
+        "<div class=\"club-dialog__body\">" +
+          "<div class=\"club-facts\">" +
+            "<div class=\"club-fact\"><strong>" + (row ? String(position + 1).padStart(2,"0") : "—") + "</strong><span>Puesto</span></div>" +
+            "<div class=\"club-fact\"><strong>" + (row ? row.points : 0) + "</strong><span>Puntos</span></div>" +
+            "<div class=\"club-fact\"><strong>" + String(players.length).padStart(2,"0") + "</strong><span>Jugadores</span></div>" +
+            "<div class=\"club-fact\"><strong>" + String(played).padStart(2,"0") + "</strong><span>Cruces</span></div>" +
+          "</div>" +
+          "<div class=\"club-dialog__section-head\"><div><p class=\"club-dialog__kicker\">Plantilla</p><h3>Jugadores</h3></div><label class=\"roster-sort\">Ordenar por <select id=\"roster-sort\"><option value=\"wins\"" + (rosterSort === "wins" ? " selected" : "") + ">Más victorias</option><option value=\"name\"" + (rosterSort === "name" ? " selected" : "") + ">Nombre</option><option value=\"role\"" + (rosterSort === "role" ? " selected" : "") + ">Individual / dobles</option></select></label></div>" +
+          "<div class=\"roster-tabs\" role=\"tablist\" aria-label=\"Filtrar plantilla\">" + rosterTab("all","Todos",players.length) + rosterTab("individual","Individuales",individualCount) + rosterTab("doubles","Dobles",doublesCount) + "</div>" +
+          "<div class=\"roster-panel\" id=\"roster-panel\" role=\"tabpanel\" aria-labelledby=\"roster-tab-all\" tabindex=\"0\"></div>" +
+          "<div class=\"roster-compare\" id=\"roster-compare\" aria-live=\"polite\" hidden></div>" +
+          "<p class=\"roster-note\">" + (liveMode ? "Jugadores registrados por los clubes. Las victorias y derrotas se completan con las actas validadas por la organización." : "Plantilla ilustrativa de demostración. Los nombres y estadísticas reales llegarán con las actas oficiales validadas.") + "</p>" +
+        "</div>";
+    }
+
+    function playerMarkup(player, index) {
+      const total = player.wins + player.losses;
+      const rate = total ? Math.round((player.wins / total) * 100) : 0;
+      const isPicked = pickedPlayers.indexOf(player.name) >= 0;
+      const meta = [player.role];
+      if (player.captain) meta.push("Capitán");
+      if (player.federated) meta.push("Federado");
+      if (player.hand) meta.push(player.hand);
+      if (player.age) meta.push(player.age + " años");
+      return "<button type=\"button\" class=\"player-card" + (isPicked ? " is-picked" : "") + "\" data-player=\"" + player.name + "\" aria-pressed=\"" + isPicked + "\" style=\"--i:" + index + "\"><span class=\"player-card__pick\" aria-hidden=\"true\">" + (isPicked ? "✓" : "＋") + "</span><span class=\"player-card__avatar\" aria-hidden=\"true\">" + initials(player.name) + "</span><span class=\"player-card__body\"><span class=\"player-card__name\">" + player.name + (player.captain ? "<span class=\"player-card__badge\">Capitán</span>" : "") + "</span><span class=\"player-card__meta\">" + meta.join(" · ") + "</span><span class=\"player-card__meter\" aria-hidden=\"true\"><span style=\"--rate:" + rate + "%\"></span></span></span><span class=\"player-card__record\"><strong>" + player.wins + "–" + player.losses + "</strong><small>V–D · " + rate + "%</small></span></button>";
+    }
+
+    function comparePersonMarkup(player) {
+      const total = player.wins + player.losses;
+      const rate = total ? Math.round((player.wins / total) * 100) : 0;
+      return "<article class=\"compare-person\"><span class=\"compare-person__tag\">" + player.role + (player.captain ? " · Capitán" : "") + "</span><strong>" + player.name + "</strong><small>" + player.wins + "–" + player.losses + " V–D · " + rate + "% de victorias</small><div class=\"compare-meter\" aria-hidden=\"true\"><span style=\"--rate:" + rate + "%\"></span></div><div class=\"compare-stats\"><div><strong>" + player.wins + "</strong><span>Victorias</span></div><div><strong>" + player.losses + "</strong><span>Derrotas</span></div><div><strong>" + rate + "%</strong><span>Éxito</span></div></div></article>";
+    }
+
+    function renderComparePanel(club) {
+      const wrap = document.getElementById("roster-compare");
+      if (!wrap) return;
+      const players = getClubPlayers(club).filter(function(player) { return pickedPlayers.indexOf(player.name) >= 0; });
+      if (players.length < 2) {
+        wrap.hidden = true;
+        wrap.innerHTML = "";
+        return;
+      }
+      wrap.hidden = false;
+      wrap.innerHTML = "<div class=\"compare-head\"><strong>Comparación rápida</strong><button type=\"button\" data-compare-clear>Quitar selección</button></div><div class=\"compare-grid\">" + players.map(comparePersonMarkup).join("<span class=\"compare-vs\" aria-hidden=\"true\">VS</span>") + "</div>";
+    }
+
+    function renderRosterPanel(club) {
+      const panel = document.getElementById("roster-panel");
+      if (!panel || !club) return;
+      const allPlayers = getClubPlayers(club);
+      let players = allPlayers.filter(function(player) {
+        if (rosterFilter === "individual") return player.role !== "Dobles";
+        if (rosterFilter === "doubles") return player.role === "Dobles";
+        return true;
+      });
+      if (rosterSort === "name") players.sort(function(a,b) { return a.name.localeCompare(b.name, "es"); });
+      else if (rosterSort === "role") players.sort(function(a,b) { return (a.role === "Dobles" ? 1 : 0) - (b.role === "Dobles" ? 1 : 0) || b.wins - a.wins; });
+      else players.sort(function(a,b) { return b.wins - a.wins || a.losses - b.losses || a.name.localeCompare(b.name, "es"); });
+      panel.innerHTML = players.length
+        ? players.map(playerMarkup).join("")
+        : "<div class=\"roster-empty\"><strong>Plantilla pendiente</strong><p>" + (liveMode ? "Este club todavía no ha registrado sus jugadores en el área privada." : "Todavía no hay jugadores registrados para este club.") + "</p></div>";
+      panel.setAttribute("aria-labelledby", "roster-tab-" + rosterFilter);
+      document.querySelectorAll("[data-roster-filter]").forEach(function(button) {
+        const selected = button.getAttribute("data-roster-filter") === rosterFilter;
+        button.setAttribute("aria-selected", String(selected));
+        button.tabIndex = selected ? 0 : -1;
+      });
+      renderComparePanel(club);
+    }
+
+    function togglePlayerPick(playerName) {
+      const club = activeClub();
+      if (!club) return;
+      const index = pickedPlayers.indexOf(playerName);
+      if (index >= 0) pickedPlayers.splice(index, 1);
+      else {
+        if (pickedPlayers.length >= 2) pickedPlayers.shift();
+        pickedPlayers.push(playerName);
+      }
+      document.querySelectorAll("#roster-panel .player-card").forEach(function(card) {
+        const selected = pickedPlayers.indexOf(card.getAttribute("data-player")) >= 0;
+        card.classList.toggle("is-picked", selected);
+        card.setAttribute("aria-pressed", String(selected));
+        const pick = card.querySelector(".player-card__pick");
+        if (pick) pick.textContent = selected ? "✓" : "＋";
+      });
+      renderComparePanel(club);
+    }
+
+    function openClubDialog(clubName, trigger) {
+      const club = clubs.find(function(item) { return item.name === clubName; });
+      if (!club) return;
+      activeClubName = clubName;
+      lastClubTrigger = trigger || null;
+      rosterFilter = "all";
+      rosterSort = "wins";
+      pickedPlayers = [];
+      clubDialogBody.innerHTML = clubDialogMarkup(club);
+      renderRosterPanel(club);
+      syncFavoriteButtons();
+      if (!clubDialog.open) {
+        if (typeof clubDialog.showModal === "function") clubDialog.showModal();
+        else clubDialog.setAttribute("open", "");
+      }
+      document.body.classList.add("is-modal-open");
+      const panel = clubDialog.querySelector(".club-dialog__panel");
+      if (panel) panel.scrollTop = 0;
+      window.requestAnimationFrame(function() {
+        const closeButton = document.getElementById("club-dialog-close");
+        if (closeButton) closeButton.focus({preventScroll:true});
+      });
+    }
+
+    function closeClubDialog() {
+      if (clubDialog.open && typeof clubDialog.close === "function") clubDialog.close();
+      else {
+        clubDialog.removeAttribute("open");
+        document.body.classList.remove("is-modal-open");
+      }
+    }
+
+    function resetClubFilters() {
+      favoritesOnly = false;
+      currentSearch = "";
+      if (clubSearch) clubSearch.value = "";
+      renderClubs("");
+      if (clubSearch) clubSearch.focus();
+    }
+
+    document.addEventListener("click", function(event) {
+      const favoriteButton = event.target.closest("[data-fav]");
+      if (favoriteButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        spawnFavoriteBurst(favoriteButton);
+        favoriteButton.classList.remove("is-pulsing");
+        void favoriteButton.offsetWidth;
+        favoriteButton.classList.add("is-pulsing");
+        toggleFavorite(favoriteButton.getAttribute("data-fav"));
+        return;
+      }
+      if (event.target.closest("[data-clear-clubs]")) {
+        event.preventDefault();
+        resetClubFilters();
+        return;
+      }
+      const clubTrigger = event.target.closest("[data-club]");
+      if (clubTrigger) {
+        event.preventDefault();
+        openClubDialog(clubTrigger.getAttribute("data-club"), clubTrigger);
+      }
+    });
+
+    clubDialog.addEventListener("click", function(event) {
+      if (event.target === clubDialog) closeClubDialog();
+    });
+    clubDialog.addEventListener("close", function() {
+      document.body.classList.remove("is-modal-open");
+      if (lastClubTrigger && lastClubTrigger.isConnected) lastClubTrigger.focus({preventScroll:true});
+      lastClubTrigger = null;
+      activeClubName = null;
+    });
+    document.getElementById("club-dialog-close").addEventListener("click", closeClubDialog);
+
+    clubDialogBody.addEventListener("click", function(event) {
+      const tab = event.target.closest("[data-roster-filter]");
+      const club = activeClub();
+      if (!club) return;
+      if (tab) {
+        rosterFilter = tab.getAttribute("data-roster-filter");
+        renderRosterPanel(club);
+        return;
+      }
+      const player = event.target.closest(".player-card");
+      if (player) {
+        togglePlayerPick(player.getAttribute("data-player"));
+        return;
+      }
+      if (event.target.closest("[data-compare-clear]")) {
+        pickedPlayers = [];
+        renderRosterPanel(club);
+      }
+    });
+
+    clubDialogBody.addEventListener("change", function(event) {
+      if (event.target.id !== "roster-sort") return;
+      const club = activeClub();
+      if (!club) return;
+      rosterSort = event.target.value;
+      renderRosterPanel(club);
+    });
+
+    clubDialogBody.addEventListener("keydown", function(event) {
+      const tab = event.target.closest("[data-roster-filter]");
+      if (!tab) return;
+      const tabs = Array.from(clubDialogBody.querySelectorAll("[data-roster-filter]"));
+      const index = tabs.indexOf(tab);
+      let next = null;
+      if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+      else if (event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+      else if (event.key === "Home") next = tabs[0];
+      else if (event.key === "End") next = tabs[tabs.length - 1];
+      if (!next) return;
+      event.preventDefault();
+      next.focus();
+      next.click();
+    });
+
+    clubSearch.addEventListener("input", function(event) {
+      renderClubs(event.target.value);
+    });
+    clubSearch.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        const first = document.querySelector("#club-grid .club-card");
+        if (first) {
+          event.preventDefault();
+          openClubDialog(first.getAttribute("data-club"), first);
+        }
+      }
+      if (event.key === "Escape" && clubSearch.value) {
+        event.preventDefault();
+        resetClubFilters();
+      }
+    });
+    clubSearchClear.addEventListener("click", function() {
+      resetClubFilters();
+    });
+    favFilter.addEventListener("click", function() {
+      favoritesOnly = !favoritesOnly;
+      renderClubs(clubSearch.value);
+      if (favoritesOnly && !favoriteClubs.size) showToast("Marca clubes con la estrella para crear tu lista");
+    });
+    document.addEventListener("keydown", function(event) {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || clubDialog.open) return;
+      const target = event.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) return;
+      event.preventDefault();
+      clubSearch.focus();
+    });
+
+    function renderSampleStats() {
+      const totalMatches = activeMatches.length;
+      const totalParts = activeMatches.reduce(function(total,match) { return total + match.parts.length; },0);
+      const singles = activeMatches.reduce(function(total,match) { return total + match.parts.filter(function(part) { return part.type.indexOf("Individual") === 0; }).length; },0);
+      const doubles = totalParts-singles;
+      document.getElementById("sample-stats").innerHTML = "<div class=\"format-feature\"><strong data-count-to=\"" + totalMatches + "\">" + totalMatches + "</strong><span>Eliminatorias " + (liveMode ? "validadas" : "de muestra") + "</span></div><div class=\"format-item\"><strong data-count-to=\"" + totalParts + "\">" + totalParts + "</strong><span>Partidos disputados</span><small>" + (liveMode ? "Resultados oficiales" : "En cruces ilustrativos") + "</small></div><div class=\"format-item\"><strong data-count-to=\"" + singles + "\">" + singles + "</strong><span>Individuales</span><small>Dos por eliminatoria</small></div><div class=\"format-item\"><strong data-count-to=\"" + doubles + "\">" + doubles + "</strong><span>Dobles</span><small>Uno por eliminatoria</small></div>";
+    }
+
+    renderStandings();
+    renderMatches("all");
+    renderClubs("");
+    renderSampleStats();
+    document.getElementById("round-filter").addEventListener("change",function(event) { renderMatches(event.target.value); });
+
+    async function loadOfficialCompetition() {
+      const config = window.INTERCLUB_SUPABASE_CONFIG;
+      if (!config?.url || !config?.publishableKey || config.publishableKey.includes("PENDING")) return;
+      const {createClient} = await import("https://esm.sh/@supabase/supabase-js@2");
+      const db = createClient(config.url,config.publishableKey);
+      const [clubResult,seasonResult,playerResult] = await Promise.all([
+        db.from("clubs").select("id,name,municipality,province,short_code,crest_url").eq("is_active",true).order("name"),
+        db.from("seasons").select("id,name,is_current").eq("is_current",true).maybeSingle(),
+        db.from("club_players").select("club_id,name,bio,is_federated").eq("is_active",true).order("name")
+      ]);
+      if (clubResult.error) throw clubResult.error;
+      if (seasonResult.error) throw seasonResult.error;
+      const playerRows = playerResult.error ? [] : (playerResult.data || []);
+      clubs = (clubResult.data||[]).map(c=>({id:c.id,name:escapeHTML(c.name),town:escapeHTML(c.municipality+" · "+c.province),code:escapeHTML(c.short_code),crest:safeCrestURL(c.crest_url)}));
+      const season = seasonResult.data || null;
+      let rawFixtures=[];
+      if (season) {
+        document.querySelector(".hero-kicker").textContent=season.name+" · Andalucía";
+        const fixtureResult=await db.from("fixtures").select("id,round_number,scheduled_on,home_club_id,away_club_id,accepted_report_id").eq("season_id",season.id).eq("status","validated").order("round_number").order("scheduled_on");
+        if(fixtureResult.error)throw fixtureResult.error;
+        const ids=fixtureResult.data.map(f=>f.accepted_report_id).filter(Boolean);
+        const reportResult=ids.length?await db.from("fixture_reports").select("id,games").in("id",ids).eq("status","approved"): {data:[],error:null};
+        if(reportResult.error)throw reportResult.error;
+        const reports=new Map((reportResult.data||[]).map(r=>[r.id,r.games]));
+        const byId=new Map(clubs.map(c=>[c.id,c]));
+        rawFixtures=fixtureResult.data.flatMap(f=>{
+          const home=byId.get(f.home_club_id),away=byId.get(f.away_club_id),games=reports.get(f.accepted_report_id);
+          if(!home||!away||!Array.isArray(games)||games.length!==3)return [];
+          return [{round:f.round_number,home:home.name,away:away.name,status:"Resultado validado",parts:games.map(g=>({type:g.type==="doubles"?"Dobles":g.type==="individual_1"?"Individual 1":"Individual 2",players:[(g.homePlayers||[]).join(" / "),(g.awayPlayers||[]).join(" / ")].map(escapeHTML),sets:(g.sets||[]).map(s=>[Number(s.home),Number(s.away)])}))}];
+        });
+      }
+      activeMatches=rawFixtures;liveMode=true;
+      clubs.forEach(function(club){
+        club.players=buildOfficialRoster(club,(playerRows||[]).filter(function(row){return row.club_id===club.id;}));
+      });
+      const rounds=[...new Set(activeMatches.map(m=>m.round))].sort((a,b)=>a-b);
+      document.getElementById("round-filter").innerHTML='<option value="all">Todas las jornadas</option>'+rounds.map(r=>'<option value="'+r+'">Jornada '+String(r).padStart(2,"0")+'</option>').join("");
+      if (season) {
+        document.querySelector(".demo-strip").textContent=season.name+" · Datos oficiales · Solo actas validadas";
+        document.querySelector(".standings-title p").textContent="Clasificación actualizada con resultados validados";
+        document.querySelector(".standings-stamp").textContent=season.name;
+        document.getElementById("backend-note").innerHTML="<strong>Área oficial activa:</strong> los clubes envían sus actas desde Acceso de clubes. La organización las revisa antes de publicar resultados.";
+        document.getElementById("footer-copy").textContent="Calendario oficial · Resultados publicados tras validación de la organización.";
+      } else {
+        document.querySelector(".demo-strip").textContent="Clubes y plantillas oficiales · Temporada pendiente de configurar";
+        document.querySelector(".standings-title p").textContent="Sin actas validadas todavía";
+        document.querySelector(".standings-stamp").textContent="Temporada pendiente";
+        document.getElementById("backend-note").innerHTML="<strong>Clubes y plantillas oficiales:</strong> la clasificación aparecerá cuando la organización valide las primeras actas de la temporada.";
+        document.getElementById("footer-copy").textContent="Clubes y plantillas oficiales · Resultados publicados tras validación de la organización.";
+      }
+      document.getElementById("stats-copy").textContent="Estadísticas calculadas únicamente con eliminatorias oficiales validadas por la organización.";
+      document.getElementById("match-copy").textContent="Abre un cruce para ver sus tres partidos, las parejas y los marcadores por sets registrados en el acta validada.";
+      document.getElementById("standings-podium").setAttribute("aria-label","Tres primeras posiciones oficiales");
+      renderStandings();renderMatches("all");renderClubs(document.getElementById("club-search").value);renderSampleStats();
+    }
+    function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+    function safeCrestURL(value){try{const u=new URL(value);return u.protocol==="https:"&&u.hostname==="jvqgvdwbbqfoxmhxubkz.supabase.co"&&u.pathname.startsWith("/storage/v1/object/public/club-crests/")?escapeHTML(u.href):null}catch{return null}}
+    loadOfficialCompetition().catch(error=>{console.error("No se pudieron cargar los datos oficiales",error);const n=document.getElementById("backend-note");n.innerHTML="<strong>Conexión no disponible:</strong> se muestran datos de demostración hasta restablecer la base de datos."});
+
+    const menuToggle = document.getElementById("menu-toggle");
+    const navigation = document.getElementById("site-navigation");
+    const scrollProgress = document.getElementById("scroll-progress");
+    const backToTop = document.getElementById("back-to-top");
+    const siteHeader = document.querySelector(".site-header");
+    const heroSection = document.querySelector(".hero");
+    let scrollUpdateQueued = false;
+    function updateScrollUI() {
+      const scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight,1);
+      const progress = Math.min(window.scrollY / scrollable,1);
+      scrollProgress.style.transform = "scaleX(" + progress + ")";
+      backToTop.hidden = window.scrollY < 650;
+      backToTop.style.setProperty("--progress", Math.round(progress * 100));
+      siteHeader.classList.toggle("is-scrolled", window.scrollY > 28);
+      if (heroSection && window.scrollY < window.innerHeight * 1.2) {
+        heroSection.style.setProperty("--sy", Math.min(Math.round(window.scrollY * .07), 60) + "px");
+      }
+    }
+    window.addEventListener("scroll",function() {
+      if (scrollUpdateQueued) return;
+      scrollUpdateQueued = true;
+      window.requestAnimationFrame(function() {
+        updateScrollUI();
+        scrollUpdateQueued = false;
+      });
+    },{passive:true});
+    window.addEventListener("resize",updateScrollUI,{passive:true});
+    updateScrollUI();
+
+    menuToggle.addEventListener("click",function() {
+      const isOpen = navigation.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded",String(isOpen));
+      menuToggle.setAttribute("aria-label",isOpen ? "Cerrar menú" : "Abrir menú");
+    });
+    navigation.querySelectorAll("a").forEach(function(link) {
+      link.addEventListener("click",function() {
+        navigation.classList.remove("is-open");
+        menuToggle.setAttribute("aria-expanded","false");
+        menuToggle.setAttribute("aria-label","Abrir menú");
+      });
+    });
+    if ("IntersectionObserver" in window) {
+      const navLinks = Array.from(navigation.querySelectorAll("a[href^='#']"));
+      const observedSections = navLinks.map(function(link) { return document.querySelector(link.getAttribute("href")); }).filter(Boolean);
+      const activeSectionObserver = new IntersectionObserver(function(entries) {
+        const activeEntry = entries.filter(function(entry) { return entry.isIntersecting; }).pop();
+        if (!activeEntry) return;
+        navLinks.forEach(function(link) {
+          if (link.getAttribute("href") === "#" + activeEntry.target.id) link.setAttribute("aria-current","location");
+          else link.removeAttribute("aria-current");
+        });
+      },{rootMargin:"-28% 0px -60% 0px",threshold:0});
+      observedSections.forEach(function(section) { activeSectionObserver.observe(section); });
+    }
+    document.addEventListener("keydown",function(event) {
+      if (event.key === "Escape" && navigation.classList.contains("is-open")) {
+        navigation.classList.remove("is-open");
+        menuToggle.setAttribute("aria-expanded","false");
+        menuToggle.setAttribute("aria-label","Abrir menú");
+        menuToggle.focus();
+      }
+    });
+
+    document.querySelectorAll(".section-top, .clubs-top, .standings-top, .match-toolbar, .table-note, .backend-note, .footer-row").forEach(function(element) { element.classList.add("reveal"); });
+
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },{threshold:.12});
+      document.querySelectorAll(".reveal").forEach(function(element) { observer.observe(element); });
+    } else {
+      document.querySelectorAll(".reveal").forEach(function(element) { element.classList.add("is-visible"); });
+    }
+
+    /* ============================================================
+       CAPA DE MOVIMIENTO · contadores, inclinación y magnetismo
+       ============================================================ */
+    (function() {
+      "use strict";
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+      const counted = new WeakSet();
+      let counterObserver = null;
+
+      function finalCounterValue(el) {
+        const target = Number(el.dataset.countTo);
+        const pad = Math.max(0, Number(el.dataset.pad || 0));
+        return String(Number.isFinite(target) ? target : 0).padStart(pad, "0");
+      }
+
+      function runCounter(el) {
+        if (counted.has(el)) return;
+        counted.add(el);
+        const target = Number(el.dataset.countTo);
+        if (!Number.isFinite(target)) return;
+        if (reduceMotion.matches) { el.textContent = finalCounterValue(el); return; }
+        const pad = Math.max(0, Number(el.dataset.pad || 0));
+        const duration = Math.max(350, Number(el.dataset.countDuration || 1200));
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = String(Math.round(target * eased)).padStart(pad, "0");
+          if (progress < 1) window.requestAnimationFrame(tick);
+          else el.textContent = finalCounterValue(el);
+        }
+        window.requestAnimationFrame(tick);
+      }
+
+      if ("IntersectionObserver" in window) {
+        counterObserver = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              counterObserver.unobserve(entry.target);
+              runCounter(entry.target);
+            }
+          });
+        }, { threshold: .55 });
+      }
+
+      function scanCounters(scope) {
+        (scope || document).querySelectorAll("[data-count-to]").forEach(function(el) {
+          if (counted.has(el)) return;
+          if (reduceMotion.matches) { counted.add(el); el.textContent = finalCounterValue(el); return; }
+          if (counterObserver) {
+            el.textContent = String(0).padStart(Math.max(0, Number(el.dataset.pad || 0)), "0");
+            counterObserver.observe(el);
+          } else runCounter(el);
+        });
+      }
+      scanCounters(document);
+
+      const ribbon = document.querySelector(".ribbon");
+      const ribbonToggle = document.getElementById("ribbon-toggle");
+      if (ribbon && ribbonToggle) {
+        ribbonToggle.addEventListener("click", function() {
+          const paused = ribbon.classList.toggle("is-paused");
+          ribbonToggle.setAttribute("aria-pressed", String(paused));
+          ribbonToggle.setAttribute("aria-label", paused ? "Reanudar la cinta animada" : "Pausar la cinta animada");
+          ribbonToggle.textContent = paused ? "▶" : "❚❚";
+        });
+      }
+
+      const stats = document.getElementById("sample-stats");
+      if (stats && "MutationObserver" in window) {
+        let statsQueued = false;
+        new MutationObserver(function() {
+          if (statsQueued) return;
+          statsQueued = true;
+          window.requestAnimationFrame(function() { statsQueued = false; scanCounters(stats); });
+        }).observe(stats, { childList:true });
+      }
+
+      if (reduceMotion.matches) return;
+
+      if (finePointer.matches) {
+        const hero = document.querySelector(".hero");
+        const heroCard = document.querySelector(".hero-card");
+        const matchesSection = document.querySelector(".matches-section");
+
+        if (hero) {
+          let queued = false;
+          let pointerX = .5;
+          let pointerY = .5;
+          hero.addEventListener("pointermove", function(event) {
+            const rect = hero.getBoundingClientRect();
+            pointerX = (event.clientX - rect.left) / rect.width;
+            pointerY = (event.clientY - rect.top) / rect.height;
+            if (queued) return;
+            queued = true;
+            window.requestAnimationFrame(function() {
+              queued = false;
+              hero.style.setProperty("--gx", (pointerX * 100).toFixed(1) + "%");
+              hero.style.setProperty("--gy", (pointerY * 100).toFixed(1) + "%");
+              hero.style.setProperty("--hx", ((pointerX - .5) * -16).toFixed(1) + "px");
+              hero.style.setProperty("--hy", ((pointerY - .5) * -12).toFixed(1) + "px");
+            });
+          }, { passive:true });
+          hero.addEventListener("pointerleave", function() {
+            hero.style.setProperty("--hx", "0px");
+            hero.style.setProperty("--hy", "0px");
+            hero.style.setProperty("--gx", "72%");
+            hero.style.setProperty("--gy", "28%");
+          });
+        }
+
+        if (heroCard) {
+          heroCard.addEventListener("pointerenter", function() { heroCard.classList.add("is-tilting"); });
+          heroCard.addEventListener("pointermove", function(event) {
+            const rect = heroCard.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - .5;
+            const y = (event.clientY - rect.top) / rect.height - .5;
+            heroCard.style.setProperty("--ry", (x * 9).toFixed(2) + "deg");
+            heroCard.style.setProperty("--rx", (-y * 9).toFixed(2) + "deg");
+            heroCard.style.setProperty("--gx", ((x + .5) * 100).toFixed(1) + "%");
+            heroCard.style.setProperty("--gy", ((y + .5) * 100).toFixed(1) + "%");
+          }, { passive:true });
+          heroCard.addEventListener("pointerleave", function() {
+            heroCard.classList.remove("is-tilting");
+            heroCard.style.setProperty("--rx", "0deg");
+            heroCard.style.setProperty("--ry", "0deg");
+          });
+        }
+
+        if (matchesSection) {
+          matchesSection.addEventListener("pointermove", function(event) {
+            const rect = matchesSection.getBoundingClientRect();
+            matchesSection.style.setProperty("--sx", ((event.clientX - rect.left) / rect.width * 100).toFixed(1) + "%");
+            matchesSection.style.setProperty("--sy", ((event.clientY - rect.top) / rect.height * 100).toFixed(1) + "%");
+          }, { passive:true });
+        }
+
+        document.querySelectorAll(".button, .nav-action, .back-to-top").forEach(function(el) {
+          el.addEventListener("pointermove", function(event) {
+            const rect = el.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - .5;
+            const y = (event.clientY - rect.top) / rect.height - .5;
+            el.style.setProperty("--mag-x", (x * 6).toFixed(1) + "px");
+            el.style.setProperty("--mag-y", (y * 6).toFixed(1) + "px");
+          }, { passive:true });
+          el.addEventListener("pointerleave", function() {
+            el.style.setProperty("--mag-x", "0px");
+            el.style.setProperty("--mag-y", "0px");
+          });
+        });
+      }
+
+      if (typeof reduceMotion.addEventListener === "function") {
+        reduceMotion.addEventListener("change", function(event) {
+          if (!event.matches) return;
+          document.querySelectorAll("[data-count-to]").forEach(function(el) {
+            counted.add(el);
+            el.textContent = finalCounterValue(el);
+          });
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
 
