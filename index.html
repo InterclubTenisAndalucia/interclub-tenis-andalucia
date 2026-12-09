@@ -960,7 +960,7 @@
       .premium-hero h1 { font-size: 53px; }
       .premium-button { padding: 0 12px; font-size: 8px; }
     }
-    .premium-hero, .premium-ticker {
+     .premium-site-header, .premium-hero, .premium-ticker {
       --forest: #071b16;
       --forest-2: #0c2820;
       --forest-3: #12392d;
@@ -993,32 +993,70 @@
       .premium-hero::before, .premium-hero-inner > div:first-child, .premium-hero-card { animation: none; }
     }
 
+    .premium-site-header { position: fixed; z-index: 20; inset: 0 0 auto; border-bottom: 1px solid rgba(255,255,255,.14); background: rgba(7,27,22,.84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    .premium-nav { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .premium-brand { display: inline-flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+    .premium-brand-mark { width: 43px; height: 48px; display: grid; place-items: center; color: var(--gold); border: 1px solid var(--gold); clip-path: polygon(0 0,100% 0,100% 77%,50% 100%,0 77%); font: 700 12px "Space Grotesk", sans-serif; letter-spacing: -.08em; }
+    .premium-brand-name { font: 700 11px/1.35 "Space Grotesk", sans-serif; letter-spacing: .12em; }
+    .premium-brand-name span { display: block; color: var(--gold); font-size: 9px; font-weight: 500; letter-spacing: .18em; }
+    .premium-nav-links { display: flex; align-items: center; gap: clamp(14px,2.4vw,32px); margin-left: auto; }
+    .premium-nav-links a, .premium-nav-action { font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .premium-nav-links a { color: #e0e7e1; transition: color .2s ease; }
+    .premium-nav-links a:hover { color: var(--gold-soft); }
+    .premium-nav-action { padding: 13px 15px; border: 1px solid var(--gold); color: var(--gold-soft); white-space: nowrap; }
+    .premium-menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--line); background: transparent; color: var(--white); font-size: 19px; }
+
+    @media (max-width: 700px) {
+      .premium-nav { min-height: 68px; }
+      .premium-brand-mark { width: 36px; height: 41px; }
+      .premium-brand-name { font-size: 9px; }
+      .premium-nav-action { display: none; }
+      .premium-menu-toggle { display: inline-grid; place-items: center; }
+      .premium-nav-links { position: absolute; top: 68px; left: 0; right: 0; display: none; padding: 10px 15px 17px; border-bottom: 1px solid var(--line); background: rgba(7,27,22,.97); }
+      .premium-nav-links.is-open { display: grid; gap: 0; }
+      .premium-nav-links a { padding: 13px 5px; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .premium-nav-links a:last-child { border: 0; }
+    }
+
+    .premium-site-header, .premium-hero, .premium-ticker { font-family: "DM Sans", sans-serif; }
+    .premium-site-header .wrap { width: min(1190px, calc(100% - 44px)); }
+    .premium-site-header a { text-decoration: none; }
+    .premium-brand-name { color: #fffdf6; }
+    .premium-menu-toggle { color: #fffdf6; }
+    .premium-nav-links .premium-club-access { color: var(--gold-soft); }
+    .premium-nav-links a[aria-current="location"] { color: var(--gold-soft); }
+    .premium-hero { padding: 102px 0; }
+    .premium-scroll-cue { color: var(--gold-soft); }
+    @media (max-width: 800px) and (min-width: 701px) {
+      .premium-nav { gap: 12px; }
+      .premium-nav-links { gap: 12px; }
+      .premium-nav-action { padding-inline: 8px; }
+    }
+    @media (max-width: 700px) {
+      .premium-site-header .wrap, .premium-hero .wrap, .premium-ticker .wrap { width: min(calc(100% - 30px), 560px); }
+      .premium-hero { padding: 72px 0; }
+    }
   </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsOrganization","name":"Interclub Tenis Andalucía","url":"https://interclubtenisandalucia.github.io/interclub-tenis-andalucia/","description":"Competición de tenis por clubes de Andalucía. Clasificaciones, resultados, clubes y jugadores.","areaServed":{"@type":"AdministrativeArea","name":"Andalucía"},"sport":"Tennis"}</script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <header class="site-header">
-    <div class="wrap nav">
-      <a class="brand" href="#inicio">
-        <span class="brand-mark" aria-hidden="true">ITA</span>
-        <span class="brand-name">INTERCLUB TENIS<span>ANDALUCÍA</span></span>
+  <header class="premium-site-header">
+    <div class="wrap premium-nav">
+      <a class="premium-brand" href="#inicio" aria-label="Interclub Tenis Andalucía, inicio">
+        <span class="premium-brand-mark" aria-hidden="true">ITA</span>
+        <span class="premium-brand-name">INTERCLUB TENIS<span>ANDALUCÍA</span></span>
       </a>
-      <nav class="nav-links" id="site-navigation" aria-label="Navegación principal">
+      <nav class="premium-nav-links" id="site-navigation" aria-label="Navegación principal">
         <a href="#formato">La competición</a>
         <a href="#clasificacion">Clasificación</a>
         <a href="#enfrentamientos">Enfrentamientos</a>
         <a href="#clubes">Clubes</a>
         <a href="#jugadores">Jugadores</a>
-        <a class="mobile-club-access" href="admin.html">Acceso a clubes</a>
+        <a class="premium-club-access" href="admin.html">Acceso a clubes</a>
       </nav>
-      <a class="nav-action" href="admin.html">Acceso a clubes</a>
-      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">
-        <span class="menu-icon" aria-hidden="true">
-          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </span>
-      </button>
+      <a class="premium-nav-action" href="#clasificacion">Ver la competición ↗</a>
+      <button class="premium-menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">☰</button>
     </div>
     <div class="reading-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
   </header>
