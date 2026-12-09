@@ -18,8 +18,8 @@
   <link rel="apple-touch-icon" href="assets/interclub-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="assets/interclub-court.jpg?v=1">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>:root {
       color-scheme: light;
       --ink:#1c3829;
@@ -902,193 +902,86 @@
     }</style>
   <link rel="stylesheet" href="addons.css?v=9">
   <style>
-    .premium-hero { min-height: min(880px, 100svh); min-height: max(700px, min(880px, 100svh)); position: relative; display: flex; align-items: center; overflow: hidden; background: var(--forest-2); }
-    .premium-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,rgba(3,17,13,.92) 0%,rgba(3,17,13,.72) 43%,rgba(3,17,13,.15) 100%),linear-gradient(0deg,var(--forest) 0%,transparent 23%),url("https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=2200&q=85") center 48%/cover; transform-origin: center; animation: hero-drift 26s ease-in-out infinite alternate; will-change: transform; }
-    .premium-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .14; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; }
-    .premium-hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0,1fr) 260px; gap: 50px; align-items: end; padding-top: 112px; padding-bottom: 92px; }
-    .premium-eyebrow { color: var(--gold); font-size: 9px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; }
-    .premium-eyebrow { display: flex; align-items: center; gap: 10px; }
-    .premium-eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--gold); }
-    h1, h2, h3, p { margin-top: 0; }
-    .premium-hero h1 { margin: 26px 0 21px; max-width: 880px; font: 700 clamp(58px,9vw,122px)/.83 "Space Grotesk", sans-serif; letter-spacing: -.095em; text-transform: uppercase; }
-    .premium-hero h1 span { color: var(--gold); }
-    .premium-hero-copy { max-width: 485px; color: #d0d9d3; font-size: 14px; line-height: 1.8; }
-    .premium-hero-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
-    .premium-button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border: 1px solid transparent; font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
-    .premium-button:hover { transform: translateY(-2px); }
-    .premium-button-gold { background: var(--gold); color: var(--ink); }
-    .premium-button-gold:hover { background: var(--gold-soft); }
-    .premium-button-outline { border-color: rgba(255,255,255,.5); color: var(--white); background: rgba(255,255,255,.04); }
-    .premium-hero-card { align-self: end; margin-bottom: 13px; padding: 22px; background: rgba(7,27,22,.68); border: 1px solid rgba(255,255,255,.3); backdrop-filter: blur(14px); box-shadow: var(--shadow); }
-    .premium-hero-card-label { display: flex; justify-content: space-between; gap: 10px; color: var(--gold-soft); font-size: 8px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
-    .premium-hero-card h2 { margin: 27px 0 8px; font: 700 27px/1.05 "Space Grotesk", sans-serif; letter-spacing: -.06em; text-transform: uppercase; }
-    .premium-hero-card p { margin: 0; color: #c3d0c8; font-size: 11px; line-height: 1.65; }
-    .premium-hero-rule { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9px; }
-    .premium-hero-rule strong { color: var(--white); font: 700 16px "Space Grotesk", sans-serif; }
-    .premium-hero-bottom { position: absolute; z-index: 2; bottom: 25px; left: 0; right: 0; display: flex; justify-content: space-between; gap: 16px; color: #dae0da; font-size: 8px; letter-spacing: .18em; text-transform: uppercase; }
-    .premium-scroll-cue { color: var(--gold-soft); }
-    .premium-hero-inner > div:first-child { animation: hero-enter .8s cubic-bezier(.2,.7,.2,1) both; }
-    .premium-hero-card { animation: hero-enter .8s .14s cubic-bezier(.2,.7,.2,1) both; }
-    .premium-hero-mobile-stats { display: none; }
-
-    .premium-ticker { overflow: hidden; border-block: 1px solid var(--line); background: var(--forest); }
-    .premium-ticker-line { display: flex; justify-content: space-around; align-items: center; gap: 25px; min-height: 62px; white-space: nowrap; color: #dce5df; font: 700 12px "Space Grotesk", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
-    .premium-ticker-line span { display: inline-flex; align-items: center; gap: 25px; }
-    .premium-ticker-line span::after { content: "✳"; color: var(--gold); font-size: 13px; }
-    .premium-ticker-line span:last-child::after { content: ""; }
-    @keyframes hero-drift { from { transform: scale(1.015) translate3d(0,0,0); } to { transform: scale(1.075) translate3d(-.6%,.35%,0); } }
-    @keyframes hero-enter { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
-    @media (max-width: 940px) {
-      .premium-hero-inner { grid-template-columns: minmax(0,1fr) 220px; gap: 24px; }
-    }
-    @media (max-width: 700px) {
-      .premium-hero { min-height: 760px; min-height: max(700px,100svh); align-items: start; }
-      .premium-hero::before { background: linear-gradient(90deg,rgba(3,17,13,.88),rgba(3,17,13,.47)),linear-gradient(0deg,var(--forest) 0%,transparent 48%),url("https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=1400&q=82") 59% center/cover; }
-      .premium-hero-inner { display: block; padding-top: 150px; padding-bottom: 92px; }
-      .premium-hero h1 { font-size: clamp(55px,15vw,86px); margin-top: 23px; }
-      .premium-hero-copy { max-width: 385px; font-size: 12px; }
-      .premium-hero-mobile-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; max-width: 410px; margin-top: 25px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.26); }
-      .premium-hero-mobile-stats span { color: #c9d4cd; font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
-      .premium-hero-mobile-stats strong { display: block; margin-bottom: 4px; color: var(--gold); font: 700 21px/.9 "Space Grotesk",sans-serif; letter-spacing: -.07em; }
-      .premium-hero-card { display: none; }
-      .premium-hero-bottom { bottom: 17px; font-size: 7px; }
-      .premium-hero-bottom span:nth-child(2) { display:none; }
-      .premium-ticker-line { justify-content: flex-start; min-height: 50px; gap: 19px; font-size: 10px; }
-      .premium-ticker-line span { gap: 19px; }
-    }
-    @media (max-width: 390px) {
-      .premium-hero h1 { font-size: 53px; }
-      .premium-button { padding: 0 12px; font-size: 8px; }
-    }
-     .premium-site-header, .premium-hero, .premium-ticker {
-      --forest: #071b16;
-      --forest-2: #0c2820;
-      --forest-3: #12392d;
-      --paper: #f3f1e8;
-      --white: #fffdf6;
-      --gold: #d7bc78;
-      --gold-soft: #ead9a6;
-      --muted: #aab9b1;
-      --line: rgba(255,255,255,.15);
-      --ink: #11251d;
-      --green: #245c43;
-      --shadow: 0 24px 70px rgba(0,0,0,.24);
-      font: 400 1rem/normal "DM Sans", sans-serif;
-      color: var(--white);
-      color-scheme: dark;
-    }
-    .premium-hero { position: relative; padding: 0; }
-    .premium-hero h1, .premium-hero h2, .premium-hero p { margin-top: 0; }
-    .premium-hero h1 { margin-top: 26px; }
-    .premium-hero .wrap, .premium-ticker .wrap { width: min(1190px, calc(100% - 44px)); }
-    .premium-button { text-decoration: none; }
     .nav-links .mobile-club-access { display: none; }
     @media (max-width: 740px) { .nav-links .mobile-club-access { display: block; } }
-    @media (max-width: 700px) {
-      .premium-hero h1 { margin-top: 23px; }
-      .premium-hero .wrap, .premium-ticker .wrap { width: calc(100% - 34px); }
-    }
     @media (min-width: 741px) { .standings-mobile-stats { display: none; } }
-    @media (prefers-reduced-motion: reduce) {
-      .premium-hero::before, .premium-hero-inner > div:first-child, .premium-hero-card { animation: none; }
-    }
-
-    .premium-site-header { position: fixed; z-index: 20; inset: 0 0 auto; border-bottom: 1px solid rgba(255,255,255,.14); background: rgba(7,27,22,.84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-    .premium-nav { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
-    .premium-brand { display: inline-flex; align-items: center; gap: 12px; flex: 0 0 auto; }
-    .premium-brand-mark { width: 43px; height: 48px; display: grid; place-items: center; color: var(--gold); border: 1px solid var(--gold); clip-path: polygon(0 0,100% 0,100% 77%,50% 100%,0 77%); font: 700 12px "Space Grotesk", sans-serif; letter-spacing: -.08em; }
-    .premium-brand-name { font: 700 11px/1.35 "Space Grotesk", sans-serif; letter-spacing: .12em; }
-    .premium-brand-name span { display: block; color: var(--gold); font-size: 9px; font-weight: 500; letter-spacing: .18em; }
-    .premium-nav-links { display: flex; align-items: center; gap: clamp(14px,2.4vw,32px); margin-left: auto; }
-    .premium-nav-links a, .premium-nav-action { font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    .premium-nav-links a { color: #e0e7e1; transition: color .2s ease; }
-    .premium-nav-links a:hover { color: var(--gold-soft); }
-    .premium-nav-action { padding: 13px 15px; border: 1px solid var(--gold); color: var(--gold-soft); white-space: nowrap; }
-    .premium-menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--line); background: transparent; color: var(--white); font-size: 19px; }
-
-    @media (max-width: 700px) {
-      .premium-nav { min-height: 68px; }
-      .premium-brand-mark { width: 36px; height: 41px; }
-      .premium-brand-name { font-size: 9px; }
-      .premium-nav-action { display: none; }
-      .premium-menu-toggle { display: inline-grid; place-items: center; }
-      .premium-nav-links { position: absolute; top: 68px; left: 0; right: 0; display: none; padding: 10px 15px 17px; border-bottom: 1px solid var(--line); background: rgba(7,27,22,.97); }
-      .premium-nav-links.is-open { display: grid; gap: 0; }
-      .premium-nav-links a { padding: 13px 5px; border-bottom: 1px solid rgba(255,255,255,.08); }
-      .premium-nav-links a:last-child { border: 0; }
-    }
-
-    .premium-site-header, .premium-hero, .premium-ticker { font-family: "DM Sans", sans-serif; }
-    .premium-site-header .wrap { width: min(1190px, calc(100% - 44px)); }
-    .premium-site-header a { text-decoration: none; }
-    .premium-brand-name { color: #fffdf6; }
-    .premium-menu-toggle { color: #fffdf6; }
-    .premium-nav-links .premium-club-access { color: var(--gold-soft); }
-    .premium-nav-links a[aria-current="location"] { color: var(--gold-soft); }
-    .premium-hero { padding: 102px 0; }
-    .premium-scroll-cue { color: var(--gold-soft); }
-    @media (max-width: 800px) and (min-width: 701px) {
-      .premium-nav { gap: 12px; }
-      .premium-nav-links { gap: 12px; }
-      .premium-nav-action { padding-inline: 8px; }
-    }
-    @media (max-width: 700px) {
-      .premium-site-header .wrap, .premium-hero .wrap, .premium-ticker .wrap { width: min(calc(100% - 30px), 560px); }
-      .premium-hero { padding: 72px 0; }
-    }
   </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsOrganization","name":"Interclub Tenis Andalucía","url":"https://interclubtenisandalucia.github.io/interclub-tenis-andalucia/","description":"Competición de tenis por clubes de Andalucía. Clasificaciones, resultados, clubes y jugadores.","areaServed":{"@type":"AdministrativeArea","name":"Andalucía"},"sport":"Tennis"}</script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <header class="premium-site-header">
-    <div class="wrap premium-nav">
-      <a class="premium-brand" href="#inicio" aria-label="Interclub Tenis Andalucía, inicio">
-        <span class="premium-brand-mark" aria-hidden="true">ITA</span>
-        <span class="premium-brand-name">INTERCLUB TENIS<span>ANDALUCÍA</span></span>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#inicio">
+        <span class="brand-mark" aria-hidden="true">ITA</span>
+        <span class="brand-name">INTERCLUB TENIS<span>ANDALUCÍA</span></span>
       </a>
-      <nav class="premium-nav-links" id="site-navigation" aria-label="Navegación principal">
+      <nav class="nav-links" id="site-navigation" aria-label="Navegación principal">
         <a href="#formato">La competición</a>
         <a href="#clasificacion">Clasificación</a>
         <a href="#enfrentamientos">Enfrentamientos</a>
         <a href="#clubes">Clubes</a>
         <a href="#jugadores">Jugadores</a>
-        <a class="premium-club-access" href="admin.html">Acceso a clubes</a>
+        <a class="mobile-club-access" href="admin.html">Acceso a clubes</a>
       </nav>
-      <a class="premium-nav-action" href="#clasificacion">Ver la competición ↗</a>
-      <button class="premium-menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">☰</button>
+      <a class="nav-action" href="admin.html">Acceso a clubes</a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-navigation">
+        <span class="menu-icon" aria-hidden="true">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </span>
+      </button>
     </div>
     <div class="reading-progress" aria-hidden="true"><span id="scroll-progress"></span></div>
   </header>
 
   <main id="contenido">
-    <section class="premium-hero" id="inicio" aria-labelledby="hero-title">
-      <div class="wrap premium-hero-inner">
-        <div>
-          <div class="premium-eyebrow" id="hero-kicker">XV edición · Andalucía</div>
-          <h1 id="hero-title">Andalucía<br><span>juega.</span><br>Un solo<br>Interclub.</h1>
-          <p class="premium-hero-copy">La competición donde los pueblos se encuentran en la pista. Tres partidos, una misma camiseta y la ilusión de ver campeón a tu localidad.</p>
-          <div class="premium-hero-cta">
-            <a class="premium-button premium-button-gold" href="#clasificacion">Descubrir la competición ↗</a>
-            <a class="premium-button premium-button-outline" href="#enfrentamientos">Ver cómo se juega</a>
-          </div>
-          <div class="premium-hero-mobile-stats" aria-label="Formato de la competición">
-            <span><strong>03</strong>Partidos</span><span><strong>02</strong>Individuales</span><span><strong>01</strong>Dobles</span>
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-veil" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-decor" aria-hidden="true">
+        <span class="hero-ring"></span>
+        <span class="hero-ball">
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="29.5" fill="#dbe98a" stroke="#f5f2e7" stroke-width="1.5"/>
+            <path d="M12.5 14.5c9.5 8 14.5 21.5 14.5 38.5" stroke="#0a442c" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>
+            <path d="M51.5 14.5c-9.5 8-14.5 21.5-14.5 38.5" stroke="#0a442c" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>
+          </svg>
+        </span>
+        <span class="hero-tile hero-tile--1"></span>
+        <span class="hero-tile hero-tile--2"></span>
+      </div>
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <div class="hero-kicker" id="hero-kicker">Clubes oficiales · Andalucía</div>
+          <h1 id="hero-title"><span>Andalucía</span><span class="hero-ivory">juega.</span><span class="hero-last">Un solo</span><span>Interclub.</span></h1>
+          <p class="hero-copyline">El tenis que une a los pueblos. Tres partidos, una misma camiseta y la ilusión de ver campeón a tu localidad.</p>
+          <div class="hero-actions">
+            <a class="button button-ivory" href="#clasificacion">Ver clasificación</a>
+            <a class="button button-ghost" href="#formato">Descubrir la competición</a>
           </div>
         </div>
-        <aside class="premium-hero-card" aria-label="Formato de competición">
-          <div class="premium-hero-card-label"><span>La fórmula</span><span>01 / 03</span></div>
-          <h2>Un duelo.<br>Tres partidos.</h2>
-          <p>Dos individuales y un dobles deciden cada eliminatoria. Cada partido ganado suma un punto.</p>
-          <div class="premium-hero-rule"><span>Marcadores posibles</span><strong>3–0 · 2–1</strong></div>
-          <div class="premium-hero-rule" style="margin-top:0;padding-top:9px;border-top:0"><span></span><strong>1–2 · 0–3</strong></div>
+        <aside class="hero-card" aria-label="Formato de cada eliminatoria">
+          <div class="hero-card-top"><span>La fórmula</span><span>3 partidos · Andalucía</span></div>
+          <div class="hero-card-main"><strong data-count-to="3" data-pad="2">03</strong><span>partidos por eliminatoria</span></div>
+          <div class="hero-card-split"><div><strong data-count-to="2" data-pad="2">02</strong>Individuales</div><div><strong data-count-to="1" data-pad="2">01</strong>Dobles</div></div>
+          <p class="hero-card-foot"><strong>1 punto</strong> por cada partido ganado.</p>
         </aside>
       </div>
-      <div class="wrap premium-hero-bottom"><span>Interclub Tenis Andalucía</span><span>Una familia de clubes · Una misma pasión</span><span class="premium-scroll-cue">Desliza para descubrir ↓</span></div>
+      <div class="wrap hero-foot"><span>Una familia de clubes</span><span>Una misma pasión</span><span class="hero-scroll">Andalucía juega <i aria-hidden="true">↓</i></span></div>
     </section>
 
-    <div class="premium-ticker" aria-label="Pueblos, clubes y tenis">
-      <div class="wrap premium-ticker-line"><span>Andalucía juega</span><span>Clubes con identidad</span><span>Un solo Interclub</span><span>Tenis entre pueblos</span></div>
+    <div class="ribbon" aria-label="Identidad del Interclub">
+      <div class="ribbon__track">
+        <div class="ribbon__group">
+          <span>El tenis nos une</span><span>Los pueblos compiten</span><span>Clubes con identidad</span><span>Un solo Interclub</span>
+        </div>
+        <div class="ribbon__group" aria-hidden="true">
+          <span>El tenis nos une</span><span>Los pueblos compiten</span><span>Clubes con identidad</span><span>Un solo Interclub</span>
+        </div>
+      </div>
+      <button class="ribbon__toggle" id="ribbon-toggle" type="button" aria-label="Pausar la cinta animada" aria-pressed="false">❚❚</button>
     </div>
     <div class="demo-strip" id="data-strip">Clubes y plantillas oficiales · Temporada pendiente de configurar</div>
 
