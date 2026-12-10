@@ -75,7 +75,7 @@ function crestMarkup(club) {
 /* --- Favoritos --- */
 function displayClubName(name) {
   return typeof name === "string" && name.trim().toUpperCase() === "CD TENIS GILENA"
-    ? "CD Tenis GILENA"
+    ? "CD Tenis Gilena"
     : name;
 }
 
