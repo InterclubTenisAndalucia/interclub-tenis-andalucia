@@ -453,6 +453,7 @@ function playerCardMarkup(player) {
     ? '<img src="' + player.photo + '" alt="" loading="lazy">'
     : escapeHTML(initials(player.name));
   const meta = [player.federated ? "Federado" : "No federado"];
+  if (Number.isInteger(player.age)) meta.push(player.age + " años");
   if (player.note) meta.push(player.note);
   const record = player.captain
     ? '<span class="player-card__record"><strong>★</strong><small>Capitán</small></span>'
@@ -569,16 +570,20 @@ async function loadData() {
   }
   const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
   const db = createClient(config.url, config.publishableKey);
-  const [clubResult, seasonResult, playerResult] = await Promise.all([
+  const [clubResult, seasonResult, playerResult, ageResult] = await Promise.all([
     db.from("clubs").select("id,name,municipality,province,short_code,crest_url").eq("is_active", true).order("name"),
     db.from("seasons").select("id,name,is_current").eq("is_current", true).maybeSingle(),
-    db.from("club_players").select("id,club_id,name,bio,photo_url,is_federated").eq("is_active", true).order("name")
+    db.from("club_players").select("id,club_id,name,bio,photo_url,is_federated").eq("is_active", true).order("name"),
+    db.rpc("list_authorized_player_ages")
   ]);
   if (clubResult.error) throw clubResult.error;
   if (seasonResult.error) throw seasonResult.error;
   if (playerResult.error) throw playerResult.error;
   const playerRows = playerResult.data || [];
   const season = seasonResult.data || null;
+  const ages = new Map((ageResult.data || [])
+    .filter(({ age }) => Number.isInteger(age) && age >= 0)
+    .map(({ player_id, age }) => [player_id, age]));
 
   state.clubs = (clubResult.data || []).map((club) => ({
     id: club.id,
@@ -601,6 +606,7 @@ async function loadData() {
       note: bio && !/capit/i.test(bio) ? bio : "",
       captain: /capit/i.test(bio),
       federated: !!row.is_federated,
+      age: ages.get(row.id),
       photo: safePhotoURL(row.photo_url)
     };
     if (!player.name) return;
