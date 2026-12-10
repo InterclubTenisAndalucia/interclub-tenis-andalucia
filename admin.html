@@ -43,6 +43,13 @@
           <p class="muted">Oculta un club de la web pública y vuelve a mostrarlo cuando quieras. Se conservan su plantilla, acceso y actas.</p>
           <div id="club-visibility" aria-live="polite">Cargando clubes…</div>
         </section>
+        <details class="panel" id="age-privacy">
+          <summary><strong>Protección de datos de jugadores</strong></summary>
+          <p>Autoriza la publicación de la edad solo si consta el consentimiento. Puedes retirarla en cualquier momento. La fecha de nacimiento se conserva en privado.</p>
+          <label class="field">Club<select id="age-privacy-club"></select></label>
+          <div id="age-privacy-status" role="status"></div>
+          <div id="age-privacy-players"></div>
+        </details>
         <section class="panel"><h2>Escudos de clubes</h2><p class="muted">Sube el logo de cada equipo en PNG, JPG o WebP (máximo 2 MB). Se guardará en Supabase Storage y aparecerá en la clasificación, las eliminatorias y las fichas públicas.</p><div id="crest-manager" class="crest-manager"><div class="empty">Cargando clubes…</div></div></section>
         <section class="panel"><h2>Crear eliminatoria</h2><form id="fixture-form" class="form-grid"><label class="field">Temporada<select name="season_id" required></select></label><label class="field">Jornada<input name="round_number" type="number" min="1" value="1" required></label><label class="field">Fecha<input name="scheduled_on" type="date"></label><label class="field">Club local<select name="home_club_id" required></select></label><label class="field">Club visitante<select name="away_club_id" required></select></label><div class="actions" style="grid-column:1/-1"><button class="btn">Publicar calendario</button></div></form></section>
         <section class="panel"><h2>Actas pendientes de revisión</h2><div id="reports"><div class="empty">Cargando actas…</div></div></section>
@@ -115,6 +122,96 @@
           }
         };
       });
+    }
+
+    let agePrivacyLoaded = false;
+    const agePrivacy = $("#age-privacy");
+    const agePrivacyClub = $("#age-privacy-club");
+    const agePrivacyPlayers = $("#age-privacy-players");
+    const agePrivacyStatus = $("#age-privacy-status");
+
+    agePrivacy.addEventListener("toggle", async () => {
+      if (!agePrivacy.open || agePrivacyLoaded) return;
+      agePrivacyStatus.textContent = "Cargando clubes…";
+      const { data, error } = await db.from("clubs").select("id,name").order("name");
+      if (error) {
+        agePrivacyStatus.textContent = "No se pudieron cargar los clubes. Cierra y vuelve a abrir esta sección para reintentar.";
+        return;
+      }
+      fillOptions(agePrivacyClub, data, "id", "name");
+      agePrivacyLoaded = true;
+      await loadAgePrivacy();
+    });
+    agePrivacyClub.addEventListener("change", loadAgePrivacy);
+
+    async function loadAgePrivacy() {
+      const clubId = agePrivacyClub.value;
+      agePrivacyPlayers.replaceChildren();
+      agePrivacyStatus.textContent = clubId ? "Cargando jugadores…" : "Selecciona un club.";
+      if (!clubId) return;
+
+      const players = await db.from("club_players")
+        .select("id,name,is_active").eq("club_id", clubId).order("name");
+      if (agePrivacyClub.value !== clubId) return;
+      if (players.error) {
+        agePrivacyStatus.textContent = "No se pudo cargar la plantilla.";
+        return;
+      }
+      if (!players.data.length) {
+        agePrivacyStatus.textContent = "Este club no tiene jugadores registrados.";
+        return;
+      }
+
+      const approvals = await db.from("player_age_publication")
+        .select("player_id").in("player_id", players.data.map(player => player.id));
+      if (agePrivacyClub.value !== clubId) return;
+      if (approvals.error) {
+        agePrivacyStatus.textContent = "No se pudieron consultar las autorizaciones de edad.";
+        return;
+      }
+
+      const authorized = new Set(approvals.data.map(row => row.player_id));
+      agePrivacyStatus.textContent = "";
+      const list = document.createElement("ul");
+      list.className = "club-visibility-list";
+      for (const player of players.data) {
+        const row = document.createElement("li");
+        const label = document.createElement("span");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn light";
+        const render = () => {
+          const canPublish = authorized.has(player.id);
+          const action = canPublish ? "Retirar autorización" : "Autorizar edad";
+          label.textContent = player.name + (canPublish ? " · Edad autorizada" : " · Sin autorización") + (player.is_active ? "" : " · Inactivo");
+          button.textContent = action;
+          button.setAttribute("aria-label", action + ": " + player.name);
+        };
+        render();
+        button.addEventListener("click", async () => {
+          const canPublish = authorized.has(player.id);
+          if (!canPublish && !confirm("¿Consta la autorización para mostrar públicamente la edad de " + player.name + "?")) return;
+          button.disabled = true;
+          try {
+            const query = db.from("player_age_publication");
+            const { error } = await (canPublish
+              ? query.delete().eq("player_id", player.id)
+              : query.upsert({ player_id: player.id }, { onConflict: "player_id", ignoreDuplicates: true }));
+            if (error) throw error;
+            if (canPublish) authorized.delete(player.id);
+            else authorized.add(player.id);
+            render();
+            agePrivacyStatus.textContent = canPublish ? "Autorización retirada." : "Autorización registrada.";
+          } catch {
+            agePrivacyStatus.textContent = "No se pudo guardar el cambio. Vuelve a intentarlo.";
+          } finally {
+            button.disabled = false;
+          }
+        });
+        row.append(label, button);
+        list.append(row);
+      }
+      agePrivacyPlayers.replaceChildren(list);
     }
 
     async function loadOrganizer(){const [clubs,seasons,reports]=await Promise.all([db.from("clubs").select("id,name,crest_url,is_active").order("name"),db.from("seasons").select("id,name,is_current").order("created_at",{ascending:false}),db.from("fixture_reports").select("id,fixture_id,reporting_club_id,games,submitted_at,review_note").eq("status","pending").order("submitted_at")]);if(clubs.error||seasons.error||reports.error){show("No se pudieron cargar los datos de competición. Revisa las políticas de acceso.",true);return false}

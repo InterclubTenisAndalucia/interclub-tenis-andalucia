@@ -8,6 +8,19 @@ create table public.player_age_publication (
 
 alter table public.player_age_publication enable row level security;
 revoke all on public.player_age_publication from public, anon, authenticated;
+grant select, insert, delete on public.player_age_publication to authenticated;
+
+create policy player_age_publication_organizer_read
+  on public.player_age_publication for select to authenticated
+  using ((select public.is_organizer()));
+
+create policy player_age_publication_organizer_insert
+  on public.player_age_publication for insert to authenticated
+  with check ((select public.is_organizer()));
+
+create policy player_age_publication_organizer_delete
+  on public.player_age_publication for delete to authenticated
+  using ((select public.is_organizer()));
 
 create function public.list_authorized_player_ages()
 returns table (player_id uuid, age integer)
