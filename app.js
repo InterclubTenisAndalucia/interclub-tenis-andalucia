@@ -73,10 +73,16 @@ function crestMarkup(club) {
 }
 
 /* --- Favoritos --- */
+function displayClubName(name) {
+  return typeof name === "string" && name.trim().toUpperCase() === "CD TENIS GILENA"
+    ? "CD Tenis GILENA"
+    : name;
+}
+
 function loadFavorites() {
   try {
     const saved = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-    state.favorites = new Set(Array.isArray(saved) ? saved : []);
+    state.favorites = new Set(Array.isArray(saved) ? saved.map(displayClubName) : []);
   } catch (error) { state.favorites = new Set(); }
 }
 
@@ -576,7 +582,7 @@ async function loadData() {
 
   state.clubs = (clubResult.data || []).map((club) => ({
     id: club.id,
-    name: club.name || "",
+    name: displayClubName(club.name || ""),
     municipality: club.municipality || "",
     province: club.province || "",
     town: [club.municipality, club.province].filter(Boolean).join(" · "),
