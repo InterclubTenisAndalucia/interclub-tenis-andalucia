@@ -453,6 +453,7 @@ function playerCardMarkup(player) {
     ? '<img src="' + player.photo + '" alt="" loading="lazy">'
     : escapeHTML(initials(player.name));
   const meta = [player.federated ? "Federado" : "No federado"];
+  if (player.birthDate) meta.push("Fecha de nacimiento: " + player.birthDate);
   if (player.note) meta.push(player.note);
   const record = player.captain
     ? '<span class="player-card__record"><strong>★</strong><small>Capitán</small></span>'
@@ -569,16 +570,20 @@ async function loadData() {
   }
   const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
   const db = createClient(config.url, config.publishableKey);
-  const [clubResult, seasonResult, playerResult] = await Promise.all([
+  const [clubResult, seasonResult, playerResult, birthDateResult] = await Promise.all([
     db.from("clubs").select("id,name,municipality,province,short_code,crest_url").eq("is_active", true).order("name"),
     db.from("seasons").select("id,name,is_current").eq("is_current", true).maybeSingle(),
-    db.from("club_players").select("id,club_id,name,bio,photo_url,is_federated").eq("is_active", true).order("name")
+    db.from("club_players").select("id,club_id,name,bio,photo_url,is_federated").eq("is_active", true).order("name"),
+    db.rpc("list_authorized_player_birth_dates")
   ]);
   if (clubResult.error) throw clubResult.error;
   if (seasonResult.error) throw seasonResult.error;
   if (playerResult.error) throw playerResult.error;
   const playerRows = playerResult.data || [];
   const season = seasonResult.data || null;
+  const birthDates = new Map((birthDateResult.data || []).map(({player_id, birth_date}) => [
+    player_id, /^\d{4}-\d{2}-\d{2}$/.test(birth_date) ? birth_date.split("-").reverse().join("/") : ""
+  ]));
 
   state.clubs = (clubResult.data || []).map((club) => ({
     id: club.id,
@@ -601,6 +606,7 @@ async function loadData() {
       note: bio && !/capit/i.test(bio) ? bio : "",
       captain: /capit/i.test(bio),
       federated: !!row.is_federated,
+      birthDate: birthDates.get(row.id) || "",
       photo: safePhotoURL(row.photo_url)
     };
     if (!player.name) return;
