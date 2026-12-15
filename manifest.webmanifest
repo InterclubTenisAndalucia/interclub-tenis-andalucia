@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Interclub Tenis Andalucía",
+  "short_name": "Interclub",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f0e7",
+  "theme_color": "#0a442c",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/interclub-logo.png",
+      "sizes": "320x320",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
