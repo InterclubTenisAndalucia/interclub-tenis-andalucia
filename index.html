@@ -923,7 +923,7 @@
   </style>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsOrganization","name":"Interclub Tenis Andalucía","url":"https://interclubtenisandalucia.github.io/interclub-tenis-andalucia/","description":"Competición de tenis por clubes de Andalucía. Clasificaciones, resultados, clubes y jugadores.","areaServed":{"@type":"AdministrativeArea","name":"Andalucía"},"sport":"Tennis"}</script>
 <style>#mapa,#carteles,#mapa .wrap,#carteles .wrap{min-width:0;max-width:100%;box-sizing:border-box}#mapa,#carteles{overflow:hidden}#mapa svg,#carteles canvas{max-width:100%}#mapa select,#carteles select,#carteles input{box-sizing:border-box;max-width:100%;min-width:0}#carteles label{min-width:0;max-width:100%}</style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"></head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
@@ -1181,7 +1181,11 @@ async function exportPoster(vector){button.disabled=true;try{const story=documen
 let attempts=0;function syncTools(){if(typeof state!=='undefined'&&state.live){clubs=state.clubs.map(c=>({id:c.id,name:escapeHTML(c.name),town:escapeHTML(c.town),code:escapeHTML(c.code),crest:c.crest}));liveMode=true;window.refreshPoster();window.refreshClubMap();return}if(++attempts<120)setTimeout(syncTools,500);else{document.getElementById('poster-status').textContent='No se pudieron cargar los clubes oficiales.';document.getElementById('map-status').textContent='No se pudieron cargar los clubes oficiales.'}}syncTools();
 })();
 </script>
-</body>
+<style>
+#pwa-install{position:fixed;z-index:45;bottom:18px;left:16px;display:flex;align-items:center;gap:10px;background:#0a442c;color:#fffdf7;border:1px solid #c6a45e;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px #0003;font-weight:800;cursor:pointer;font-size:14px}#pwa-install[hidden]{display:none}#pwa-help{max-width:min(420px,90vw);border:2px solid #c6a45e;border-radius:16px;background:#fffdf7;color:#0a442c;padding:24px}#pwa-help::backdrop{background:#0008}#pwa-nav{display:none}@media(display-mode:standalone){@media(max-width:800px){body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}#pwa-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:45;background:#0a442c;color:#fffdf7;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom));border-top:2px solid #c6a45e}#pwa-nav a{text-decoration:none;text-align:center;font-size:11px;font-weight:800}#pwa-nav a span{display:block;font-size:20px}}}
+</style><button id="pwa-install" type="button">↓ Instalar APP · Gratis</button><dialog id="pwa-help"><h2>Tu Interclub, siempre contigo</h2><p id="pwa-instructions"></p><form method="dialog"><button class="button button-ivory">Cerrar</button></form></dialog><nav id="pwa-nav" aria-label="Menú de aplicación"><a href="#inicio"><span>⌂</span>Inicio</a><a href="#enfrentamientos"><span>◉</span>Partidos</a><a href="#clasificacion"><span>▤</span>Clasificación</a><a href="#clubes"><span>♧</span>Clubes</a></nav><script>
+(()=>{let deferred;const btn=document.getElementById('pwa-install'),dialog=document.getElementById('pwa-help');const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;btn.hidden=standalone();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});window.addEventListener('appinstalled',()=>{btn.hidden=true;deferred=null});btn.addEventListener('click',async()=>{if(deferred){const p=deferred;deferred=null;try{await p.prompt();return}catch(e){console.warn(e)}}document.getElementById('pwa-instructions').textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'Abre esta página en Safari, pulsa Compartir y selecciona Añadir a pantalla de inicio.':'Abre esta página en Chrome, pulsa los tres puntos y selecciona Instalar aplicación o Añadir a pantalla de inicio.';dialog.showModal()});if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)})();
+</script></body>
 </html>
 
 
