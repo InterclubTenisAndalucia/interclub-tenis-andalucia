@@ -10,14 +10,8 @@
   "theme_color": "#0a442c",
   "icons": [
     {
-      "src": "app-icon.svg",
-      "sizes": "192x192 512x512 any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/interclub-logo.png",
-      "sizes": "320x320",
+      "src": "assets/interclub-15.png",
+      "sizes": "any",
       "type": "image/png",
       "purpose": "any"
     }
