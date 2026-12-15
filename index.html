@@ -14,8 +14,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Interclub Tenis Andalucía</title>
   <link rel="canonical" href="https://interclubtenisandalucia.github.io/interclub-tenis-andalucia/">
-  <link rel="icon" href="assets/interclub-logo.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/interclub-logo.png">
+  <link rel="icon" href="assets/interclub-15.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/interclub-15.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="image" href="assets/interclub-court.jpg?v=1">
@@ -70,7 +70,7 @@
     .reading-progress span { display:block; width:100%; height:100%; background:#a8c08f; transform:scaleX(0); transform-origin:left center; }
     .nav { min-height:78px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
     .brand { display:inline-flex; align-items:center; gap:12px; flex:0 0 auto; text-decoration:none; }
-    .brand-mark { width:62px; height:62px; flex:0 0 auto; display:block; color:transparent; background:#0a442c url("assets/interclub-logo.png") center/cover no-repeat; border:0; box-shadow:none; font-size:0; transform:none; }
+    .brand-mark { width:62px; height:62px; flex:0 0 auto; display:block; color:transparent; background:#0a442c url("assets/interclub-15.png") center/cover no-repeat; border:0; box-shadow:none; font-size:0; transform:none; }
     .brand-name { color:var(--porcelain); font-size:.72rem; font-weight:800; line-height:1.2; letter-spacing:.11em; text-transform:uppercase; }
     .brand-name span { display:block; margin-top:4px; color:#e7ece1; font-size:.62rem; letter-spacing:.2em; }
     .nav-links { display:flex; align-items:center; gap:clamp(16px,2vw,30px); }
@@ -1157,7 +1157,7 @@ let version=0;
 function plain(s){const t=document.createElement('textarea');t.innerHTML=s||'';return t.value}
 function image(src){return new Promise(resolve=>{if(!src)return resolve(null);const im=new Image();im.crossOrigin='anonymous';im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=plain(src)})}
 function line(t,x,y,size,max){ctx.font='bold '+size+'px Georgia';while(ctx.measureText(t).width>max&&size>15){size--;ctx.font='bold '+size+'px Georgia'}ctx.fillText(t,x,y)}
-async function draw(){const v=++version;download.disabled=true;const a=clubs[Number(home.value)],b=clubs[Number(away.value)];if(!a||!b||a===b){status.textContent='Selecciona dos clubes distintos.';return}status.textContent='Preparando cartel…';const [tile,logo,ia,ib]=await Promise.all([image('assets/azulejo-andaluz.svg'),image('assets/interclub-logo.png'),image(a.crest),image(b.crest)]);if(v!==version)return;ctx.fillStyle='#e9e5d7';ctx.fillRect(0,0,1080,1920);
+async function draw(){const v=++version;download.disabled=true;const a=clubs[Number(home.value)],b=clubs[Number(away.value)];if(!a||!b||a===b){status.textContent='Selecciona dos clubes distintos.';return}status.textContent='Preparando cartel…';const [tile,logo,ia,ib]=await Promise.all([image('assets/azulejo-andaluz.svg'),image('assets/interclub-15.png'),image(a.crest),image(b.crest)]);if(v!==version)return;ctx.fillStyle='#e9e5d7';ctx.fillRect(0,0,1080,1920);
 function star(x,y,r){ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,k=i%2?r*.62:r;ctx.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}ctx.closePath();ctx.fill()}
 for(let y=0;y<1920;y+=54){for(let x=0;x<1080;x+=54){const n=Math.sin(x*12.9898+y*78.233)*43758.5453;ctx.fillStyle=['#17634c','#367f65','#0b513e','#55937a'][Math.floor((n-Math.floor(n))*4)];star(x+27,y+27,23);ctx.fillStyle='#247358';ctx.fillRect(x+1,y+1,5,5)}}
 for(let x=0;x<1080;x+=216){ctx.strokeStyle='#c8c0ab';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1920);ctx.stroke()}for(let y=0;y<1920;y+=216){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1080,y);ctx.stroke()}
