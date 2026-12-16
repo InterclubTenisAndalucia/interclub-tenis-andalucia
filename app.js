@@ -296,13 +296,14 @@ function matchPlayersMarkup(names, clubName) {
 function renderMatches(round) {
   const list = document.getElementById("match-list");
   const toolbar = document.querySelector(".match-toolbar");
-  if (!state.matches.length) {
+  const calendar=[...state.matches,...(state.scheduledMatches||[])];
+  if (!calendar.length) {
     if (toolbar) toolbar.hidden = true;
     list.innerHTML = '<div class="empty-state">Todavía no hay actas validadas. Cuando la organización publique los primeros resultados, aparecerán aquí con sus tres partidos y marcadores.</div>';
     return;
   }
   if (toolbar) toolbar.hidden = false;
-  const filtered = state.matches.filter((match) => round === "all" || String(match.round) === round);
+  const filtered = calendar.filter((match) => round === "all" || String(match.round) === round);
   if (!filtered.length) {
     list.innerHTML = '<div class="empty-state">No hay cruces validados para esta jornada.</div>';
     return;
@@ -311,6 +312,7 @@ function renderMatches(round) {
     const score = matchResult(match);
     const home = state.clubs.find((club) => club.name === match.home) || { name: match.home, code: initials(match.home) };
     const away = state.clubs.find((club) => club.name === match.away) || { name: match.away, code: initials(match.away) };
+    if(match.status==="Programado") return '<article class="match-card"><div class="match-summary"><div class="match-meta"><span>Jornada '+String(match.round).padStart(2,"0")+' · Programado</span><span>'+escapeHTML((match.date||"").split("-").reverse().join("/"))+'</span></div><div class="team-side">'+crestMarkup(home)+'<strong>'+escapeHTML(match.home)+'</strong></div><div class="match-score">VS</div><div class="team-side away">'+crestMarkup(away)+'<strong>'+escapeHTML(match.away)+'</strong></div><span class="expand-hint">Pendiente de disputar</span></div></article>';
     return '<details class="match-card"><summary class="match-summary"><div class="match-meta"><span>Jornada ' + String(match.round).padStart(2, "0") + ' · ' + escapeHTML(match.status) + '</span><span>3 partidos</span></div><div class="team-side">' + crestMarkup(home) + '<strong>' + escapeHTML(match.home) + '</strong></div><div class="match-score">' + score.home + ' <span>—</span> ' + score.away + '</div><div class="team-side away">' + crestMarkup(away) + '<strong>' + escapeHTML(match.away) + '</strong></div><span class="expand-hint">Ver marcador por sets ↓</span></summary><div class="match-parts">' + match.parts.map((part, index) => renderPart(part, index, match)).join("") + '</div></details>';
   }).join("");
 }
@@ -624,15 +626,17 @@ async function loadData() {
   state.players = state.clubs.flatMap((club) => club.players);
   state.season = season;
   state.matches = [];
+  state.scheduledMatches = [];
 
   if (season) {
-    const fixtureResult = await db.from("fixtures").select("id,round_number,scheduled_on,home_club_id,away_club_id,accepted_report_id").eq("season_id", season.id).eq("status", "validated").order("round_number").order("scheduled_on");
+    const fixtureResult = await db.from("fixtures").select("id,round_number,scheduled_on,home_club_id,away_club_id,accepted_report_id,status").eq("season_id", season.id).in("status", ["scheduled","validated"]).order("round_number").order("scheduled_on");
     if (fixtureResult.error) throw fixtureResult.error;
     const ids = (fixtureResult.data || []).map((fixture) => fixture.accepted_report_id).filter(Boolean);
     const reportResult = ids.length ? await db.from("fixture_reports").select("id,games").in("id", ids).eq("status", "approved") : { data: [], error: null };
     if (reportResult.error) throw reportResult.error;
     const reports = new Map((reportResult.data || []).map((report) => [report.id, report.games]));
     const byId = new Map(state.clubs.map((club) => [club.id, club]));
+    state.scheduledMatches = (fixtureResult.data || []).filter(f=>f.status==="scheduled").flatMap(f=>{const h=byId.get(f.home_club_id),a=byId.get(f.away_club_id);return h&&a?[{round:f.round_number,home:h.name,away:a.name,date:f.scheduled_on,status:"Programado",parts:[]}]:[]});
     state.matches = (fixtureResult.data || []).flatMap((fixture) => {
       const home = byId.get(fixture.home_club_id);
       const away = byId.get(fixture.away_club_id);
@@ -662,7 +666,7 @@ async function loadData() {
   renderPlayers();
   renderSampleStats();
   renderMatches("all");
-  const rounds = Array.from(new Set(state.matches.map((match) => match.round))).sort((a, b) => a - b);
+  const rounds = Array.from(new Set([...state.matches,...state.scheduledMatches].map((match) => match.round))).sort((a, b) => a - b);
   const roundFilter = document.getElementById("round-filter");
   if (roundFilter) {
     roundFilter.innerHTML = '<option value="all">Todas las jornadas</option>' + rounds.map((round) => '<option value="' + round + '">Jornada ' + String(round).padStart(2, "0") + '</option>').join("");
@@ -681,7 +685,7 @@ function updateTexts() {
   const stamp = document.getElementById("standings-stamp");
   if (stamp) stamp.textContent = season ? season.name : "Temporada pendiente";
   const matchesCopy = document.getElementById("matches-copy");
-  if (matchesCopy) matchesCopy.textContent = state.matches.length
+  if (matchesCopy) matchesCopy.textContent = state.scheduledMatches?.length ? "Calendario oficial y resultados validados." : state.matches.length
     ? "Abre un cruce para ver cada individual, el dobles, los jugadores y los sets. El marcador global se calcula con las tres victorias."
     : "Todavía no hay actas validadas. Cuando la organización publique los primeros resultados, aparecerán aquí con sus tres partidos y marcadores.";
   const backend = document.getElementById("backend-note");
