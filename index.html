@@ -1347,6 +1347,20 @@ $('ia-edit-toggle').onclick=()=>{const f=$('ia-edit-fields');f.hidden=!f.hidden;
 #pwa-nav a[href="#album-digital"]:not(.ia-screen-active):not([aria-current="location"]){color:inherit!important}
 @media(max-width:800px){#app-portada .app-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app-portada .studio-home-hero{border-radius:18px}#pwa-nav a{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}#pwa-nav a svg{margin:0 0 4px!important}}
 @media(prefers-reduced-motion:no-preference){#app-portada .hub-tile{transition:transform .16s ease,box-shadow .16s ease}#app-portada .hub-tile:active{transform:scale(.98)}}
+/* Keep the existing navigation and its keyboard handler; collapse the long menu on desktop too. */
+.site-header #site-navigation{max-height:min(65vh,540px);overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:741px){
+.site-header .nav{position:relative;gap:14px}
+.site-header .brand{margin-right:auto;min-width:0}
+.site-header .nav-action{display:inline-flex;flex:0 0 auto;white-space:nowrap}
+.site-header #menu-toggle{display:grid;place-items:center;flex:0 0 46px;border-radius:10px}
+.site-header #site-navigation{display:none;position:absolute;top:calc(100% + 4px);right:0;left:auto;width:min(620px,100%);padding:14px;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#104531;border:1px solid #ffffff24;border-radius:14px;box-shadow:0 14px 36px #092a2260;z-index:60}
+.site-header #site-navigation.is-open{display:grid}
+.site-header #site-navigation a{display:block;min-width:0;padding:12px;border-radius:8px;line-height:1.35;overflow-wrap:anywhere;letter-spacing:.04em}
+.site-header #site-navigation a:hover,.site-header #site-navigation a:focus-visible{background:#ffffff18}
+.site-header #site-navigation a::after{display:none}
+.site-header #site-navigation a[hidden],.site-header #site-navigation .mobile-club-access{display:none!important}
+}
 </style><script id="studio-home-filter-v1">
 (()=>{const input=document.getElementById('studio-section-search'),grid=document.getElementById('studio-home-sections'),count=document.getElementById('studio-search-count');if(!input||!grid||!count)return;const links=[...grid.querySelectorAll('a')];const norm=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();const terms=links.map(a=>norm(a.textContent));function filter(){const q=norm(input.value);let n=0;links.forEach((a,i)=>{const show=terms[i].includes(q);a.hidden=!show;if(show)n++});count.textContent=q?(n?n+' secciones encontradas':'No hay coincidencias. Prueba otra palabra.') : ''}input.addEventListener('input',filter);input.addEventListener('keydown',e=>{if(e.key==='Escape'){input.value='';filter()}});filter()})();
 </script></body>
