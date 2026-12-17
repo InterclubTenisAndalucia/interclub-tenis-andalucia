@@ -965,7 +965,7 @@
   document.documentElement.classList.add('studio-premium');
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = 'studio-premium-preview.css?v=1';
+  css.href = 'studio-premium-preview.css?v=2';
   document.head.append(css);
   url.searchParams.delete('studio');
   document.addEventListener('DOMContentLoaded', () => {
@@ -973,7 +973,7 @@
       const notice = document.createElement('div');
       notice.className = 'studio-preview-notice';
       const text = document.createElement('span');
-      text.textContent = 'STUDIO PRO · DISEÑO DE PRUEBA';
+      text.textContent = 'STUDIO PRO · DISEÑO 02';
       const back = document.createElement('a');
       back.href = url.href;
       back.textContent = 'Volver al original';
