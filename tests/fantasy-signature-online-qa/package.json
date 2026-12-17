@@ -1,0 +1,8 @@
+{
+  "name": "signature-online-qa",
+  "private": true,
+  "devDependencies": {
+    "playwright": "1.51.1",
+    "axe-core": "4.10.3"
+  }
+}
