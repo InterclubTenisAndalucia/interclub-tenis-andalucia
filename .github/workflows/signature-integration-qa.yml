@@ -22,14 +22,14 @@ jobs:
           node --check signature-center.js
           python3 - <<'PY'
           import re, subprocess, pathlib
-          original=subprocess.check_output(['git','show','c6cb9f2e86b5910f40acb1eb754d93694f3cfe2d:index.html']).decode()
+          original=subprocess.check_output(['git','show','3ff5471b9e93fa5ae5b599cda09f4fbd20bdb53b:index.html']).decode()
           current=pathlib.Path('index.html').read_text()
           scripts=lambda s:re.findall(r'<script\b[^>]*>[\s\S]*?</script>',s,re.I)
           assert [x for x in scripts(original) if "const ids=new Set(['clubes'" not in x]==[x for x in scripts(current) if 'id="signature-official-router"' not in x and 'id="signature-section-search"' not in x and 'src="signature-center.js?v=' not in x], 'Original scripts other than the navigation router changed'
           tiles=lambda s:re.findall(r'<a href="([^"]+)" class="hub-tile hub-tile-',s)
           assert tiles(original)==tiles(current) and len(tiles(current))==11
-          for p in ['app-historias-v4.js','supabase-config.js','admin.html','sw.js','fantasy-online.html','fantasy-online.js','fantasy-online.css','database/fantasy_official_account_isolated_game.sql','database/fantasy_official_market_scheduler.sql']:
-              subprocess.run(['git','diff','--exit-code','c6cb9f2e86b5910f40acb1eb754d93694f3cfe2d','--',p],check=True)
+          for p in ['app-historias-v4.js','supabase-config.js','admin.html','sw.js','fantasy-online.html','fantasy-online.js','fantasy-online.css','database/fantasy_official_account_isolated_game.sql','database/fantasy_official_market_scheduler.sql','fantasy-signature-online.js','fantasy-signature-online.css','database/fantasy_signature_authenticated_stock.sql','database/fantasy_signature_clauses_rewards_favorites.sql','tests/fantasy-signature-online-browser.cjs','.github/workflows/fantasy-signature-official-qa.yml']:
+              subprocess.run(['git','diff','--exit-code','3ff5471b9e93fa5ae5b599cda09f4fbd20bdb53b','--',p],check=True)
           print('Authentication/data scripts and all 11 links preserved')
           PY
       - name: Isolated browser tools
@@ -139,7 +139,7 @@ jobs:
             await page.locator('#signature-center').screenshot({path:'sports-center-'+width+'.png'});
             await page.goBack();
             await page.waitForFunction(()=>document.getElementById('app-portada').classList.contains('ia-screen-target'));
-            report.sportsCenter='comparison, duplicate rejection, empty season, quiz persistence and navigation passed';
+            report.sportsCenter='comparison, duplicate rejection, empty season, quiz persistence, TV, validated score, round tracker, guide and navigation passed';
             // Fixture checks the presentation only, not auth or remote writes.
             await page.locator('#app-portada .sig-account').click();
             await page.evaluate(()=>{
