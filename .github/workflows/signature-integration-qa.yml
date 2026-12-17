@@ -68,8 +68,8 @@ jobs:
             if(await page.locator('#app-portada .hub-tile:visible').count()!==0)throw Error('Empty search failed');
             await search.press('Escape');
             if(await page.locator('#app-portada .hub-tile:visible').count()!==11)throw Error('Search reset failed');
-            const report=await page.evaluate(async()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,hubWidth:document.getElementById('app-portada').scrollWidth,hubClient:document.getElementById('app-portada').clientWidth,violations:(await axe.run(document.getElementById('app-portada'))).violations.map(({id,impact,nodes})=>({id,impact,count:nodes.length}))}));
-            reports.push({...report,errors,auth:'offline visual fixture'});
+            const report=await page.evaluate(async()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,hubWidth:document.getElementById('app-portada').scrollWidth,hubClient:document.getElementById('app-portada').clientWidth,violations:(await axe.run(document.getElementById('app-portada'))).violations.map(({id,impact,nodes})=>({id,impact,count:nodes.length,targets:nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))}));
+            report.errors=errors;report.auth='offline visual fixture';reports.push(report);
             await page.locator('#app-portada').screenshot({path:'home-'+width+'.png'});
             const nav=page.locator('#pwa-nav a');
             if(await nav.count()!==7)throw Error('Original navigation links missing');
@@ -104,12 +104,13 @@ jobs:
             await page.evaluate(()=>{history.replaceState(null,'','#inicio');document.documentElement.classList.remove('ia-locked')});
             await page.waitForFunction(()=>document.querySelector('.sig-hero').dataset.favorite==='false');
             report.profile='fixture passed; favorite cleared across lock and unlock';
-            if(report.hubWidth>report.hubClient+1)throw Error('Home overflow '+width);
+            if(report.hubWidth>report.hubClient+1||report.documentWidth>width+1)throw Error('Home or document overflow '+width);
             await page.close();
           }
           await fs.writeFile('report.json',JSON.stringify(reports,null,2));
           console.log(JSON.stringify(reports,null,2));
           await browser.close();
+          if(reports.some(r=>r.errors.length||r.violations.some(v=>v.impact==='serious'||v.impact==='critical')))throw Error('Home has serious accessibility or JavaScript issues');
           EOF
           node audit.mjs
       - name: Save QA evidence
