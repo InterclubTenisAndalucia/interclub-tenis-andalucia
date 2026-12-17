@@ -1,0 +1,87 @@
+name: Signature Elite - integration gate
+on:
+  push:
+    branches: ['signature/elite-integracion']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Static performance tests
+        run: node --test tests/studio-performance.test.mjs
+      - name: Install browser QA tools outside application
+        run: |
+          mkdir -p "$RUNNER_TEMP/signature"
+          cd "$RUNNER_TEMP/signature"
+          npm init -y
+          npm install --save-exact playwright@1.66.0 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - name: Test real source with offline fixture (no production writes)
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/signature/server.log" 2>&1 &
+          cd "$RUNNER_TEMP/signature"
+          cat > check.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          import { createRequire } from 'node:module';
+          import fs from 'node:fs/promises';
+          const require=createRequire(import.meta.url);
+          const browser=await chromium.launch();
+          const reports=[];
+          for(const width of [320,390,768,1280]){
+            const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
+            await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:8765'?route.continue():route.abort());
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+            await page.locator('#ia-auth').waitFor({state:'visible'});
+            if(await page.locator('#app-portada').isVisible())throw Error('Authentication gate not protecting home');
+            await page.screenshot({path:'login-'+width+'.png'});
+            // Visual fixture only. Never bypasses or tests server authentication.
+            await page.evaluate(()=>{
+              document.documentElement.classList.remove('ia-locked');
+              document.getElementById('ia-auth').hidden=true;
+              window.signatureRoute();
+              window.signatureAccount({display_name:'Aficionado de prueba',favorite_club:'CD Tenis Gilena'});
+            });
+            await page.waitForFunction(()=>document.querySelector('#sig-club-title').textContent==='CD Tenis Gilena');
+            await page.locator('#sig-search').fill('clasificacion');
+            if(await page.locator('#sig-links .hub-tile:visible').count()!==1)throw Error('Section search');
+            await page.locator('#sig-search').press('Escape');
+            if(await page.locator('#sig-links .hub-tile:visible').count()!==11)throw Error('Missing original shortcuts');
+            await page.locator('#sig-theme').click();
+            if(!await page.locator('html.sig-dark').count())throw Error('Dark dashboard');
+            await page.screenshot({path:'dark-'+width+'.png'});
+            await page.locator('#sig-theme').click();
+            const geometry=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth,home:document.getElementById('app-portada').scrollWidth}));
+            if(geometry.document>width)throw Error('Horizontal overflow '+JSON.stringify(geometry));
+            await page.locator('#app-portada').screenshot({path:'home-'+width+'.png'});
+            await page.locator('#pwa-nav a[href="#clubes"]').click();
+            await page.locator('#clubes').waitFor({state:'visible'});
+            await page.locator('#pwa-nav a[href="#inicio"]').click();
+            await page.locator('#app-portada').waitFor({state:'visible'});
+            await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+            const axe=await page.evaluate(async()=> (await window.axe.run()).violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length})));
+            reports.push({width,geometry,errors,axe,offlineFixture:true});
+            await page.close();
+          }
+          await browser.close();
+          await fs.writeFile('report.json',JSON.stringify(reports,null,2));console.log(JSON.stringify(reports,null,2));
+          EOF
+          node check.mjs
+      - name: Save preview and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signature-integration-preview
+          path: |
+            ${{ runner.temp }}/signature/*.png
+            ${{ runner.temp }}/signature/report.json
+          retention-days: 7
