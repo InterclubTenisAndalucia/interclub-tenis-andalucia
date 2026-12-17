@@ -25,7 +25,7 @@ jobs:
           original=subprocess.check_output(['git','show','35a62ed278ee07577c385ea9da6a505ff67b91d6:index.html']).decode()
           current=pathlib.Path('index.html').read_text()
           scripts=lambda s:re.findall(r'<script\b[^>]*>[\s\S]*?</script>',s,re.I)
-          assert [x for x in scripts(original) if "const ids=new Set(['clubes'" not in x]==[x for x in scripts(current) if 'id="signature-official-router"' not in x and 'id="signature-section-search"' not in x and 'src="signature-center.js?v=1"' not in x], 'Original scripts other than the navigation router changed'
+          assert [x for x in scripts(original) if "const ids=new Set(['clubes'" not in x]==[x for x in scripts(current) if 'id="signature-official-router"' not in x and 'id="signature-section-search"' not in x and 'src="signature-center.js?v=' not in x], 'Original scripts other than the navigation router changed'
           tiles=lambda s:re.findall(r'<a href="([^"]+)" class="hub-tile hub-tile-',s)
           assert tiles(original)==tiles(current) and len(tiles(current))==11
           for p in ['app-historias-v4.js','supabase-config.js','admin.html','sw.js']:
@@ -106,6 +106,35 @@ jobs:
             if(!(await page.locator('.sc-feedback').textContent()).includes('Correcto'))throw Error('Quiz state lost');
             await page.locator('#signature-center .sc-button').click();
             if(!(await page.locator('#sig-center-content').textContent()).includes('Pregunta 2'))throw Error('Quiz navigation failed');
+            await page.locator('#signature-center [data-center-tab="tv"]').click();
+            if(!(await page.locator('#sig-center-content').textContent()).includes('no hay encuentros'))throw Error('TV must not invent matches');
+            await page.locator('#signature-center [data-center-tab="knockout"]').click();
+            if(!(await page.locator('#sig-center-content').textContent()).includes('Pendiente del sorteo'))throw Error('Bracket must not invent matches');
+            await page.evaluate(()=>{
+              const prior=window.iaFanData();
+              window.iaFanData=()=>({...prior,matches:[{round:1,home:'QA Club A',away:'QA Club B',status:'Programado',parts:[],liveParts:[]}]});
+            });
+            await page.locator('#signature-center [data-center-tab="tv"]').click();
+            if((await page.locator('.sc-tv-score').textContent())!=='VS')throw Error('Unplayed match not VS');
+            await page.evaluate(()=>{
+              const prior=window.iaFanData();
+              window.iaFanData=()=>({...prior,matches:[{round:1,home:'QA Club A',away:'QA Club B',status:'Resultado validado',parts:[{sets:[[6,2],[6,2]]},{sets:[[6,2],[6,2]]},{sets:[[2,6],[2,6]]}]}]});
+            });
+            await page.locator('#signature-center [data-center-tab="knockout"]').click();
+            if(!(await page.locator('.sc-round-match').textContent()).includes('2 — 1'))throw Error('Official score mismatch');
+            await page.locator('#signature-center [data-center-tab="tv"]').click();
+            if((await page.locator('.sc-tv-score').textContent())!=='2 — 1')throw Error('TV score mismatch');
+            await page.locator('#signature-center').screenshot({path:'tv-'+width+'.png'});
+            await page.locator('#signature-center [data-center-tab="guide"]').click();
+            await page.locator('.sc-guide-form input').fill('¿Cómo se clasifica?');
+            await page.locator('.sc-guide-form button').click();
+            if(!(await page.locator('.sc-guide-answer').textContent()).includes('sets en contra'))throw Error('Rule answer incorrect');
+            await page.locator('.sc-guide-form input').fill('¿Cuál es mi contraseña secreta?');
+            await page.locator('.sc-guide-form button').click();
+            if(!(await page.locator('.sc-guide-answer').textContent()).includes('pantalla de acceso'))throw Error('Auth guide wrong');
+            await page.locator('.sc-guide-form input').fill('¿Qué tiempo hace?');
+            await page.locator('.sc-guide-form button').click();
+            if(!(await page.locator('.sc-guide-answer').textContent()).includes('No tengo una respuesta verificada'))throw Error('Unverified guide answer');
             await page.locator('#signature-center').screenshot({path:'sports-center-'+width+'.png'});
             await page.goBack();
             await page.waitForFunction(()=>document.getElementById('app-portada').classList.contains('ia-screen-target'));
