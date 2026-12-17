@@ -1,0 +1,73 @@
+name: Studio Pro - cloud laboratory
+on:
+  push:
+    branches: ['studio/qa-cloud']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated development tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/studio"
+          cd "$RUNNER_TEMP/studio"
+          npm init -y
+          npm install --save-exact gsap lighthouse axe-core sharp vitest workbox-build playwright
+          npm ls --depth=0 > versions.txt
+          cat versions.txt
+          npm audit --omit=dev --json > npm-audit.json || true
+          npx playwright install --with-deps chromium
+      - name: Test existing performance safeguards
+        run: node --test tests/studio-performance.test.mjs
+      - name: Audit isolated copy
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/studio/server.log" 2>&1 &
+          cd "$RUNNER_TEMP/studio"
+          cat > audit.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          import { createRequire } from 'node:module';
+          import fs from 'node:fs/promises';
+          const require = createRequire(import.meta.url);
+          const browser = await chromium.launch({args:['--no-sandbox']});
+          const reports = [];
+          for (const width of [360,390,768,1280]) {
+            const page = await browser.newPage({viewport:{width,height:844}});
+            const errors=[];
+            page.on('pageerror', e => errors.push(e.message));
+            await page.route('**/*', route => {
+              const url = new URL(route.request().url());
+              return url.origin === 'http://127.0.0.1:8765' ? route.continue() : route.abort();
+            });
+            await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+            await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+            const a = await page.evaluate(async () => ({violations:(await axe.run()).violations.map(({id,impact,description,nodes})=>({id,impact,description,count:nodes.length})),overflow:document.documentElement.scrollWidth>innerWidth}));
+            reports.push({width,...a,errors});
+            await page.screenshot({path:'screen-'+width+'.png'});
+            await page.close();
+          }
+          await browser.close();
+          await fs.writeFile('accessibility.json',JSON.stringify(reports,null,2));
+          console.log(JSON.stringify(reports,null,2));
+          EOF
+          node audit.mjs
+          CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")" npx lighthouse http://127.0.0.1:8765/ --only-categories=performance,accessibility,best-practices --blocked-url-patterns='https://*' --chrome-flags='--headless --no-sandbox' --output=json --output-path=./lighthouse.json --quiet
+      - name: Save audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-qa-reports
+          path: |
+            ${{ runner.temp }}/studio/versions.txt
+            ${{ runner.temp }}/studio/package-lock.json
+            ${{ runner.temp }}/studio/npm-audit.json
+            ${{ runner.temp }}/studio/accessibility.json
+            ${{ runner.temp }}/studio/lighthouse.json
+            ${{ runner.temp }}/studio/screen-*.png
+          retention-days: 7
