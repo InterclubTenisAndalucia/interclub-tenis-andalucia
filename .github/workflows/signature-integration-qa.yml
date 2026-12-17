@@ -1,0 +1,124 @@
+name: Signature integration QA
+on:
+  push:
+    branches: ['studio/signature-integration']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Static regression and preservation checks
+        run: |
+          node --test tests/studio-performance.test.mjs
+          python3 - <<'PY'
+          import re, subprocess, pathlib
+          original=subprocess.check_output(['git','show','35a62ed278ee07577c385ea9da6a505ff67b91d6:index.html']).decode()
+          current=pathlib.Path('index.html').read_text()
+          scripts=lambda s:re.findall(r'<script\b[^>]*>[\s\S]*?</script>',s,re.I)
+          assert [x for x in scripts(original) if "const ids=new Set(['clubes'" not in x]==[x for x in scripts(current) if 'id="signature-official-router"' not in x and 'id="signature-section-search"' not in x], 'Original scripts other than the navigation router changed'
+          tiles=lambda s:re.findall(r'<a href="([^"]+)" class="hub-tile hub-tile-',s)
+          assert tiles(original)==tiles(current) and len(tiles(current))==11
+          for p in ['app-historias-v4.js','supabase-config.js','admin.html','sw.js']:
+              subprocess.run(['git','diff','--exit-code','35a62ed278ee07577c385ea9da6a505ff67b91d6','--',p],check=True)
+          print('Authentication/data scripts and all 11 links preserved')
+          PY
+      - name: Isolated browser tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/signature"
+          cd "$RUNNER_TEMP/signature"
+          npm init -y
+          npm install --save-exact playwright@1.66.0 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - name: Offline browser checks
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/signature/server.log" 2>&1 &
+          cd "$RUNNER_TEMP/signature"
+          cat > audit.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          import { createRequire } from 'node:module';
+          import fs from 'node:fs/promises';
+          const require=createRequire(import.meta.url);
+          const browser=await chromium.launch({args:['--no-sandbox']});
+          const reports=[];
+          for (const width of [320,360,390,768,1280]) {
+            const page=await browser.newPage({viewport:{width,height:844},reducedMotion:'reduce'});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            await page.route('**/*',r=>new URL(r.request().url()).origin==='http://127.0.0.1:8765'?r.continue():r.abort());
+            await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+            await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+            await page.screenshot({path:'login-'+width+'.png'});
+            // Visual fixture only: never bypass authentication in production.
+            await page.evaluate(()=>{document.documentElement.classList.remove('ia-locked');document.getElementById('ia-auth').hidden=true});
+            const search=page.locator('#sig-search');
+            await search.waitFor({state:'visible'});
+            const tiles=page.locator('#app-portada .hub-tile');
+            if(await tiles.count()!==11)throw Error('11 original shortcuts missing');
+            await search.fill('clasificacion');
+            if(await page.locator('#app-portada .hub-tile:visible').count()!==1)throw Error('Search not accent insensitive');
+            await search.fill('zzzzzz');
+            if(await page.locator('#app-portada .hub-tile:visible').count()!==0)throw Error('Empty search failed');
+            await search.press('Escape');
+            if(await page.locator('#app-portada .hub-tile:visible').count()!==11)throw Error('Search reset failed');
+            const report=await page.evaluate(async()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,hubWidth:document.getElementById('app-portada').scrollWidth,hubClient:document.getElementById('app-portada').clientWidth,violations:(await axe.run(document.getElementById('app-portada'))).violations.map(({id,impact,nodes})=>({id,impact,count:nodes.length,targets:nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))}));
+            report.errors=errors;report.auth='offline visual fixture';reports.push(report);
+            await page.locator('#app-portada').screenshot({path:'home-'+width+'.png'});
+            const nav=page.locator('#pwa-nav a');
+            if(await nav.count()!==7)throw Error('Original navigation links missing');
+            if(width<=800&&await page.locator('#pwa-nav a:visible').count()!==5)throw Error('Mobile navigation must show five tabs');
+            // Check actual section navigation and browser history in the isolated fixture.
+            for(const id of ['clubes','clasificacion','enfrentamientos','interclub-app','album-digital','jugadores','carteles','mapa','estadisticas']){
+              await page.locator('#app-portada .hub-tile[href="#'+id+'"]').click();
+              await page.waitForFunction(id=>document.getElementById(id).classList.contains('ia-screen-target'),id);
+              await page.locator('#'+id).screenshot({path:id+'-'+width+'.png'});
+              await page.goBack();
+              await page.waitForFunction(()=>document.getElementById('app-portada').classList.contains('ia-screen-target'));
+            }
+            report.sections='9 navigation and back checks passed';
+            // Fixture checks the presentation only, not auth or remote writes.
+            await page.locator('#app-portada .sig-account').click();
+            await page.evaluate(()=>{
+              document.getElementById('ia-account').hidden=false;
+              document.getElementById('ia-profile').hidden=false;
+              document.body.classList.add('ia-profile-screen');
+              document.getElementById('ia-fan-club').textContent='CD Tenis Gilena';
+              document.getElementById('ia-fan-crest').hidden=false;
+              document.getElementById('ia-fan-crest').src='assets/interclub-logo.png';
+            });
+            await page.waitForFunction(()=>document.querySelector('.sig-hero').dataset.clubTheme==='gilena');
+            await page.screenshot({path:'profile-'+width+'.png'});
+            await page.evaluate(()=>{
+              document.getElementById('ia-profile').hidden=true;
+              document.body.classList.remove('ia-profile-screen');
+              document.documentElement.classList.add('ia-locked');
+            });
+            await page.waitForFunction(()=>document.querySelector('.sig-hero').dataset.favorite==='false');
+            await page.evaluate(()=>{history.replaceState(null,'','#inicio');document.documentElement.classList.remove('ia-locked')});
+            await page.waitForFunction(()=>document.querySelector('.sig-hero').dataset.favorite==='false');
+            report.profile='fixture passed; favorite cleared across lock and unlock';
+            if(report.hubWidth>report.hubClient+1||report.documentWidth>width+1)throw Error('Home or document overflow '+width);
+            await page.close();
+          }
+          await fs.writeFile('report.json',JSON.stringify(reports,null,2));
+          console.log(JSON.stringify(reports,null,2));
+          await browser.close();
+          if(reports.some(r=>r.errors.length||r.violations.some(v=>v.impact==='serious'||v.impact==='critical')))throw Error('Home has serious accessibility or JavaScript issues');
+          EOF
+          node audit.mjs
+      - name: Save QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signature-integration-qa
+          path: |
+            ${{ runner.temp }}/signature/report.json
+            ${{ runner.temp }}/signature/*.png
+          retention-days: 7
