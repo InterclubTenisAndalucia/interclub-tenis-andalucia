@@ -19,12 +19,13 @@ jobs:
       - name: Static regression and preservation checks
         run: |
           node --test tests/studio-performance.test.mjs
+          node --check signature-center.js
           python3 - <<'PY'
           import re, subprocess, pathlib
           original=subprocess.check_output(['git','show','35a62ed278ee07577c385ea9da6a505ff67b91d6:index.html']).decode()
           current=pathlib.Path('index.html').read_text()
           scripts=lambda s:re.findall(r'<script\b[^>]*>[\s\S]*?</script>',s,re.I)
-          assert [x for x in scripts(original) if "const ids=new Set(['clubes'" not in x]==[x for x in scripts(current) if 'id="signature-official-router"' not in x and 'id="signature-section-search"' not in x], 'Original scripts other than the navigation router changed'
+          assert [x for x in scripts(original) if "const ids=new Set(['clubes'" not in x]==[x for x in scripts(current) if 'id="signature-official-router"' not in x and 'id="signature-section-search"' not in x and 'src="signature-center.js?v=1"' not in x], 'Original scripts other than the navigation router changed'
           tiles=lambda s:re.findall(r'<a href="([^"]+)" class="hub-tile hub-tile-',s)
           assert tiles(original)==tiles(current) and len(tiles(current))==11
           for p in ['app-historias-v4.js','supabase-config.js','admin.html','sw.js']:
@@ -83,6 +84,32 @@ jobs:
               await page.waitForFunction(()=>document.getElementById('app-portada').classList.contains('ia-screen-target'));
             }
             report.sections='9 navigation and back checks passed';
+            // The test data is injected only in the isolated browser, never in the app.
+            await page.locator('#app-portada a[href="#signature-center"]').click();
+            await page.waitForFunction(()=>document.getElementById('signature-center').classList.contains('ia-screen-target'));
+            await page.locator('#signature-center [data-center-tab="quiz"]').click();
+            await page.locator('#signature-center .sc-answer').nth(1).click();
+            if(!(await page.locator('.sc-feedback').textContent()).includes('Correcto'))throw Error('Quiz answer failed');
+            await page.locator('#signature-center [data-center-tab="compare"]').click();
+            await page.evaluate(()=>{
+              window.iaFanData=()=>({clubs:[{id:'qa1',name:'QA Club A',players:[{id:'qa-p1',name:'QA Jugador A',wins:3,losses:1}]},{id:'qa2',name:'QA Club B',players:[{id:'qa-p2',name:'QA Jugador B',wins:2,losses:2}]}],standings:[],matches:[]});
+            });
+            await page.locator('#sig-center-refresh').click();
+            await page.locator('#signature-center select').nth(0).selectOption('qa1|qa-p1');
+            await page.locator('#signature-center select').nth(1).selectOption('qa2|qa-p2');
+            if(await page.locator('#signature-center .sc-comparison').count()!==2)throw Error('Comparison failed');
+            await page.locator('#signature-center select').nth(1).selectOption('qa1|qa-p1');
+            if(!(await page.locator('#sig-center-content').textContent()).includes('dos jugadores diferentes'))throw Error('Duplicate comparison not rejected');
+            await page.locator('#signature-center [data-center-tab="season"]').click();
+            if(!(await page.locator('#sig-center-content').textContent()).includes('Sin actas validadas'))throw Error('False official classification');
+            await page.locator('#signature-center [data-center-tab="quiz"]').click();
+            if(!(await page.locator('.sc-feedback').textContent()).includes('Correcto'))throw Error('Quiz state lost');
+            await page.locator('#signature-center .sc-button').click();
+            if(!(await page.locator('#sig-center-content').textContent()).includes('Pregunta 2'))throw Error('Quiz navigation failed');
+            await page.locator('#signature-center').screenshot({path:'sports-center-'+width+'.png'});
+            await page.goBack();
+            await page.waitForFunction(()=>document.getElementById('app-portada').classList.contains('ia-screen-target'));
+            report.sportsCenter='comparison, duplicate rejection, empty season, quiz persistence and navigation passed';
             // Fixture checks the presentation only, not auth or remote writes.
             await page.locator('#app-portada .sig-account').click();
             await page.evaluate(()=>{
