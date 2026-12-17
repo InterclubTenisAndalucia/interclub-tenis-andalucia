@@ -1,0 +1,32 @@
+name: Fantasy Signature official QA
+on:
+  pull_request:
+    paths:
+      - 'fantasy-signature-online*'
+      - 'fantasy-online.html'
+      - 'tests/fantasy-signature-online*'
+      - '.github/workflows/fantasy-signature-official-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check fantasy-signature-online.js
+      - run: |
+          npm install --prefix tests/fantasy-signature-online-qa --no-audit --no-fund
+          tests/fantasy-signature-online-qa/node_modules/.bin/playwright install --with-deps chromium
+      - run: node tests/fantasy-signature-online-browser.cjs
+        env:
+          NODE_PATH: tests/fantasy-signature-online-qa/node_modules
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signature-online-quality
+          path: artifacts/signature-online/
