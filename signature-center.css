@@ -1,0 +1,44 @@
+#signature-center{background:#f2f1e9;color:#17392c;padding:22px 16px;min-height:calc(100dvh - 88px)}
+#signature-center .sc-wrap{max-width:900px;margin:auto}
+#signature-center .sc-hero{padding:24px;border-radius:22px;background:#133e2d;color:#fffefa}
+#signature-center .sc-hero small{color:#e8d8a4;letter-spacing:.13em;font-weight:800}
+#signature-center h2{font:800 clamp(29px,6vw,43px)/1.1 system-ui;margin:9px 0}
+#signature-center h3{font:800 21px/1.2 system-ui;margin:0 0 12px;color:#17392c}
+#signature-center h4{font:750 16px/1.35 system-ui;color:#17392c;margin:12px 0}
+#signature-center .sc-hero p{margin:0;color:#e3eee4}
+#signature-center .sc-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:17px 0}
+#signature-center button,#signature-center select{font:650 13px/1.3 system-ui;min-height:44px;border:1px solid #b9cfbc;background:#fffefa;color:#17392c;border-radius:11px;padding:8px;cursor:pointer;max-width:100%}
+#signature-center .sc-tabs button{font-size:11px;overflow-wrap:anywhere}
+#signature-center .sc-tabs button[aria-pressed=true],#signature-center .sc-button{background:#18563c;color:#fff;border-color:#18563c}
+#signature-center .sc-statusbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#405a4a;font-size:12px}
+#signature-center .sc-card{border:1px solid #d2dfd0;border-radius:18px;background:#fffefa;padding:16px;margin:0 0 12px;display:grid;gap:9px}
+#signature-center .sc-row,#signature-center .sc-radar-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid #d2dfd0;padding:9px 0;overflow-wrap:anywhere}
+#signature-center .sc-empty{padding:12px;background:#e8eee5;color:#405a4a;border-radius:11px}
+#signature-center .sc-muted{color:#405a4a;font-size:13px}
+#signature-center .sc-link{display:block;color:#18563c;font-weight:750;min-height:44px;padding:10px 0}
+#signature-center .sc-label{display:grid;gap:5px;font-weight:750;min-width:0}
+#signature-center select{width:100%;font-size:16px}
+#signature-center .sc-comparison{background:#f2f1e9;border-radius:12px;padding:12px}
+#signature-center .sc-score{font:800 36px system-ui}
+#signature-center .sc-answer{text-align:left}
+#signature-center .sc-answer.sc-correct{background:#d7edda;color:#15462d}
+#signature-center .sc-answer.sc-wrong{background:#f7dfda;color:#7a2c20}
+#signature-center :is(button,select,a):focus-visible{outline:3px solid #af8031;outline-offset:3px}
+#signature-center [hidden]{display:none!important}
+
+#signature-center .sc-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#signature-center .sc-tv{background:#102e24;color:#fffefa;border-radius:18px;padding:20px;display:grid;gap:14px;text-align:center}
+#signature-center .sc-tv small{color:#e8d8a4;font-weight:800;letter-spacing:.08em}
+#signature-center .sc-tv-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+#signature-center .sc-tv-team{display:grid;gap:10px;justify-items:center;overflow-wrap:anywhere;min-width:0}
+#signature-center .sc-tv-team img{width:64px;height:64px;object-fit:contain;background:#fffefa;border-radius:12px;padding:5px}
+#signature-center .sc-tv-score{font:800 clamp(24px,6vw,48px)/1 system-ui;font-variant-numeric:tabular-nums;color:#f2dfa3;white-space:nowrap}
+#signature-center .sc-tv-part{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #ffffff30;padding:10px 0}
+#signature-center .sc-tv:fullscreen{border-radius:0;display:grid;align-content:center;padding:clamp(20px,7vw,100px)}
+#signature-center .sc-tv:fullscreen .sc-tv-score{font-size:clamp(42px,10vw,130px)}
+#signature-center .sc-round{background:#f2f1e9;border-radius:14px;padding:12px}
+#signature-center .sc-round-match{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border-bottom:1px solid #d2dfd0;padding:10px 0;overflow-wrap:anywhere}
+#signature-center .sc-round-match small{grid-column:1/-1;color:#405a4a}
+#signature-center .sc-guide-form{display:grid;gap:8px}
+#signature-center input{min-height:44px;width:100%;border:1px solid #b9cfbc;background:#fffefa;color:#17392c;border-radius:11px;padding:10px;font-size:16px;box-sizing:border-box}
+#signature-center input:focus-visible{outline:3px solid #af8031;outline-offset:3px}
