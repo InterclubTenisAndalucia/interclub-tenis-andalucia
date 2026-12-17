@@ -51,3 +51,36 @@ html.studio-premium .studio-preview-notice{display:flex;align-items:center;justi
 html.studio-premium .studio-preview-notice a{color:#123e2d;text-decoration:underline;padding:7px 2px;white-space:nowrap}
 @media(max-width:720px){html.studio-premium #app-portada .app-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}html.studio-premium #app-portada .hub-tile:first-child{min-height:170px!important}html.studio-premium #app-portada .hub-tile{min-height:126px!important;padding:12px!important}html.studio-premium #app-portada .hub-tile-7{min-height:126px!important}}
 @media(prefers-reduced-motion:reduce){html.studio-premium #app-portada .hub-tile,html.studio-premium .player-tile{animation:none!important;transition:none!important}}
+
+/* V2: unmistakable visual redesign. Only active in explicit preview. */
+html.studio-premium #app-portada{background:#0b3025!important;color:#fffdf6!important;background-image:linear-gradient(155deg,#154c38 0%,#092b21 48%,#071f18 100%)!important}
+html.studio-premium #app-portada .app-hub-inner>small{color:#e8c982!important}
+html.studio-premium #app-portada h2{color:#fffdf8!important;font-size:clamp(39px,9vw,66px)!important}
+html.studio-premium #app-portada .hub-intro{color:#d8e6db!important}
+html.studio-premium #app-portada .app-hub-grid{grid-auto-flow:dense!important}
+html.studio-premium #app-portada .hub-tile{background:#164632!important;color:#fffdf8!important;border:1px solid #47745b!important;box-shadow:none!important;min-height:130px!important}
+html.studio-premium #app-portada .hub-copy small{color:#c6d9cd!important}
+html.studio-premium #app-portada .hub-tile .hub-icon{background:#ffffff12!important;color:#e8c982!important}
+html.studio-premium #app-portada .hub-arrow{color:#e8c982!important}
+html.studio-premium #app-portada a[href="#interclub-app"]{order:-10;grid-column:span 2!important;min-height:200px!important;justify-content:space-between!important;padding:23px!important;background:linear-gradient(90deg,#082d21f2,#082d2170),url('assets/interclub-court.jpg?v=1') center/cover!important;border:1px solid #bca36b!important}
+html.studio-premium #app-portada a[href="#interclub-app"] .hub-copy b{font-size:clamp(26px,7vw,42px)!important}
+html.studio-premium #app-portada a[href="#interclub-app"] .hub-icon{width:46px!important;height:46px!important;border:1px solid #e0bf79}
+html.studio-premium #app-portada .hub-tile:first-child{order:-9;grid-column:span 2!important;min-height:160px!important;background:#e8d2a0!important;color:#12382b!important;padding:20px!important}
+html.studio-premium #app-portada .hub-tile:first-child .hub-copy small{color:#315546!important}
+html.studio-premium #app-portada .hub-tile:first-child .hub-icon{background:#12382b16!important;color:#12382b!important}
+html.studio-premium #app-portada a[href="#enfrentamientos"],html.studio-premium #app-portada a[href="#clasificacion"]{order:-8}
+html.studio-premium #app-portada a[href="#clubes"],html.studio-premium #app-portada a[href="#jugadores"]{order:-7}
+html.studio-premium #ia-auth{background:#071f18!important;color:#f6f3eb!important}
+html.studio-premium #ia-auth .ia-auth-shell{background:#0b3025!important;border-color:#58715b!important}
+html.studio-premium #ia-auth .ia-auth-hero{background:linear-gradient(155deg,#071f1855,#071f18e8),url('assets/interclub-court.jpg?v=1') center/cover!important}
+html.studio-premium #ia-auth .ia-auth-hero strong{font:900 clamp(32px,5vw,56px)/1 Manrope,system-ui,sans-serif!important;letter-spacing:-.045em!important}
+html.studio-premium #ia-auth article{background:#0b3025!important;color:#f4f3e8!important}
+html.studio-premium #ia-auth article>small{color:#e8c982!important}
+html.studio-premium #ia-auth h1{font:900 clamp(30px,6vw,42px)/1.07 Manrope,system-ui,sans-serif!important;color:#fffdf8!important;letter-spacing:-.04em!important}
+html.studio-premium #ia-auth input{background:#173f30!important;color:#fffdf8!important;border:1px solid #698c76!important}
+html.studio-premium #ia-auth input:focus{border-color:#e8c982!important;outline:2px solid #e8c982!important}
+html.studio-premium #ia-auth form button{background:#e8d2a0!important;color:#0b3025!important;box-shadow:none!important;font-weight:900!important}
+html.studio-premium #ia-auth nav button{color:#f4e3b8!important}
+html.studio-premium #ia-auth #ia-staff-login{background:#173f30!important;color:#fffdf8!important;border-color:#bca36b!important}
+html.studio-premium .studio-preview-notice{background:#e8d2a0!important;color:#0b3025!important;border:0!important}
+@media(max-width:720px){html.studio-premium #ia-auth .ia-auth-shell{border-radius:0!important;border:0!important}html.studio-premium #ia-auth .ia-auth-hero{min-height:200px!important;padding:22px!important}html.studio-premium #ia-auth article{padding:22px 20px 30px!important;border-radius:20px 20px 0 0!important}html.studio-premium #app-portada a[href="#interclub-app"]{min-height:185px!important}html.studio-premium #app-portada .hub-tile:first-child{min-height:134px!important}}
