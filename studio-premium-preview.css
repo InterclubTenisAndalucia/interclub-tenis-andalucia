@@ -1,0 +1,53 @@
+/* Studio Pro — preview opt-in only, no layout rules outside the root class. */
+html.studio-premium{--studio-ink:#092b21;--studio-deep:#0b3025;--studio-green:#164b38;--studio-gold:#e0bf79;--studio-paper:#f6f3eb}
+html.studio-premium body{background:#f6f3eb!important}
+html.studio-premium .site-header{background:#092b21!important;border-bottom:1px solid #b69858!important;box-shadow:none!important}
+html.studio-premium .brand-mark{border-radius:8px}
+html.studio-premium #app-portada{background:#f6f3eb!important;border:0!important;padding:0!important;color:var(--studio-ink)!important}
+html.studio-premium #app-portada .app-hub-inner{max-width:1180px;padding:22px clamp(14px,4vw,36px) 28px!important;margin:auto}
+html.studio-premium #app-portada .app-hub-inner>small{font:800 10px/1.3 Manrope,system-ui,sans-serif!important;letter-spacing:.18em!important;color:#285d44!important}
+html.studio-premium #app-portada h2{font:900 clamp(34px,8vw,60px)/.98 Manrope,system-ui,sans-serif!important;letter-spacing:-.055em!important;text-align:left!important;margin:12px 0 7px!important;color:#092b21!important;text-transform:none!important}
+html.studio-premium #app-portada .hub-intro{font-size:14px!important;margin:0 0 22px!important;color:#4a6658!important}
+html.studio-premium #app-portada .app-hub-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+html.studio-premium #app-portada .hub-tile{min-width:0;min-height:135px!important;padding:15px!important;gap:10px!important;border:1px solid #d5ded2!important;border-radius:14px!important;background:#fffdf8!important;color:#123e2d!important;box-shadow:0 3px 8px #092b2109!important;justify-content:space-between!important;transition:transform .15s,background .15s!important}
+html.studio-premium #app-portada .hub-tile:before{content:none!important}
+html.studio-premium #app-portada .hub-tile:after{content:none!important}
+html.studio-premium #app-portada .hub-tile .hub-icon{width:37px!important;height:37px!important;background:#e6eee3!important;color:#154a35!important;border-radius:9px!important;flex-shrink:0}
+html.studio-premium #app-portada .hub-tile .hub-copy{width:100%;padding-right:7px;min-width:0}
+html.studio-premium #app-portada .hub-copy b{font:800 clamp(15px,3.8vw,19px)/1.12 Manrope,system-ui,sans-serif!important;letter-spacing:-.035em!important;overflow-wrap:anywhere}
+html.studio-premium #app-portada .hub-copy small{font-size:11px!important;line-height:1.35!important;opacity:1!important;color:#496253!important}
+html.studio-premium #app-portada .hub-arrow{color:#54715c!important;right:10px!important}
+html.studio-premium #app-portada .hub-tile-0{grid-column:auto!important;flex-direction:column!important;align-items:flex-start!important}
+html.studio-premium #app-portada .hub-tile:first-child{grid-column:span 2!important;min-height:196px!important;background:linear-gradient(95deg,#092b21f5,#092b2199),url('assets/interclub-court.jpg?v=1') center/cover!important;color:#fffdf8!important;border:1px solid #24533c!important;padding:20px!important}
+html.studio-premium #app-portada .hub-tile:first-child .hub-icon,html.studio-premium #app-portada a[href="#interclub-app"] .hub-icon{background:#ffffff19!important;color:#f2d394!important}
+html.studio-premium #app-portada .hub-tile:first-child b{font-size:clamp(23px,5vw,36px)!important;letter-spacing:-.04em!important}
+html.studio-premium #app-portada .hub-tile:first-child small,html.studio-premium #app-portada a[href="#interclub-app"] .hub-copy small{color:#dbe8dd!important}
+html.studio-premium #app-portada a[href="#interclub-app"]{background:#0b3025!important;color:#fffdf8!important;border-color:#1e5340!important;box-shadow:inset 0 3px 0 #e0bf79!important}
+html.studio-premium #app-portada a[href="#interclub-app"] .hub-arrow{color:#e0bf79!important}
+html.studio-premium #app-portada .hub-tile-7{grid-column:auto!important;min-height:135px!important;flex-direction:column!important;align-items:flex-start!important}
+html.studio-premium #app-portada .hub-tile:focus-visible,html.studio-premium #pwa-nav a:focus-visible{outline:3px solid #ba8c30!important;outline-offset:2px!important}
+html.studio-premium #pwa-nav{background:#092b21!important;border-top:1px solid #4d715b!important;border-image:none!important;box-shadow:0 -4px 18px #092b2119!important;padding:6px 3px calc(6px + env(safe-area-inset-bottom))!important;gap:2px}
+html.studio-premium #pwa-nav a{min-width:0!important;min-height:48px!important;padding:5px 0!important;font:700 9px/1.1 Manrope,system-ui,sans-serif!important;color:#e5eee7!important;border-radius:8px!important;overflow-wrap:anywhere}
+html.studio-premium #pwa-nav a svg{width:20px!important;height:20px!important;margin:0 auto 4px!important}
+html.studio-premium #pwa-nav a[aria-current="location"],html.studio-premium #pwa-nav a.ia-screen-active,html.studio-premium body.ia-profile-screen #pwa-nav a[data-personal-entry]{background:#e0bf7922!important;color:#f4d28e!important;box-shadow:inset 0 2px 0 #e0bf79}
+html.studio-premium .player-tile{background:#103b2d!important;border:1px solid #50725a!important;border-radius:14px!important;box-shadow:0 4px 12px #092b2118!important}
+html.studio-premium .player-tile__photo{width:100%!important;aspect-ratio:4/5!important;object-fit:cover!important;object-position:center 25%!important;background:#28543f!important;border-bottom:2px solid #c5a363!important}
+html.studio-premium .player-tile__body{padding:10px!important;gap:4px}
+html.studio-premium .player-tile__name{color:#fffdf8!important;font:800 clamp(14px,3.4vw,19px)/1.13 Manrope,system-ui,sans-serif!important;letter-spacing:-.025em;overflow-wrap:anywhere}
+html.studio-premium .player-tile__club{color:#d1e1d4!important;margin-top:1px!important}
+html.studio-premium .player-tile .badge{color:#f6dca3!important;background:#ffffff0b!important;border:1px solid #bca36b!important;border-radius:4px!important;letter-spacing:.02em!important}
+html.studio-premium .player-tile__badges{padding-top:6px!important}
+html.studio-premium .club-card{border:1px solid #d5ded2!important;border-radius:13px!important;background:#fffdf8!important;box-shadow:0 3px 12px #092b210b!important}
+html.studio-premium .club-card h3{font-family:Manrope,system-ui,sans-serif!important;letter-spacing:-.025em}
+html.studio-premium .standings-table th{background:#092b21!important;color:#fffdf8!important}
+html.studio-premium .standings-table td{border-bottom-color:#dbe3d7!important}
+html.studio-premium .standings-table tbody tr:first-child{background:#e2eee1!important}
+html.studio-premium #interclub-app .ia-shell{border-radius:16px!important;border:1px solid #d0dacc!important;box-shadow:0 4px 12px #092b2112!important}
+html.studio-premium #interclub-app .ia-shell>header{background:#0b3025!important}
+html.studio-premium #interclub-app .ia-card{border-radius:12px!important}
+html.studio-premium #interclub-app .ia-live-match{background:#edf1e8!important;border:1px solid #d0dacc!important;border-radius:12px!important}
+html.studio-premium #ia-auth .ia-auth-shell{border-radius:16px!important;border:1px solid #c5a36377!important;box-shadow:none!important}
+html.studio-premium .studio-preview-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;margin:12px 0;color:#15432e;background:#e6eee0;border:1px solid #c9d8c6;border-radius:8px;font:700 11px/1.3 Manrope,system-ui,sans-serif}
+html.studio-premium .studio-preview-notice a{color:#123e2d;text-decoration:underline;padding:7px 2px;white-space:nowrap}
+@media(max-width:720px){html.studio-premium #app-portada .app-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}html.studio-premium #app-portada .hub-tile:first-child{min-height:170px!important}html.studio-premium #app-portada .hub-tile{min-height:126px!important;padding:12px!important}html.studio-premium #app-portada .hub-tile-7{min-height:126px!important}}
+@media(prefers-reduced-motion:reduce){html.studio-premium #app-portada .hub-tile,html.studio-premium .player-tile{animation:none!important;transition:none!important}}
