@@ -67,7 +67,7 @@ function safePhotoURL(value) {
 
 function crestMarkup(club) {
   if (club && club.crest) {
-    return '<span class="crest crest--photo"><img src="' + club.crest + '" alt="Escudo de ' + escapeHTML(club.name) + '" loading="lazy"></span>';
+    return '<span class="crest crest--photo"><img src="' + club.crest + '" alt="Escudo de ' + escapeHTML(club.name) + '" loading="lazy" decoding="async"></span>';
   }
   return '<span class="crest" aria-label="Escudo oficial pendiente">' + escapeHTML((club && (club.code || initials(club.name))) || "ITA") + '</span>';
 }
@@ -287,7 +287,7 @@ function matchPlayersMarkup(names, clubName) {
       player.clubName === clubName && normalize(player.name) === normalize(name)
     );
     const photo = rosterPlayer && rosterPlayer.photo
-      ? '<img src="' + rosterPlayer.photo + '" alt="" loading="lazy">'
+      ? '<img src="' + rosterPlayer.photo + '" alt="" loading="lazy" decoding="async">'
       : '<span class="match-player__initials" aria-hidden="true">' + escapeHTML(initials(name)) + '</span>';
     return '<span class="match-player"><span class="match-player__photo">' + photo + '</span><span class="match-player__name">' + escapeHTML(name) + '</span></span>';
   }).join("");
@@ -377,7 +377,7 @@ function resetClubFilters() {
 /* --- Jugadores --- */
 function renderPlayerTile(player) {
   const photo = player.photo
-    ? '<img class="player-tile__photo" src="' + player.photo + '" alt="Foto de ' + escapeHTML(player.name) + '" loading="lazy">'
+    ? '<img class="player-tile__photo" src="' + player.photo + '" alt="Foto de ' + escapeHTML(player.name) + '" loading="lazy" decoding="async">'
     : '<span class="player-tile__photo" aria-hidden="true">' + escapeHTML(initials(player.name)) + '</span>';
   const badges = (player.federated ? '<span class="badge badge--fed">Federado</span>' : "") + (player.captain ? '<span class="badge">Capitán</span>' : "");
   const favorite = isPlayerFavorite(player.id);
@@ -448,7 +448,7 @@ function playerCardMarkup(player) {
   const picked = state.picked.indexOf(player.id) >= 0;
   const favorite = isPlayerFavorite(player.id);
   const photo = player.photo
-    ? '<img src="' + player.photo + '" alt="" loading="lazy">'
+    ? '<img src="' + player.photo + '" alt="" loading="lazy" decoding="async">'
     : escapeHTML(initials(player.name));
   const meta = [player.federated ? "Federado" : "No federado"];
   if (Number.isInteger(player.age)) meta.push(player.age + " años");
@@ -733,7 +733,18 @@ function downloadClubCSV(club) {
 }
 
 /* --- Eventos --- */
+// Limit DOM rebuilds while typing; state still changes immediately.
+function debounceRender(render, delay = 100) {
+  let timer;
+  return () => {
+    clearTimeout(timer);
+    timer = setTimeout(render, delay);
+  };
+}
+
 function bindEvents() {
+  const scheduleClubRender = debounceRender(renderClubs);
+  const schedulePlayerRender = debounceRender(renderPlayers);
   const clubGrid = document.getElementById("club-grid");
   if (clubGrid) {
     clubGrid.addEventListener("click", (event) => {
@@ -834,7 +845,7 @@ function bindEvents() {
   if (close) close.addEventListener("click", closeClubDialog);
 
   const search = document.getElementById("club-search");
-  if (search) search.addEventListener("input", (event) => { state.search = event.target.value; renderClubs(); });
+  if (search) search.addEventListener("input", (event) => { state.search = event.target.value; scheduleClubRender(); });
   const searchClear = document.getElementById("club-search-clear");
   if (searchClear) searchClear.addEventListener("click", resetClubFilters);
   const favFilter = document.getElementById("fav-filter");
@@ -847,7 +858,7 @@ function bindEvents() {
   }
 
   const playerSearch = document.getElementById("player-search");
-  if (playerSearch) playerSearch.addEventListener("input", (event) => { state.playerSearch = event.target.value; state.playerLimit = 24; renderPlayers(); });
+  if (playerSearch) playerSearch.addEventListener("input", (event) => { state.playerSearch = event.target.value; state.playerLimit = 24; schedulePlayerRender(); });
   const playerSearchClear = document.getElementById("player-search-clear");
   if (playerSearchClear) playerSearchClear.addEventListener("click", () => {
     state.playerSearch = ""; state.playerLimit = 24;
