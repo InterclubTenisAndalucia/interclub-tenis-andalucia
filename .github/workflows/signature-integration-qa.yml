@@ -71,6 +71,29 @@ jobs:
             const report=await page.evaluate(async()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,hubWidth:document.getElementById('app-portada').scrollWidth,hubClient:document.getElementById('app-portada').clientWidth,violations:(await axe.run(document.getElementById('app-portada'))).violations.map(({id,impact,nodes})=>({id,impact,count:nodes.length}))}));
             reports.push({...report,errors,auth:'offline visual fixture'});
             await page.locator('#app-portada').screenshot({path:'home-'+width+'.png'});
+            const nav=page.locator('#pwa-nav a');
+            if(await nav.count()!==7)throw Error('Original navigation links missing');
+            if(width<=800&&await page.locator('#pwa-nav a:visible').count()!==5)throw Error('Mobile navigation must show five tabs');
+            // Fixture checks the presentation only, not auth or remote writes.
+            await page.evaluate(()=>{
+              document.getElementById('ia-account').hidden=false;
+              document.getElementById('ia-profile').hidden=false;
+              document.body.classList.add('ia-profile-screen');
+              document.getElementById('ia-fan-club').textContent='CD Tenis Gilena';
+              document.getElementById('ia-fan-crest').hidden=false;
+              document.getElementById('ia-fan-crest').src='assets/interclub-logo.png';
+            });
+            await page.waitForFunction(()=>document.querySelector('.sig-hero').dataset.clubTheme==='gilena');
+            await page.screenshot({path:'profile-'+width+'.png'});
+            await page.evaluate(()=>{
+              document.getElementById('ia-profile').hidden=true;
+              document.body.classList.remove('ia-profile-screen');
+              document.documentElement.classList.add('ia-locked');
+            });
+            await page.waitForFunction(()=>document.querySelector('.sig-hero').dataset.favorite==='false');
+            await page.evaluate(()=>document.documentElement.classList.remove('ia-locked'));
+            await page.waitForFunction(()=>document.querySelector('.sig-hero').dataset.favorite==='false');
+            report.profile='fixture passed; favorite cleared across lock and unlock';
             if(report.hubWidth>report.hubClient+1)throw Error('Home overflow '+width);
             await page.close();
           }
