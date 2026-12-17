@@ -66,7 +66,15 @@ jobs:
             if(await page.locator('#studio-home-sections .hub-tile:visible').count() !== 0) throw new Error('Empty search failed');
             await search.press('Escape');
             if(await page.locator('#studio-home-sections .hub-tile:visible').count() !== total) throw new Error('Reset failed');
-            if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw new Error('Dashboard overflow at '+width);
+            const geometry = await page.evaluate(() => ({
+              viewport: innerWidth, documentWidth: document.documentElement.scrollWidth,
+              hubWidth: document.getElementById('app-portada').scrollWidth,
+              hubClient: document.getElementById('app-portada').clientWidth,
+              offenders: [...document.querySelectorAll('body *')].filter(e => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth+1).map(e => ({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right)})).slice(0,30)
+            }));
+            console.log('Dashboard geometry '+width+' '+JSON.stringify(geometry));
+            await page.locator('#app-portada').screenshot({path:'dashboard-diagnostic-'+width+'.png'});
+            if(geometry.documentWidth>width) throw new Error('Dashboard overflow at '+width);
             await page.locator('#app-portada').screenshot({path:'dashboard-'+width+'.png'});
             reports.at(-1).dashboard = {shortcuts:total,search:'passed',overflow:false,auth:'offline fixture'};
 
