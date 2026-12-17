@@ -50,6 +50,26 @@ jobs:
             const a = await page.evaluate(async () => ({violations:(await axe.run()).violations.map(({id,impact,description,nodes})=>({id,impact,description,count:nodes.length})),overflow:document.documentElement.scrollWidth>innerWidth}));
             reports.push({width,...a,errors});
             await page.screenshot({path:'screen-'+width+'.png'});
+            // Test the dashboard layout in an offline fixture, not an actual authenticated session.
+            await page.evaluate(() => {
+              document.documentElement.classList.remove('ia-locked');
+              document.getElementById('ia-auth').hidden = true;
+            });
+            const search = page.locator('#studio-section-search');
+            await search.waitFor({state:'visible'});
+            const tiles = page.locator('#studio-home-sections .hub-tile');
+            const total = await tiles.count();
+            if(total !== 11) throw new Error('Expected all 11 original shortcuts');
+            await search.fill('clasificacion');
+            if(await page.locator('#studio-home-sections .hub-tile:visible').count() !== 1) throw new Error('Search result count');
+            await search.fill('zzzzzz');
+            if(await page.locator('#studio-home-sections .hub-tile:visible').count() !== 0) throw new Error('Empty search failed');
+            await search.press('Escape');
+            if(await page.locator('#studio-home-sections .hub-tile:visible').count() !== total) throw new Error('Reset failed');
+            if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw new Error('Dashboard overflow at '+width);
+            await page.locator('#app-portada').screenshot({path:'dashboard-'+width+'.png'});
+            reports.at(-1).dashboard = {shortcuts:total,search:'passed',overflow:false,auth:'offline fixture'};
+
             await page.close();
           }
           await browser.close();
@@ -70,4 +90,5 @@ jobs:
             ${{ runner.temp }}/studio/accessibility.json
             ${{ runner.temp }}/studio/lighthouse.json
             ${{ runner.temp }}/studio/screen-*.png
+            ${{ runner.temp }}/studio/dashboard-*.png
           retention-days: 7
