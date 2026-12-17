@@ -1,0 +1,19 @@
+name: Signature live auth smoke
+on:
+  push:
+    branches: ['studio/signature-release']
+    paths: ['tests/signature-auth-smoke.mjs','.github/workflows/signature-live-auth.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Live official authentication rejection and public data
+        run: node tests/signature-auth-smoke.mjs
