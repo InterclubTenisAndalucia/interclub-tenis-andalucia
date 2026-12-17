@@ -1447,6 +1447,27 @@ body.ia-profile-screen #ia-account{background:#f2f1e9!important;padding:16px!imp
 #contenido :is(#clubes,#jugadores,#clasificacion,#enfrentamientos,#estadisticas,#carteles,#mapa,#album-digital) img{max-width:100%}
 @media(max-width:600px){#clubes,#jugadores,#clasificacion,#enfrentamientos,#estadisticas,#carteles,#mapa{padding-block:26px!important}#player-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#player-grid .player-tile__body{padding:10px!important}#player-grid .player-tile__name{font-size:13px!important}#player-grid .player-tile__club{font-size:11px!important}}
 @media(prefers-reduced-motion:reduce){#contenido *,#interclub-app *,#xv-stage *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style><style id="signature-contrast-header">
+#app-portada .app-hub-grid .hub-icon{color:#164b36!important;background:#e3ecdf!important;opacity:1!important}
+#app-portada .app-hub-grid .hub-copy b{color:#17392c!important;opacity:1!important}
+#app-portada .app-hub-grid .hub-copy small{color:#405a4a!important;opacity:1!important}
+#app-portada .app-hub-grid .hub-arrow{display:none!important}
+#app-portada .sig-quick a,#app-portada .sig-quick a span{opacity:1!important}
+#app-portada .sig-kicker{color:#18563c!important}
+#app-portada .sig-hero .sig-kicker{color:#f3e5b7!important}
+.site-header #site-navigation{max-height:min(65vh,540px);overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:741px){
+.site-header .nav{position:relative;gap:14px}
+.site-header .brand{margin-right:auto;min-width:0}
+.site-header .nav-action{display:inline-flex;flex:0 0 auto;white-space:nowrap}
+.site-header #menu-toggle{display:grid;place-items:center;flex:0 0 46px;border-radius:10px}
+.site-header #site-navigation{display:none;position:absolute;top:calc(100% + 4px);right:0;left:auto;width:min(620px,100%);padding:14px;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#104531;border:1px solid #ffffff24;border-radius:14px;box-shadow:0 14px 36px #092a2260;z-index:60}
+.site-header #site-navigation.is-open{display:grid}
+.site-header #site-navigation a{display:block;min-width:0;padding:12px;border-radius:8px;line-height:1.35;overflow-wrap:anywhere;letter-spacing:.04em}
+.site-header #site-navigation a:hover,.site-header #site-navigation a:focus-visible{background:#ffffff18}
+.site-header #site-navigation a::after{display:none}
+.site-header #site-navigation a[hidden],.site-header #site-navigation .mobile-club-access{display:none!important}
+}
 </style></body>
 </html>
 
