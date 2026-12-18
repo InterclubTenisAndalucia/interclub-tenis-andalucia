@@ -20,13 +20,13 @@
       backToTop.style.setProperty("--progress", Math.round(progress * 100));
     }
     if (siteHeader) siteHeader.classList.toggle("is-scrolled", window.scrollY > 28);
-    if (hero && !reduceMotion.matches && window.scrollY < window.innerHeight * 1.2) {
+    if (hero && finePointer.matches && !reduceMotion.matches && !document.hidden && window.scrollY < window.innerHeight * 1.2) {
       hero.style.setProperty("--sy", Math.min(Math.round(window.scrollY * .07), 60) + "px");
     }
   }
 
   window.addEventListener("scroll", () => {
-    if (scrollQueued) return;
+    if (scrollQueued || document.hidden) return;
     scrollQueued = true;
     window.requestAnimationFrame(() => {
       updateScrollUI();
@@ -35,6 +35,7 @@
   }, { passive: true });
   window.addEventListener("resize", updateScrollUI, { passive: true });
   updateScrollUI();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) updateScrollUI(); });
 
   if ("IntersectionObserver" in window && navigation) {
     const navLinks = Array.from(navigation.querySelectorAll("a[href^='#']"));
@@ -61,6 +62,17 @@
     });
   }
 
+  // Pause decorative motion outside the viewport or while the page is hidden.
+  const motionRoots = Array.from(document.querySelectorAll(".hero,.ribbon,.identity"));
+  if ("IntersectionObserver" in window) {
+    const visible = new Set();
+    const sync = () => { for (const root of motionRoots) root.classList.toggle("signature-motion-paused", document.hidden || !visible.has(root) || reduceMotion.matches); };
+    const observer = new IntersectionObserver(entries => { for (const entry of entries) { if (entry.isIntersecting) visible.add(entry.target); else visible.delete(entry.target); } sync(); });
+    motionRoots.forEach(root => observer.observe(root));
+    document.addEventListener("visibilitychange", sync);
+    reduceMotion.addEventListener("change", sync);
+    sync();
+  }
   const counted = new WeakSet();
   let counterObserver = null;
   const counterValue = (element) => {
@@ -85,7 +97,8 @@
       if (reduceMotion.matches || document.hidden) { element.textContent = counterValue(element); return; }
       const progress = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      element.textContent = String(Math.round(target * eased)).padStart(pad, "0");
+      const value = String(Math.round(target * eased)).padStart(pad, "0");
+      if (element.textContent !== value) element.textContent = value;
       if (progress < 1) window.requestAnimationFrame(tick);
       else element.textContent = counterValue(element);
     };
