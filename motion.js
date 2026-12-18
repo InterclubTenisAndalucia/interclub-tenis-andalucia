@@ -20,7 +20,7 @@
       backToTop.style.setProperty("--progress", Math.round(progress * 100));
     }
     if (siteHeader) siteHeader.classList.toggle("is-scrolled", window.scrollY > 28);
-    if (hero && window.scrollY < window.innerHeight * 1.2) {
+    if (hero && !reduceMotion.matches && window.scrollY < window.innerHeight * 1.2) {
       hero.style.setProperty("--sy", Math.min(Math.round(window.scrollY * .07), 60) + "px");
     }
   }
@@ -82,6 +82,7 @@
     const start = performance.now();
     const pad = Math.max(0, Number(element.dataset.pad || 0));
     const tick = (now) => {
+      if (reduceMotion.matches || document.hidden) { element.textContent = counterValue(element); return; }
       const progress = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       element.textContent = String(Math.round(target * eased)).padStart(pad, "0");
@@ -142,10 +143,11 @@
         const rect = hero.getBoundingClientRect();
         x = (event.clientX - rect.left) / rect.width;
         y = (event.clientY - rect.top) / rect.height;
-        if (queued) return;
+        if (queued || reduceMotion.matches) return;
         queued = true;
         window.requestAnimationFrame(() => {
           queued = false;
+          if (reduceMotion.matches) return;
           hero.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
           hero.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
           hero.style.setProperty("--hx", ((x - .5) * -16).toFixed(1) + "px");
