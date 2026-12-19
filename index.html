@@ -1073,12 +1073,13 @@
       <div class="wrap">
         <div class="section-top">
           <div><p class="section-kicker">La carrera por el título</p><h2 class="section-title" id="standings-heading">Clasificación</h2></div>
-          <p class="section-copy">La tabla sigue los siete criterios oficiales de desempate. El orden solo debe cambiar cuando la organización valide los resultados reales.</p>
+          <p class="section-copy">Sistema suizo · Dos jornadas, una en casa y otra fuera. Los resultados validados determinan el acceso a la fase eliminatoria.</p>
         </div>
         <div class="standings-top">
-          <div class="standings-title"><span class="roundel">ITA</span><div><h3>Clasificación global</h3><p id="standings-copy">Sin actas validadas todavía</p></div></div>
+          <div class="standings-title"><span class="roundel">ITA</span><div><h3>Clasificación suiza</h3><p id="standings-copy">Sin actas validadas todavía</p></div></div>
           <span class="standings-stamp" id="standings-stamp">Temporada pendiente</span>
         </div>
+        <section class="swiss-qualification" aria-labelledby="swiss-zone-heading"><div class="swiss-head"><h3 id="swiss-zone-heading">El camino a la ensaladera</h3><span>XV EDICIÓN</span></div><div class="swiss-zones"><div class="swiss-zone swiss-direct"><span class="swiss-range">1.º–8.º</span><strong>Octavos de final</strong><small>Acceso directo</small></div><div class="swiss-zone swiss-playoff"><span class="swiss-range">9.º–24.º</span><strong>Fase previa</strong><small>Por una plaza en octavos</small></div></div><p id="swiss-status" role="status">Sin posiciones oficiales hasta validar los primeros resultados.</p><details class="swiss-rules"><summary>Cómo funciona la clasificación</summary><p>Dos jornadas del sistema suizo, una como local y otra como visitante. Cada individual o dobles ganado suma un punto. Las zonas indican el acceso que corresponde al finalizar las dos jornadas; durante la fase suiza, las posiciones son provisionales. Los siete criterios oficiales de desempate se mantienen.</p></details></section>
         <ol class="standings-podium reveal reveal-group" id="standings-podium" aria-label="Tres primeras posiciones de la clasificación"></ol>
         <div class="table-shell reveal">
           <div class="table-scroll" role="region" aria-label="Clasificación global; desliza horizontalmente para ver todas las columnas" tabindex="0">
@@ -1698,7 +1699,54 @@ html,body{max-width:100%;overflow-x:clip}
 html[data-s8-theme="dark"] #clasificacion{--rank-ink:#f2f2e9;--rank-muted:#b8c9bf;--rank-paper:#12261f;--rank-card:#20382e;--rank-line:#405d4d}
 html[data-s8-theme="dark"] #clasificacion .standings-table tbody td:nth-child(n+4){background:#294439!important}
 html[data-s8-theme="dark"] #clasificacion .standings-top{background:var(--rank-card)!important}
-</style></body>
+</style><style id="signature-swiss-zones">
+#clasificacion .swiss-qualification{padding:16px;margin:0 0 18px;border:1px solid var(--rank-line);background:var(--rank-card);border-radius:20px;box-shadow:0 5px 20px #123e2d09}
+#clasificacion .swiss-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}
+#clasificacion .swiss-head h3{margin:0;color:var(--rank-ink)!important;font:800 16px/1.3 Manrope,system-ui,sans-serif}
+#clasificacion .swiss-head>span{font:800 9px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.08em;color:var(--rank-muted);white-space:nowrap}
+#clasificacion .swiss-zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#clasificacion .swiss-zone{display:flex;flex-direction:column;gap:5px;border-radius:14px;padding:13px 10px;min-width:0;box-sizing:border-box}
+#clasificacion .swiss-direct{background:linear-gradient(145deg,#185c40,#103e2d);color:#fffefa;border:1px solid #337854}
+#clasificacion .swiss-playoff{background:linear-gradient(145deg,#f9edcd,#efe1b8);color:#654717;border:1px solid #d5b978}
+#clasificacion .swiss-range{font:800 clamp(24px,6vw,32px)/1 Manrope,system-ui,sans-serif;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+#clasificacion .swiss-zone strong{font:800 13px/1.25 Manrope,system-ui,sans-serif;color:inherit}
+#clasificacion .swiss-zone small{font:600 10px/1.4 Manrope,system-ui,sans-serif;color:inherit;letter-spacing:0}
+#clasificacion #swiss-status{font:600 12px/1.5 Manrope,system-ui,sans-serif;margin:12px 0 0;color:var(--rank-muted)}
+#clasificacion .swiss-rules{margin-top:9px;border-top:1px solid var(--rank-line);padding-top:9px;color:var(--rank-muted);font:500 12px/1.55 Manrope,system-ui,sans-serif}
+#clasificacion .swiss-rules summary{cursor:pointer;font-weight:750;color:var(--rank-ink);padding:3px 0}
+#clasificacion .swiss-rules p{margin:8px 0 0}
+#clasificacion .swiss-zone-tag{display:block;width:fit-content;max-width:100%;margin-top:5px;padding:3px 6px;border-radius:5px;font:750 10px/1.3 Manrope,system-ui,sans-serif;letter-spacing:0;white-space:normal}
+#clasificacion tr[data-swiss-zone="direct"] .swiss-zone-tag{color:#145335;background:#e1f1e5}
+#clasificacion tr[data-swiss-zone="playoff"] .swiss-zone-tag{color:#73521d;background:#f8eaca}
+#clasificacion tr[data-swiss-zone="other"] .swiss-zone-tag{color:var(--rank-muted);background:transparent;padding-left:0}
+#clasificacion .standings-table tr[data-swiss-zone="direct"] td.rank{color:#17643e!important}
+#clasificacion .standings-table tr[data-swiss-zone="playoff"] td.rank{color:#9a6a22!important}
+@media(min-width:741px){#clasificacion .standings-table tr[data-swiss-zone="direct"] td:first-child{box-shadow:inset 4px 0 #258654}#clasificacion .standings-table tr[data-swiss-zone="playoff"] td:first-child{box-shadow:inset 4px 0 #c6a45e}#clasificacion .swiss-zone{padding:16px}}
+@media(max-width:740px){
+#clasificacion .standings-table thead tr,#clasificacion .standings-table tbody tr{grid-template-columns:34px minmax(0,1fr) 64px!important;column-gap:7px}
+#clasificacion .standings-table thead th:nth-child(1),#clasificacion .standings-table tbody td.rank{grid-column:1!important}
+#clasificacion .standings-table thead th:nth-child(2),#clasificacion .standings-table tbody td:nth-child(2){grid-column:2!important}
+#clasificacion .standings-table thead th:nth-child(3),#clasificacion .standings-table tbody td.points{grid-column:3!important}
+#clasificacion .standings-table tbody td.rank{align-self:center;margin:0;display:grid;place-items:center;min-height:34px;font-size:17px!important;border-radius:9px}
+#clasificacion .standings-table tbody tr[data-swiss-zone="direct"] td.rank{background:#e1f1e5!important}
+#clasificacion .standings-table tbody tr[data-swiss-zone="playoff"] td.rank{background:#f8eaca!important}
+#clasificacion .standings-table tbody tr[data-swiss-zone="direct"]{border-left:4px solid #258654}
+#clasificacion .standings-table tbody tr[data-swiss-zone="playoff"]{border-left:4px solid #c6a45e}
+#clasificacion .standings-table tbody tr[data-swiss-zone="other"]{border-left:4px solid #9da69f}
+#clasificacion .standings-table tbody td:nth-child(2){padding:0!important}
+#clasificacion .standings-table .club-name-cell .crest{width:42px!important;min-width:42px!important;flex-basis:42px!important}
+#clasificacion .standings-table .club-name-cell .crest img{width:40px!important;max-width:40px!important}
+#clasificacion .standings-table tbody td:nth-child(n+4){display:none!important}
+#clasificacion .standings-mobile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;grid-row:2;margin:10px 0 0;background:#f2f0e7;border-radius:10px;overflow:hidden;gap:1px;line-height:1.2;color:var(--rank-muted)}
+#clasificacion .standings-mobile-stats>span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:7px 2px;background:#f2f0e7;border:1px solid var(--rank-card);text-align:center;font:600 10px/1.25 Manrope,system-ui,sans-serif;white-space:normal}
+#clasificacion .standings-mobile-stats b{font:800 15px/1 Manrope,system-ui,sans-serif;color:var(--rank-ink);margin:0}
+#clasificacion .standings-table tbody td[colspan]{grid-column:1/-1!important}
+#clasificacion .standings-table tbody tr>td.swiss-stats-cell{display:block!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;padding:0!important}
+#clasificacion .standings-table tbody tr>td.swiss-stats-cell::before{content:none!important}
+}
+@media(max-width:350px){#clasificacion .standings-table thead tr,#clasificacion .standings-table tbody tr{grid-template-columns:28px minmax(0,1fr) 55px!important;column-gap:5px}#clasificacion .standings-table .club-name-cell .crest{width:34px!important;min-width:34px!important;flex-basis:34px!important}#clasificacion .standings-table .club-name-cell .crest img{width:32px!important;max-width:32px!important}#clasificacion .swiss-qualification{padding:12px}#clasificacion .swiss-zone{padding:10px 8px}}
+html[data-s8-theme="dark"] #clasificacion .standings-mobile-stats,html[data-s8-theme="dark"] #clasificacion .standings-mobile-stats>span{background:#294439}
+</style><script id="signature-swiss-zones-js">(()=>{const body=document.getElementById('standings-rows'),status=document.getElementById('swiss-status');if(!body||!status)return;const mobile=matchMedia('(max-width:740px)');function update(){let ranked=false;for(const row of body.rows){const rank=row.querySelector('td.rank'),club=row.querySelector('.club-name-cell>span:last-child');if(!rank||!club)continue;const raw=rank.textContent.trim(),pos=/^\d+$/.test(raw)?Number(raw):0;let tag=club.querySelector('.swiss-zone-tag');if(pos>0){ranked=true;const zone=pos<=8?'direct':pos<=24?'playoff':'other';row.dataset.swissZone=zone;const label=zone==='direct'?'Zona octavos':zone==='playoff'?'Zona fase previa':'Fuera del top 24';if(!tag){tag=document.createElement('span');tag.className='swiss-zone-tag';club.append(tag)}tag.textContent=label}else{delete row.dataset.swissZone;tag?.remove()}const stats=row.querySelector('.standings-mobile-stats');let extra=row.querySelector('.swiss-stats-cell');if(mobile.matches&&stats){if(!extra){extra=document.createElement('td');extra.className='swiss-stats-cell';extra.setAttribute('colspan','9');row.append(extra)}if(stats.parentNode!==extra)extra.append(stats)}else if(extra){if(stats)club.append(stats);extra.remove()}}const message=ranked?'Posiciones según las actas validadas. Las zonas indican el acceso al término de las dos jornadas.':'Sin posiciones oficiales todavía. Las zonas se mostrarán al validar los primeros resultados.';if(status.textContent!==message)status.textContent=message}new MutationObserver(records=>{if(records.some(r=>r.target===body))update()}).observe(body,{childList:true});mobile.addEventListener('change',update);update()})();</script></body>
 </html>
 
 
