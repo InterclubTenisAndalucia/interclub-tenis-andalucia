@@ -231,8 +231,19 @@ begin
  end loop;
  insert into fantasy_private.market(league_id,day,player_id,minimum)
  select lid,today,c.id,c.value_units
- from fantasy_private.catalog c
- where c.active and not exists(select 1 from fantasy_private.roster r where r.league_id=lid and r.player_id=c.id)
+ from (
+  select c.id,c.value_units
+  from fantasy_private.catalog c
+  where c.active
+   and not exists(select 1 from fantasy_private.roster r where r.league_id=lid and r.player_id=c.id)
+   and (
+    exists(select 1 from fantasy_private.bids b where b.league_id=lid and b.day=today and b.player_id=c.id and b.status='pending')
+    or not exists(select 1 from fantasy_private.market prev where prev.league_id=lid and prev.day=today-1 and prev.player_id=c.id)
+   )
+  order by exists(select 1 from fantasy_private.bids b where b.league_id=lid and b.day=today and b.player_id=c.id and b.status='pending') desc,
+           md5(c.id::text||today::text)
+  limit greatest(8,(select count(distinct b.player_id) from fantasy_private.bids b where b.league_id=lid and b.day=today and b.status='pending'))
+ ) c
  on conflict (league_id,day,player_id) do nothing;
 end $function$
 ;
@@ -250,7 +261,15 @@ AND NOT EXISTS (SELECT 1 FROM fantasy_private.ledger l WHERE l.team_id=r.team_id
 insert into fantasy_private.market(league_id,day,player_id,minimum)
 select l.id,(now() at time zone 'Europe/Madrid')::date,c.id,c.value_units
 from fantasy_private.leagues l
-cross join fantasy_private.catalog c
-where c.active
-and not exists (select 1 from fantasy_private.roster r where r.league_id=l.id and r.player_id=c.id)
+cross join lateral (
+ select c.id,c.value_units
+ from fantasy_private.catalog c
+ where c.active
+  and not exists(select 1 from fantasy_private.roster r where r.league_id=l.id and r.player_id=c.id)
+  and (exists(select 1 from fantasy_private.bids b where b.league_id=l.id and b.day=(now() at time zone 'Europe/Madrid')::date and b.player_id=c.id and b.status='pending')
+   or not exists(select 1 from fantasy_private.market prev where prev.league_id=l.id and prev.day=(now() at time zone 'Europe/Madrid')::date-1 and prev.player_id=c.id))
+ order by exists(select 1 from fantasy_private.bids b where b.league_id=l.id and b.day=(now() at time zone 'Europe/Madrid')::date and b.player_id=c.id and b.status='pending') desc,
+          md5(c.id::text||(now() at time zone 'Europe/Madrid')::date::text)
+ limit greatest(8,(select count(distinct b.player_id) from fantasy_private.bids b where b.league_id=l.id and b.day=(now() at time zone 'Europe/Madrid')::date and b.status='pending'))
+) c
 on conflict (league_id,day,player_id) do nothing;
