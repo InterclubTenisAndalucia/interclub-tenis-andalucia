@@ -1,5 +1,11 @@
 -- Fantasy market: synchronize the catalog with active players from visible clubs.
 -- New visible players start at 6 M€ because club_players has no fantasy valuation field.
+-- Baseline seed preserves player-to-player ranking while applying federation and club tiers.
+ALTER TABLE fantasy_private.catalog ADD COLUMN IF NOT EXISTS pricing_seed integer;
+UPDATE fantasy_private.catalog SET pricing_seed=value_units WHERE pricing_seed IS NULL;
+ALTER TABLE fantasy_private.catalog ALTER COLUMN pricing_seed SET DEFAULT 6000;
+ALTER TABLE fantasy_private.catalog ALTER COLUMN pricing_seed SET NOT NULL;
+
 CREATE OR REPLACE FUNCTION fantasy_private.sync_catalog()
  RETURNS void
  LANGUAGE plpgsql
@@ -11,7 +17,7 @@ BEGIN
  SELECT p.id,p.club_id,p.name,c.name,p.photo_url,c.crest_url,6000,true
  FROM public.club_players p
  JOIN public.clubs c ON c.id=p.club_id
- 
+
  ON CONFLICT (id) DO UPDATE SET
   club_id=excluded.club_id,
   name=excluded.name,
@@ -29,6 +35,18 @@ BEGIN
   JOIN public.clubs c ON c.id=p.club_id
   WHERE p.id=fc.id
  );
+ UPDATE fantasy_private.catalog fc
+ SET value_units=CASE
+  WHEN c.name='Club Tenis Mirabueno' THEN 15000+round(((fc.pricing_seed-1000)::numeric/17000)*3000)::integer
+  WHEN c.name='The Racket Club' THEN 13000+round(((fc.pricing_seed-1000)::numeric/17000)*3000)::integer
+  WHEN p.is_federated IS TRUE THEN 6500+round(((fc.pricing_seed-1000)::numeric/17000)*4500)::integer
+  WHEN p.is_federated IS NULL THEN 4000+round(((fc.pricing_seed-1000)::numeric/17000)*1500)::integer
+  ELSE 1500+round(((fc.pricing_seed-1000)::numeric/17000)*4000)::integer
+ END
+ FROM public.club_players p
+ JOIN public.clubs c ON c.id=p.club_id
+ WHERE fc.id=p.id;
+
 END
 $function$
 ;
@@ -231,6 +249,14 @@ end $function$
 ;
 
 select fantasy_private.sync_catalog();
+UPDATE fantasy_private.market m SET minimum=c.value_units
+FROM fantasy_private.catalog c
+WHERE c.id=m.player_id AND m.day=(now() at time zone 'Europe/Madrid')::date;
+UPDATE fantasy_private.roster r SET clause_units=round(c.value_units*1.5)::integer
+FROM fantasy_private.catalog c
+WHERE c.id=r.player_id
+AND EXISTS (SELECT 1 FROM fantasy_private.ledger l WHERE l.team_id=r.team_id AND l.player_id IS NULL AND l.operation IN ('plantilla inicial gratuita','plantilla inicial','ajuste plantilla gratuita'))
+AND NOT EXISTS (SELECT 1 FROM fantasy_private.ledger l WHERE l.team_id=r.team_id AND l.player_id=r.player_id AND l.operation='subida de cláusula');
 
 insert into fantasy_private.market(league_id,day,player_id,minimum)
 select l.id,(now() at time zone 'Europe/Madrid')::date,c.id,c.value_units
