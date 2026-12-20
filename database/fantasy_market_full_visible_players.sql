@@ -212,6 +212,7 @@ CREATE OR REPLACE FUNCTION fantasy_private.process_market(lid uuid, today date)
  LANGUAGE plpgsql
  SET search_path TO ''
 AS $function$
+
 declare b record; t record; vacant integer; club_count integer; amount_paid integer;
 begin
  -- Caller serializes all operations through the league row.
@@ -237,16 +238,15 @@ begin
   where c.active
    and not exists(select 1 from fantasy_private.roster r where r.league_id=lid and r.player_id=c.id)
    and (
-    exists(select 1 from fantasy_private.bids b where b.league_id=lid and b.day=today and b.player_id=c.id and b.status='pending')
+    exists(select 1 from fantasy_private.bids pending_bid where pending_bid.league_id=lid and pending_bid.day=today and pending_bid.player_id=c.id and pending_bid.status='pending')
     or not exists(select 1 from fantasy_private.market prev where prev.league_id=lid and prev.day=today-1 and prev.player_id=c.id)
    )
-  order by exists(select 1 from fantasy_private.bids b where b.league_id=lid and b.day=today and b.player_id=c.id and b.status='pending') desc,
+  order by exists(select 1 from fantasy_private.bids pending_bid where pending_bid.league_id=lid and pending_bid.day=today and pending_bid.player_id=c.id and pending_bid.status='pending') desc,
            md5(c.id::text||today::text)
-  limit greatest(8,(select count(distinct b.player_id) from fantasy_private.bids b where b.league_id=lid and b.day=today and b.status='pending'))
+  limit greatest(8,(select count(distinct pending_bid.player_id) from fantasy_private.bids pending_bid where pending_bid.league_id=lid and pending_bid.day=today and pending_bid.status='pending'))
  ) c
  on conflict (league_id,day,player_id) do nothing;
-end $function$
-;
+end $function$;
 
 select fantasy_private.sync_catalog();
 UPDATE fantasy_private.market m SET minimum=c.value_units
