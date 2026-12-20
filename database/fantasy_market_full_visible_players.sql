@@ -43,9 +43,9 @@ declare uid uuid:=auth.uid(); lid uuid; tid uuid; teamrow fantasy_private.teams%
  today date:=(now() at time zone 'Europe/Madrid')::date;
  local_time timestamp:=now() at time zone 'Europe/Madrid';
  monday date:=date_trunc('week',local_time)::date;
- locked boolean:=extract(isodow from local_time)>=6 or (extract(isodow from local_time)=5 and local_time::time>=time '12:00');
+ locked boolean:=false;
  p uuid; offered integer; reserved integer; minval integer; i integer; slot_id integer;
- clause_locked boolean:=locked or extract(isodow from local_time)=5 or (extract(isodow from local_time)=4 and local_time::time>=time '23:59');
+ clause_locked boolean:=false;
  rival_id uuid; protection timestamptz; cost integer; inserted_count integer;
  selected uuid[]; selected_cost integer; candidate record; cname text; tname text; attempt integer;
 begin
