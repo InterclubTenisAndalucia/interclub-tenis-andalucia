@@ -11,7 +11,7 @@ BEGIN
  SELECT p.id,p.club_id,p.name,c.name,p.photo_url,c.crest_url,6000,true
  FROM public.club_players p
  JOIN public.clubs c ON c.id=p.club_id
- WHERE p.is_active AND c.is_active
+ 
  ON CONFLICT (id) DO UPDATE SET
   club_id=excluded.club_id,
   name=excluded.name,
@@ -27,7 +27,7 @@ BEGIN
   SELECT 1
   FROM public.club_players p
   JOIN public.clubs c ON c.id=p.club_id
-  WHERE p.id=fc.id AND p.is_active AND c.is_active
+  WHERE p.id=fc.id
  );
 END
 $function$
