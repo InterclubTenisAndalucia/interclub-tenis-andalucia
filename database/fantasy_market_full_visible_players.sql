@@ -96,8 +96,10 @@ begin
   end loop;
   if cardinality(selected)<>6 then raise exception 'No quedan suficientes tenistas para la plantilla inicial';end if;
   insert into fantasy_private.teams(league_id,user_id,name,cash) values(lid,uid,tname,50000) returning id into tid;
-  insert into fantasy_private.roster(league_id,team_id,player_id,slot,bought_for)
-   select lid,tid,c.id,u.ordinality::integer,0 from unnest(selected) with ordinality u(id,ordinality) join fantasy_private.catalog c on c.id=u.id;
+  insert into fantasy_private.roster(league_id,team_id,player_id,slot,bought_for,clause_units)
+   select lid,tid,c.id,u.ordinality::integer,0,round(c.value_units*1.5)::integer
+   from unnest(selected) with ordinality u(id,ordinality)
+   join fantasy_private.catalog c on c.id=u.id;
   insert into fantasy_private.ledger(league_id,team_id,operation,amount) values(lid,tid,'plantilla inicial gratuita',0);
   return jsonb_build_object('league_id',lid);
  end if;
