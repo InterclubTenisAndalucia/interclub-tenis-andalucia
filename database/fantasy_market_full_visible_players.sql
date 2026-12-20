@@ -84,18 +84,17 @@ begin
    selected:='{}'::uuid[];selected_cost:=0;
    for i in 1..6 loop
     select c.id,c.value_units into candidate from fantasy_private.catalog c
-    where c.active and c.value_units between (array[10000,6000,3000,3000,1000,1000])[i] and (array[18000,10000,6000,6000,3000,3000])[i]
+    where c.active
     and not(c.id=any(selected))
     and not exists(select 1 from fantasy_private.roster r where r.league_id=lid and r.player_id=c.id)
-    and not exists(select 1 from fantasy_private.market m where m.league_id=lid and m.day=today and m.player_id=c.id)
     and (select count(*) from fantasy_private.catalog x where x.id=any(selected) and x.club_id=c.club_id)<2
     order by random() limit 1;
     if not found then exit;end if;
     selected:=array_append(selected,candidate.id);selected_cost:=selected_cost+candidate.value_units;
    end loop;
-   exit when cardinality(selected)=6 and selected_cost between 30000 and 36000;
+   exit when cardinality(selected)=6;
   end loop;
-  if cardinality(selected)<>6 or selected_cost not between 30000 and 36000 then raise exception 'No quedan suficientes tenistas para un reparto equilibrado';end if;
+  if cardinality(selected)<>6 then raise exception 'No quedan suficientes tenistas para la plantilla inicial';end if;
   insert into fantasy_private.teams(league_id,user_id,name,cash) values(lid,uid,tname,50000) returning id into tid;
   insert into fantasy_private.roster(league_id,team_id,player_id,slot,bought_for)
    select lid,tid,c.id,u.ordinality::integer,0 from unnest(selected) with ordinality u(id,ordinality) join fantasy_private.catalog c on c.id=u.id;
