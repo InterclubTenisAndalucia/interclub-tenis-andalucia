@@ -1,9 +1,11 @@
 -- Fantasy market: synchronize the catalog with active players from visible clubs.
 -- New visible players start at 6 M€ because club_players has no fantasy valuation field.
--- Baseline seed preserves player-to-player ranking while applying federation and club tiers.
+-- Baseline seed preserves player-to-player ranking; all categories receive an additional 5 M€.
 ALTER TABLE fantasy_private.catalog ADD COLUMN IF NOT EXISTS pricing_seed integer;
 UPDATE fantasy_private.catalog SET pricing_seed=value_units WHERE pricing_seed IS NULL;
-ALTER TABLE fantasy_private.catalog ALTER COLUMN pricing_seed SET DEFAULT 6000;
+ALTER TABLE fantasy_private.catalog ALTER COLUMN pricing_seed SET DEFAULT 11000;
+ALTER TABLE fantasy_private.catalog DROP CONSTRAINT IF EXISTS catalog_value_units_check;
+ALTER TABLE fantasy_private.catalog ADD CONSTRAINT catalog_value_units_check CHECK (value_units >= 1000 AND value_units <= 23000);
 ALTER TABLE fantasy_private.catalog ALTER COLUMN pricing_seed SET NOT NULL;
 
 CREATE OR REPLACE FUNCTION fantasy_private.sync_catalog()
@@ -13,40 +15,26 @@ CREATE OR REPLACE FUNCTION fantasy_private.sync_catalog()
  SET search_path TO ''
 AS $function$
 BEGIN
- INSERT INTO fantasy_private.catalog(id,club_id,name,club,photo,crest,value_units,active)
- SELECT p.id,p.club_id,p.name,c.name,p.photo_url,c.crest_url,6000,true
+ INSERT INTO fantasy_private.catalog(id,club_id,name,club,photo,crest,value_units,active,pricing_seed)
+ SELECT p.id,p.club_id,p.name,c.name,p.photo_url,c.crest_url,11000,true,11000
  FROM public.club_players p
  JOIN public.clubs c ON c.id=p.club_id
-
  ON CONFLICT (id) DO UPDATE SET
-  club_id=excluded.club_id,
-  name=excluded.name,
-  club=excluded.club,
-  photo=excluded.photo,
-  crest=excluded.crest,
-  active=true;
-
+  club_id=excluded.club_id,name=excluded.name,club=excluded.club,
+  photo=excluded.photo,crest=excluded.crest,active=true;
  UPDATE fantasy_private.catalog fc
  SET active=false
- WHERE fc.active
- AND NOT EXISTS (
-  SELECT 1
-  FROM public.club_players p
-  JOIN public.clubs c ON c.id=p.club_id
-  WHERE p.id=fc.id
- );
+ WHERE fc.active AND NOT EXISTS (SELECT 1 FROM public.club_players p WHERE p.id=fc.id);
  UPDATE fantasy_private.catalog fc
  SET value_units=CASE
-  WHEN c.name='Club Tenis Mirabueno' THEN 15000+round(((fc.pricing_seed-1000)::numeric/17000)*3000)::integer
-  WHEN c.name='The Racket Club' THEN 13000+round(((fc.pricing_seed-1000)::numeric/17000)*3000)::integer
-  WHEN p.is_federated IS TRUE THEN 6500+round(((fc.pricing_seed-1000)::numeric/17000)*4500)::integer
-  WHEN p.is_federated IS NULL THEN 4000+round(((fc.pricing_seed-1000)::numeric/17000)*1500)::integer
-  ELSE 1500+round(((fc.pricing_seed-1000)::numeric/17000)*4000)::integer
+  WHEN c.name='Club Tenis Mirabueno' THEN 20000+round(((fc.pricing_seed-6000)::numeric/17000)*3000)::integer
+  WHEN c.name='The Racket Club' THEN 18000+round(((fc.pricing_seed-6000)::numeric/17000)*3000)::integer
+  WHEN p.is_federated IS TRUE THEN 11500+round(((fc.pricing_seed-6000)::numeric/17000)*4500)::integer
+  WHEN p.is_federated IS NULL THEN 9000+round(((fc.pricing_seed-6000)::numeric/17000)*1500)::integer
+  ELSE 6500+round(((fc.pricing_seed-6000)::numeric/17000)*4000)::integer
  END
- FROM public.club_players p
- JOIN public.clubs c ON c.id=p.club_id
+ FROM public.club_players p JOIN public.clubs c ON c.id=p.club_id
  WHERE fc.id=p.id;
-
 END
 $function$
 ;
