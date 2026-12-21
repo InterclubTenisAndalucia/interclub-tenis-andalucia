@@ -586,7 +586,7 @@ nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 .social-message button{font-size:11px;padding:6px 12px}
 #social-chat-form{padding:16px;background:var(--bg);border:1px solid var(--stroke);border-radius:14px}
 #social-chat-form label{display:block;font-weight:800;font-size:13px;margin-bottom:8px}
-#social-message{box-sizing:border-box;width:100%;min-height:94px;resize:vertical;font:inherit;font-size:16px;padding:12px;border:1px solid var(--stroke);border-radius:8px;background:var(--panel,#fffefa);color:var(--text)}
+#social-message{box-sizing:border-box;width:100%;min-height:94px;resize:vertical;font:inherit;font-size:16px;padding:12px;border:1px solid var(--stroke);border-radius:8px;background:var(--surface,#fffefa);color:var(--text)}
 .social-compose-footer{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:8px}
 .social-compose-footer small{font-size:10px;color:var(--muted);max-width:180px}
 .social-event{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start}
@@ -600,3 +600,10 @@ nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 #market-count{font-size:12px;color:var(--muted);margin:12px 0}#market-more,#social-more{margin-top:16px;text-align:center}
 .social-panel button:focus-visible,#social-message:focus-visible{outline:3px solid #b89648;outline-offset:3px}
 @media(max-width:365px){.social-event{grid-template-columns:minmax(0,1fr) auto}.social-event-icon{display:none}.social-tabs button{font-size:12px}.social-panel{padding:14px}}
+
+#online-app>.fantasy-dashboard{background:linear-gradient(115deg,#103c2d,#205f41);border:1px solid #8eaf91;border-radius:16px;padding:16px;box-shadow:0 6px 15px #132f2423}
+#online-app .fantasy-dashboard .dashname h2{color:#fff}
+#online-app .fantasy-dashboard .dashmoney .money{color:#f0f7d8}
+#online-app .social-panel{--muted:#526c60}
+html[data-fantasy-theme=night] #online-app .social-panel{--muted:#bbd0bf}
+html[data-fantasy-theme=night] .social-byline b,html[data-fantasy-theme=night] .social-new{color:#dfebcd}

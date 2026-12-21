@@ -59,6 +59,7 @@ for(const width of [320,390,768,1280]){
  await page.locator('#stock-q-ultimate').fill('');await page.locator('#stock-sort').selectOption('favorites');await page.waitForFunction(()=>document.querySelectorAll('#stock-list .stock-row').length===1);
  await page.locator('#stock-sort').selectOption('value');await page.screenshot({path:out+'/04-stock-'+width+'.png',fullPage:true});
 
+ await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
  await page.locator('nav [data-tab=history]').click();await page.locator('.social-event').first().waitFor();
  assert.equal(await page.locator('.social-event').count(),40);
  await page.getByRole('button',{name:'Cargar anteriores',exact:true}).click();await page.waitForFunction(()=>document.querySelectorAll('.social-event').length===45);
@@ -73,6 +74,13 @@ for(const width of [320,390,768,1280]){
  await page.locator('[data-action=social-refresh]').click();await page.waitForFunction(()=>document.querySelector('#social-list').getAttribute('aria-busy')==='false');
  assert.equal(await page.getByLabel('Tu mensaje',{exact:true}).inputValue(),'Borrador conservado');
  await page.screenshot({path:out+'/07-chat-'+width+'.png',fullPage:true});
+ const chatAudit=await page.evaluate(async()=>await axe.run('.social-panel',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+ assert.deepEqual(chatAudit.violations.map(v=>v.id),[],'Chat day accessibility');
+ await page.locator('#theme-toggle').click();
+ const nightAudit=await page.evaluate(async()=>await axe.run('.social-panel',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+ assert.deepEqual(nightAudit.violations.map(v=>v.id),[],'Chat night accessibility');
+ await page.screenshot({path:out+'/09-chat-night-'+width+'.png',fullPage:true});
+ await page.locator('#theme-toggle').click();
  await page.getByRole('button',{name:'Eliminar',exact:true}).click();await page.getByRole('button',{name:'Eliminar mensaje',exact:true}).click();await page.getByText('Mensaje eliminado',{exact:true}).waitFor();
  await page.locator('.social-tabs [data-section=notifications]').click();await page.locator('.social-event').first().waitFor();
  await page.getByRole('button',{name:'Marcar como leídos',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.social-badge'));
