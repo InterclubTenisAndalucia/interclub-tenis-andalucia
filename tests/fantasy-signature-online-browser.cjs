@@ -42,6 +42,13 @@ for(const width of [320,390,768,1280]){
  await page.screenshot({path:out+'/02-clauses-'+width+'.png',fullPage:true});
  await page.locator('nav [data-tab=market]').click();
  assert.equal(await page.locator('#marketlist .market-card').count(),24);
+ const measurement=await page.evaluate(()=>{
+  const sample=n=>{const box=document.createElement('div');box.className='marketlist market-card-grid';document.querySelector('#view').appendChild(box);const start=performance.now();box.innerHTML=state.market.slice(0,n).map(p=>marketCard(p,false)).join('');box.getBoundingClientRect();const ms=performance.now()-start;box.remove();return ms};
+  sample(24);sample(state.market.length);
+  const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+  return{catalog:state.market.length,beforeCards:state.market.length,afterCards:24,beforeRenderMs:median(Array.from({length:5},()=>sample(state.market.length))),afterRenderMs:median(Array.from({length:5},()=>sample(24)))};
+ });console.log('Controlled market rendering benchmark '+width+'px '+JSON.stringify(measurement));
+ 
  await page.getByRole('button',{name:'Ver más tenistas',exact:true}).click();assert.equal(await page.locator('#marketlist .market-card').count(),48);
  await page.getByLabel('Buscar tenista o club').fill('Tenista de prueba 499');await page.waitForFunction(()=>document.querySelectorAll('#marketlist .market-card').length===1);
  await page.getByLabel('Buscar tenista o club').fill('');await page.waitForFunction(()=>document.querySelectorAll('#marketlist .market-card').length===24);
