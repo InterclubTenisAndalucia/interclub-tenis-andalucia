@@ -215,4 +215,40 @@
       });
     });
   }
+  // Microinteracciones precisas para controles: feedback al pulsar y foco visible.
+  // El feedback solo se anima con puntero; la navegación por teclado permanece instantánea.
+  const polishStyle = document.createElement("style");
+  polishStyle.dataset.interclubMotionPolish = "true";
+  polishStyle.textContent = `
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .button, .nav-action, .back-to-top, #site-navigation a {
+        transition: transform 140ms cubic-bezier(.23, 1, .32, 1), box-shadow 180ms cubic-bezier(.23, 1, .32, 1);
+      }
+      .button:hover, .nav-action:hover, .back-to-top:hover, #site-navigation a:hover {
+        transform: translateY(-1px);
+      }
+    }
+    .button:focus-visible, .nav-action:focus-visible, .back-to-top:focus-visible, #site-navigation a:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 3px;
+    }
+  `;
+  if (!document.querySelector("style[data-interclub-motion-polish]")) document.head.appendChild(polishStyle);
+
+  document.querySelectorAll(".button, .nav-action, .back-to-top, #site-navigation a").forEach((element) => {
+    element.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && !reduceMotion.matches) {
+        element.style.transition = "transform 120ms cubic-bezier(.23, 1, .32, 1)";
+        element.style.transform = "scale(.98)";
+      }
+    });
+    const release = () => {
+      element.style.removeProperty("transform");
+      element.style.removeProperty("transition");
+    };
+    element.addEventListener("pointerup", release);
+    element.addEventListener("pointercancel", release);
+    element.addEventListener("pointerleave", release);
+  });
+
 })();
