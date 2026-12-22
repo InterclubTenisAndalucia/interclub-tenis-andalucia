@@ -297,3 +297,34 @@
   .player-tile,.player-fav { animation:none!important; transition:none!important; }
   .player-tile:hover { transform:none!important; }
 }
+
+
+/* Signature interaction polish across non-Fantasy competition sections. */
+:where(.players-section,.clubs-section,.matches-section,.standings-section,.stats-section,.album-section,.map-section) :is(a,button,input,select):focus-visible {
+  outline:3px solid #b78a34;
+  outline-offset:3px;
+  border-radius:8px;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .player-tile,.club-action,.matches-section .part-card,.standings-section .table-shell {
+    transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 180ms cubic-bezier(.23,1,.32,1),border-color 180ms ease;
+  }
+  .player-tile:hover,.club-action:hover {
+    transform:translateY(-3px);
+    box-shadow:0 10px 24px rgba(18,59,40,.12);
+  }
+  .matches-section .part-card:hover {
+    border-color:#c6a45e;
+    box-shadow:0 8px 20px rgba(18,59,40,.08);
+  }
+}
+@media (prefers-reduced-motion:no-preference) and (pointer:coarse) {
+  .player-tile:active,.club-action:active,.matches-section a:active {
+    transform:scale(.985);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .player-tile,.club-action,.matches-section .part-card,.standings-section .table-shell {
+    transition:none!important;
+  }
+}
