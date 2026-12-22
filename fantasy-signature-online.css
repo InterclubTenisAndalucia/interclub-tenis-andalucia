@@ -607,3 +607,18 @@ nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 #online-app .social-panel{--muted:#526c60}
 html[data-fantasy-theme=night] #online-app .social-panel{--muted:#bbd0bf}
 html[data-fantasy-theme=night] .social-byline b,html[data-fantasy-theme=night] .social-new{color:#dfebcd}
+
+
+/* Motion and focus polish; no fantasy mechanics or scoring changes. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #app .athlete,#app .panel,#app .line {
+    transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 180ms ease,border-color 180ms ease;
+  }
+  #app .athlete:hover {
+    transform:translateY(-2px);
+    box-shadow:0 10px 24px rgba(10,68,44,.14);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #app .athlete,#app .panel,#app .line {transition:none!important}
+}
