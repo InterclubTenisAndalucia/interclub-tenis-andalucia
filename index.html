@@ -983,7 +983,51 @@
   }, { once: true });
 })();
 </script>
-<link rel="stylesheet" href="signature-center.css?v=2"></head>
+<link rel="stylesheet" href="signature-center.css?v=2"><style id="emil-home-polish">
+/* Detail polish for the general Interclub home, respecting reduced motion. */
+#app-portada #s9-team .s9-banner,
+#app-portada #s9-team .s9-card,
+#app-portada .s8-grid a,
+#app-portada .sig-next,
+#app-portada .sig-quick a,
+#pwa-nav a:not([href="fantasy-online.html"]) {
+  transition: transform 160ms cubic-bezier(.23,1,.32,1), box-shadow 180ms cubic-bezier(.23,1,.32,1), border-color 180ms ease;
+}
+#app-portada :is(a,button):focus-visible,
+#pwa-nav a:not([href="fantasy-online.html"]):focus-visible {
+  outline: 3px solid #b78a34;
+  outline-offset: 3px;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #app-portada #s9-team .s9-banner:hover,
+  #app-portada #s9-team .s9-card:hover,
+  #app-portada .s8-grid a:hover,
+  #app-portada .sig-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(18,59,40,.10);
+  }
+  #app-portada .sig-quick a:hover { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #app-portada #s9-team :is(a,button):active,
+  #app-portada .s8-grid a:active,
+  #app-portada .sig-next:active,
+  #pwa-nav a:not([href="fantasy-online.html"]):active {
+    transform: scale(.985);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #app-portada #s9-team .s9-banner,
+  #app-portada #s9-team .s9-card,
+  #app-portada .s8-grid a,
+  #app-portada .sig-next,
+  #app-portada .sig-quick a,
+  #pwa-nav a:not([href="fantasy-online.html"]) {
+    transition: none;
+  }
+}
+</style>
+</head>
 <body><div id="ia-public-entry" style="text-align:center;padding:12px;background:#f4efdf"><button type="button" id="ia-public-login">Mi Interclub · Acceder</button></div><section id="ia-auth"><div class="ia-auth-shell"><aside class="ia-auth-hero"><div><img src="assets/interclub-logo.png" alt="Interclub"><small>15 ANIVERSARIO · ANDALUCÍA</small><strong>La ilusión de todo un pueblo.</strong><p>Donde el tenis se convierte en sentimiento.</p></div></aside><article><small>XV EDICIÓN · TU CUENTA INTERCLUB</small><h1 id="ia-auth-title">Bienvenido al Interclub</h1><p>Un pueblo, una ilusión. Tu cuenta para la web y la aplicación.</p><form id="ia-auth-form"><label id="ia-auth-name" hidden>Nombre de usuario<input id="ia-auth-user" autocomplete="nickname" maxlength="60"></label><label id="ia-auth-email-label">Correo electrónico<input id="ia-auth-email" type="email" autocomplete="email" required></label><label id="ia-auth-pass-label">Contraseña<input id="ia-auth-pass" type="password" autocomplete="current-password" minlength="8" required></label><button id="ia-auth-submit" disabled>Iniciar sesión</button></form><p id="ia-auth-msg" role="status" aria-live="polite">Conectando…</p><nav><button type="button" data-auth="signup">Crear cuenta</button><button type="button" id="ia-staff-login">Acceso para capitanes y administradores</button><button type="button" data-auth="login">Iniciar sesión</button><button type="button" data-auth="reset">Olvidé mi contraseña</button><button type="button" data-auth="resend">Reenviar verificación</button></nav><small>Cuenta de aficionado · Interclub Tenis Andalucía</small></article></div></section><div id="ia-account" hidden><button type="button" id="ia-profile-open" hidden>Mi perfil</button><section id="ia-profile" hidden><form id="ia-profile-form"><small>XV ANIVERSARIO · MI INTERCLUB</small><h2>Mi Interclub</h2><nav id="ia-profile-tabs" aria-label="Mi Interclub"><button type="button" data-fan-tab="card">Carné</button><button type="button" data-fan-tab="team">Mi equipo</button><button type="button" data-fan-tab="players">Jugadores</button><button type="button" data-fan-tab="settings">Ajustes</button></nav><section data-fan-panel="card"><div id="ia-fan-card"><div class="ia-fan-top"><img src="assets/interclub-logo.png" alt="Interclub"><span>XV ANIVERSARIO<br> CARNÉ DIGITAL · AFICIONADO</span></div><div class="ia-fan-person"><div id="ia-fan-initial">I</div><div><strong id="ia-fan-name">Aficionado</strong><span id="ia-fan-town"></span></div></div><div class="ia-fan-team"><img id="ia-fan-crest" alt="" hidden><div><small>MI CLUB FAVORITO</small><strong id="ia-fan-club">Sin elegir</strong></div></div><footer>UN PUEBLO · UNA ILUSIÓN</footer></div><button type="button" id="ia-card-download">Descargar carné</button></section><section class="ia-personal" data-fan-panel="players" hidden><h3>Mis jugadores favoritos</h3><input id="ia-player-search" placeholder="Buscar jugador o club"><div id="ia-player-list"></div><p id="ia-player-status" role="status"></p></section><section class="ia-personal" data-fan-panel="team" hidden><h3>Mi equipo</h3><img id="ia-team-crest" alt="" hidden><div id="ia-team-summary"></div><a href="#enfrentamientos" id="ia-team-link">Ver calendario y resultados</a> · <a href="#clasificacion">Clasificación</a></section><section data-fan-panel="settings" hidden><button type="button" id="ia-edit-toggle" aria-expanded="false">Editar perfil</button><div id="ia-edit-fields" hidden><p id="ia-profile-email"></p><label>Nombre<input id="ia-profile-name" maxlength="80" required></label><label>Pueblo<input id="ia-profile-town" maxlength="80"></label><label>Club favorito<select id="ia-profile-club"><option value="">Sin elegir</option></select></label><button type="button" id="ia-profile-save">Guardar perfil</button><p id="ia-profile-msg" role="status"></p></div><button type="button" id="ia-signout">Cerrar sesión</button><p id="ia-signout-status" role="status" aria-live="polite"></p></section><button type="button" id="ia-profile-close">Cerrar</button></form></section></div>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
