@@ -42,3 +42,23 @@
 #signature-center .sc-guide-form{display:grid;gap:8px}
 #signature-center input{min-height:44px;width:100%;border:1px solid #b9cfbc;background:#fffefa;color:#17392c;border-radius:11px;padding:10px;font-size:16px;box-sizing:border-box}
 #signature-center input:focus-visible{outline:3px solid #af8031;outline-offset:3px}
+
+
+/* Clearer touch and keyboard feedback for the training center. */
+#signature-center :is(.sc-card,.sc-tv,.sc-comparison) {
+  transition:box-shadow 180ms ease,border-color 180ms ease,transform 160ms cubic-bezier(.23,1,.32,1);
+}
+#signature-center :is(button,select,a):focus-visible {
+  outline:3px solid #c6a45e;
+  outline-offset:3px;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #signature-center .sc-card:hover {
+    border-color:#c6a45e;
+    box-shadow:0 10px 24px rgba(18,59,40,.10);
+    transform:translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #signature-center :is(.sc-card,.sc-tv,.sc-comparison) {transition:none!important}
+}
