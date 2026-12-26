@@ -84,11 +84,16 @@
         return;
       }
 
-      container.innerHTML = '<ul class="club-visibility-list">' + clubs.map(club => {
-        const action = club.is_active ? "Ocultar" : "Mostrar";
-        const status = club.is_active ? "Visible" : "Oculto";
-        return `<li><div><strong>${esc(club.name)}</strong><div class="muted">${status}</div></div><button type="button" class="btn light" data-club-visibility="${esc(club.id)}" aria-label="${action} ${esc(club.name)}">${action}</button></li>`;
-      }).join("") + "</ul>";
+      const hiddenClubs = clubs.filter(club => !club.is_active);
+      const visibleClubs = clubs.filter(club => club.is_active);
+      const clubItem = club => {
+        const action = club.is_active ? "Ocultar" : "Confirmar y mostrar";
+        const status = club.is_active ? "Visible" : "Oculto · pendiente de revisión";
+        return `<li><div><strong>${esc(club.name)}</strong><div class="muted">${status}</div></div><button type="button" class="btn ${club.is_active ? "light" : ""}" data-club-visibility="${esc(club.id)}" aria-label="${action} ${esc(club.name)}">${action}</button></li>`;
+      };
+      container.innerHTML = '<section aria-label="Equipos pendientes de mostrar"><h3>Equipos pendientes de confirmar o mostrar (' + hiddenClubs.length + ')</h3><p class="muted">Revisa cada registro oculto antes de hacerlo visible. Puede haber registros de prueba o clubes ocultados deliberadamente.</p>' +
+        (hiddenClubs.length ? '<ul class="club-visibility-list">' + hiddenClubs.map(clubItem).join("") + '</ul>' : '<p class="muted">No hay equipos ocultos pendientes de revisión.</p>') +
+        '</section><details style="margin-top:16px"><summary>Clubes visibles (' + visibleClubs.length + ')</summary><ul class="club-visibility-list">' + visibleClubs.map(clubItem).join("") + '</ul></details>';
 
       const clubsById = new Map(clubs.map(club => [club.id, club]));
       const buttons = [...container.querySelectorAll("[data-club-visibility]")];
@@ -112,7 +117,7 @@
             }
 
             const refreshed = await loadOrganizer();
-            if (refreshed !== false) show(club.name + (isActive ? " vuelve a aparecer en la web." : " se ha ocultado de la web."));
+            if (refreshed !== false) show(club.name + (isActive ? " se ha hecho visible en la web." : " se ha ocultado de la web."));
             [...container.querySelectorAll("[data-club-visibility]")]
               .find(control => control.dataset.clubVisibility === club.id)?.focus();
           } catch {
