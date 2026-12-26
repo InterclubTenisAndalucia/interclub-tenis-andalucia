@@ -1,0 +1,33 @@
+
+/* Signature launch: decorative motion lifecycle and small-screen touch targets */
+.hero.signature-motion-paused :is(.hero-ring,.hero-ball,.hero-ball svg,.hero-tile--1,.hero-tile--2,.hero-scroll i),.ribbon.signature-motion-paused .ribbon__track,.identity.signature-motion-paused::before{animation-play-state:paused!important}
+@media (hover:none) and (pointer:coarse){.hero{--sy:0px!important}.hero-ring,.hero-ball,.hero-ball svg,.hero-tile--1,.hero-tile--2,.identity::before{animation:none!important}.ribbon__toggle{min-width:44px;min-height:44px;opacity:1}.hero-scroll i{animation:none!important}}
+@media(max-width:480px){#interclub-app :is(input,select,textarea){font-size:16px;max-width:100%;min-width:0}#interclub-app :is(button,input,select){min-height:44px}#interclub-app .ia-card{min-width:0;overflow-wrap:anywhere}}
+
+/* Signature 7: competition surfaces and mobile readability */
+#club-grid .club-card,#player-grid .player-tile{border-color:#c6a45e55!important;transition:box-shadow .18s ease,transform .18s ease}
+#player-grid .player-tile__photo{aspect-ratio:4/5!important;object-position:center 22%}
+#player-grid .player-tile__name{font-size:clamp(14px,2.4vw,17px)!important}
+#player-grid .player-tile__club{font-size:12px!important}
+#interclub-app .ia-score{background:linear-gradient(145deg,#104531,#082f20);color:#fffdf7;padding:clamp(12px,3vw,24px);border:1px solid #c6a45e;border-radius:16px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#interclub-app .ia-card .ia-score h2{color:#fffdf7!important}
+#interclub-app .ia-score .crest.crest--photo{width:clamp(48px,12vw,76px);height:clamp(48px,12vw,76px)}
+#interclub-app .ia-avatar{width:54px;height:54px;border:1px solid #c6a45e}
+#interclub-app .ia-player{min-height:60px}
+.table-scroll{overscroll-behavior-x:contain}
+.standings-table{font-variant-numeric:tabular-nums}
+.standings-table tbody tr:nth-child(even){background:#b89a580b}
+#club-grid :is(button,a):focus-visible,#player-grid :is(button,a):focus-visible,#interclub-app :is(button,a):focus-visible{outline:3px solid #b78a34;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){#club-grid .club-card:hover,#player-grid .player-tile:hover{transform:translateY(-3px);box-shadow:0 10px 24px #123b2822!important}}
+@media(prefers-reduced-motion:reduce){#club-grid .club-card,#player-grid .player-tile{transition:none!important;transform:none!important}}
+
+#app-portada .hub-tile{border-radius:18px!important;min-height:76px;box-shadow:0 3px 12px #123b2810;transition:transform 180ms ease,box-shadow 180ms ease}
+#app-portada .sig-feature{border:1px solid #c6a45e70;box-shadow:0 6px 18px #123b2820;transition:transform 180ms ease,box-shadow 180ms ease}
+#app-portada .hub-icon{border-radius:13px!important}
+#interclub-app .ia-card{box-shadow:0 3px 14px #123b2810!important}
+#interclub-app .ia-score h2{font-variant-numeric:tabular-nums}
+#pwa-nav a{min-width:0;min-height:44px}
+#app-portada :is(a,button):focus-visible,#pwa-nav a:focus-visible{outline:3px solid #b78a34;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){#app-portada :is(.hub-tile,.sig-feature):hover{transform:translateY(-3px);box-shadow:0 9px 24px #123b2824}}
+@media(prefers-reduced-motion:no-preference){#app-portada :is(.hub-tile,.sig-feature):active{transform:scale(.985)}}
+@media(prefers-reduced-motion:reduce){#app-portada :is(.hub-tile,.sig-feature){transition:none!important;transform:none!important}}

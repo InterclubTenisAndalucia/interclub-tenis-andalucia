@@ -1,0 +1,47 @@
+
+#clasificacion .swiss-qualification{padding:16px;margin:0 0 18px;border:1px solid var(--rank-line);background:var(--rank-card);border-radius:20px;box-shadow:0 5px 20px #123e2d09}
+#clasificacion .swiss-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}
+#clasificacion .swiss-head h3{margin:0;color:var(--rank-ink)!important;font:800 16px/1.3 Manrope,system-ui,sans-serif}
+#clasificacion .swiss-head>span{font:800 9px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.08em;color:var(--rank-muted);white-space:nowrap}
+#clasificacion .swiss-zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#clasificacion .swiss-zone{display:flex;flex-direction:column;gap:5px;border-radius:14px;padding:13px 10px;min-width:0;box-sizing:border-box}
+#clasificacion .swiss-direct{background:linear-gradient(145deg,#185c40,#103e2d);color:#fffefa;border:1px solid #337854}
+#clasificacion .swiss-playoff{background:linear-gradient(145deg,#f9edcd,#efe1b8);color:#654717;border:1px solid #d5b978}
+#clasificacion .swiss-range{font:800 clamp(24px,6vw,32px)/1 Manrope,system-ui,sans-serif;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+#clasificacion .swiss-zone strong{font:800 13px/1.25 Manrope,system-ui,sans-serif;color:inherit}
+#clasificacion .swiss-zone small{font:600 10px/1.4 Manrope,system-ui,sans-serif;color:inherit;letter-spacing:0}
+#clasificacion #swiss-status{font:600 12px/1.5 Manrope,system-ui,sans-serif;margin:12px 0 0;color:var(--rank-muted)}
+#clasificacion .swiss-rules{margin-top:9px;border-top:1px solid var(--rank-line);padding-top:9px;color:var(--rank-muted);font:500 12px/1.55 Manrope,system-ui,sans-serif}
+#clasificacion .swiss-rules summary{cursor:pointer;font-weight:750;color:var(--rank-ink);padding:3px 0}
+#clasificacion .swiss-rules p{margin:8px 0 0}
+#clasificacion .swiss-zone-tag{display:block;width:fit-content;max-width:100%;margin-top:5px;padding:3px 6px;border-radius:5px;font:750 10px/1.3 Manrope,system-ui,sans-serif;letter-spacing:0;white-space:normal}
+#clasificacion tr[data-swiss-zone="direct"] .swiss-zone-tag{color:#145335;background:#e1f1e5}
+#clasificacion tr[data-swiss-zone="playoff"] .swiss-zone-tag{color:#73521d;background:#f8eaca}
+#clasificacion tr[data-swiss-zone="other"] .swiss-zone-tag{color:var(--rank-muted);background:transparent;padding-left:0}
+#clasificacion .standings-table tr[data-swiss-zone="direct"] td.rank{color:#17643e!important}
+#clasificacion .standings-table tr[data-swiss-zone="playoff"] td.rank{color:#9a6a22!important}
+@media(min-width:741px){#clasificacion .standings-table tr[data-swiss-zone="direct"] td:first-child{box-shadow:inset 4px 0 #258654}#clasificacion .standings-table tr[data-swiss-zone="playoff"] td:first-child{box-shadow:inset 4px 0 #c6a45e}#clasificacion .swiss-zone{padding:16px}}
+@media(max-width:740px){
+#clasificacion .standings-table thead tr,#clasificacion .standings-table tbody tr{grid-template-columns:34px minmax(0,1fr) 64px!important;column-gap:7px}
+#clasificacion .standings-table thead th:nth-child(1),#clasificacion .standings-table tbody td.rank{grid-column:1!important}
+#clasificacion .standings-table thead th:nth-child(2),#clasificacion .standings-table tbody td:nth-child(2){grid-column:2!important}
+#clasificacion .standings-table thead th:nth-child(3),#clasificacion .standings-table tbody td.points{grid-column:3!important}
+#clasificacion .standings-table tbody td.rank{align-self:center;margin:0;display:grid;place-items:center;min-height:34px;font-size:17px!important;border-radius:9px}
+#clasificacion .standings-table tbody tr[data-swiss-zone="direct"] td.rank{background:#e1f1e5!important}
+#clasificacion .standings-table tbody tr[data-swiss-zone="playoff"] td.rank{background:#f8eaca!important}
+#clasificacion .standings-table tbody tr[data-swiss-zone="direct"]{border-left:4px solid #258654}
+#clasificacion .standings-table tbody tr[data-swiss-zone="playoff"]{border-left:4px solid #c6a45e}
+#clasificacion .standings-table tbody tr[data-swiss-zone="other"]{border-left:4px solid #9da69f}
+#clasificacion .standings-table tbody td:nth-child(2){padding:0!important}
+#clasificacion .standings-table .club-name-cell .crest{width:42px!important;min-width:42px!important;flex-basis:42px!important}
+#clasificacion .standings-table .club-name-cell .crest img{width:40px!important;max-width:40px!important}
+#clasificacion .standings-table tbody td:nth-child(n+4){display:none!important}
+#clasificacion .standings-mobile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1;grid-row:2;margin:10px 0 0;background:#f2f0e7;border-radius:10px;overflow:hidden;gap:1px;line-height:1.2;color:var(--rank-muted)}
+#clasificacion .standings-mobile-stats>span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:7px 2px;background:#f2f0e7;border:1px solid var(--rank-card);text-align:center;font:600 10px/1.25 Manrope,system-ui,sans-serif;white-space:normal}
+#clasificacion .standings-mobile-stats b{font:800 15px/1 Manrope,system-ui,sans-serif;color:var(--rank-ink);margin:0}
+#clasificacion .standings-table tbody td[colspan]{grid-column:1/-1!important}
+#clasificacion .standings-table tbody tr>td.swiss-stats-cell{display:block!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;padding:0!important}
+#clasificacion .standings-table tbody tr>td.swiss-stats-cell::before{content:none!important}
+}
+@media(max-width:350px){#clasificacion .standings-table thead tr,#clasificacion .standings-table tbody tr{grid-template-columns:28px minmax(0,1fr) 55px!important;column-gap:5px}#clasificacion .standings-table .club-name-cell .crest{width:34px!important;min-width:34px!important;flex-basis:34px!important}#clasificacion .standings-table .club-name-cell .crest img{width:32px!important;max-width:32px!important}#clasificacion .swiss-qualification{padding:12px}#clasificacion .swiss-zone{padding:10px 8px}}
+html[data-s8-theme="dark"] #clasificacion .standings-mobile-stats,html[data-s8-theme="dark"] #clasificacion .standings-mobile-stats>span{background:#294439}

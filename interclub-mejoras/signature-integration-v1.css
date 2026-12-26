@@ -1,0 +1,38 @@
+
+#app-portada{--sig-ink:#17392c;--sig-paper:#f2f1e9;--sig-card:#fffefa;--sig-line:#d2dfd0;--sig-green:#18563c;background:var(--sig-paper)!important;border:0!important;color:var(--sig-ink)!important;padding:12px clamp(16px,4vw,36px) 28px!important}
+#app-portada .app-hub-inner{max-width:940px!important;padding:0!important;margin:auto!important}
+#app-portada .sig-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px}
+#app-portada .sig-kicker{display:block;color:var(--sig-green);font:800 11px/1.5 system-ui,sans-serif;letter-spacing:.13em;margin:0 0 5px}
+#app-portada .sig-welcome h2{color:var(--sig-ink)!important;font:800 clamp(28px,6vw,42px)/1.08 system-ui,sans-serif!important;letter-spacing:-.04em!important;margin:0 0 5px!important}
+#app-portada .hub-intro{font:400 14px/1.45 system-ui,sans-serif!important;color:#4c6557!important;margin:0!important}
+#app-portada .sig-account{width:44px;height:44px;flex:0 0 44px;background:#e1ebdd;border:1px solid var(--sig-line);border-radius:50%;display:grid;place-items:center;color:var(--sig-green)}
+#app-portada .sig-account svg{width:23px;height:23px}
+#app-portada .sig-hero{position:relative;overflow:hidden;border-radius:22px;min-height:246px;padding:26px 23px 34px;background:linear-gradient(110deg,#0c3025f5 0%,#174b36e8 47%,#29674bb5 100%),url('../assets/interclub-court.jpg?v=1') center/cover no-repeat;color:#fff;box-shadow:0 10px 24px #123b2520;display:flex;align-items:flex-start;flex-direction:column;justify-content:center}
+#app-portada .sig-hero:after{content:"";position:absolute;inset:auto 0 0;height:10px;background:repeating-conic-gradient(#d5bd85 0% 25%,#f8f2de 0% 50%,#438069 0% 75%,#f8f2de 0% 100%) 0 0/18px 18px;pointer-events:none}
+#app-portada .sig-hero .sig-kicker{color:#e6d39e;margin-bottom:16px}
+#app-portada .sig-hero strong{font:800 clamp(31px,6vw,49px)/.99 system-ui,sans-serif;letter-spacing:-.055em}
+#app-portada .sig-hero p{font:400 14px/1.5 system-ui,sans-serif;max-width:340px;margin:9px 0 16px;color:#e8f0e9}
+#app-portada .sig-cta{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:10px 16px;background:#f3e7c7;color:#143829;text-decoration:none;border-radius:11px;font:800 13px/1.3 system-ui,sans-serif}
+#app-portada .sig-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:22px 0}
+#app-portada .sig-quick a{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--sig-ink);text-decoration:none;font:750 11px/1.3 system-ui,sans-serif;text-align:center;min-height:70px}
+#app-portada .sig-quick a span{display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:#e3ecdf;border:1px solid var(--sig-line);color:var(--sig-green);font-size:23px}
+#app-portada .sig-next{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--sig-card);border:1px solid var(--sig-line);border-radius:18px;padding:18px;margin:0 0 26px}
+#app-portada h3{font:800 19px/1.2 system-ui,sans-serif;letter-spacing:-.025em;color:var(--sig-ink);margin:0 0 6px}
+#app-portada .sig-next p:not(.sig-kicker){font:400 12px/1.45 system-ui,sans-serif;color:#4c6557;margin:0}
+#app-portada .sig-next a{font:750 12px/1.4 system-ui,sans-serif;color:var(--sig-green);text-align:right;flex:0 0 85px}
+#app-portada .sig-section label{display:block;font:700 12px/1.5 system-ui,sans-serif;color:var(--sig-ink);margin:10px 0 5px}
+#app-portada #sig-search{box-sizing:border-box;width:100%;min-height:46px;background:var(--sig-card);border:1px solid var(--sig-line);border-radius:13px;padding:10px 14px;font:400 16px/1.4 system-ui,sans-serif;color:var(--sig-ink)}
+#app-portada #sig-search-status{font:400 12px/1.3 system-ui,sans-serif;color:#4c6557;margin:7px 0 12px;min-height:15px}
+#app-portada .app-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#app-portada .hub-tile{background:var(--sig-card)!important;border:1px solid var(--sig-line)!important;border-radius:15px!important;min-height:106px!important;box-shadow:none!important;padding:13px!important}
+#app-portada .hub-tile[hidden]{display:none!important}
+#app-portada .hub-tile:before,#app-portada .hub-tile:after{content:none!important}
+#app-portada .hub-icon{background:#e3ecdf!important;border-radius:12px!important}
+#app-portada .hub-copy b{font:750 13px/1.35 system-ui,sans-serif!important;color:var(--sig-ink)!important;overflow-wrap:anywhere}
+#app-portada .hub-copy small{font:400 11px/1.35 system-ui,sans-serif!important;color:#4c6557!important}
+#app-portada a:focus-visible,#app-portada input:focus-visible{outline:3px solid #bd8f34;outline-offset:3px}
+#app-portada a{transition:transform .16s ease,background-color .16s ease}
+#app-portada a:active{transform:scale(.985)}
+@media(min-width:800px){#app-portada .app-hub-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#app-portada .sig-hero{min-height:280px}}
+@media(max-width:370px){#app-portada .sig-next{padding:13px;gap:7px}#app-portada .sig-hero{padding-inline:19px}}
+@media(prefers-reduced-motion:reduce){#app-portada a{transition:none!important}#app-portada a:active{transform:none}}

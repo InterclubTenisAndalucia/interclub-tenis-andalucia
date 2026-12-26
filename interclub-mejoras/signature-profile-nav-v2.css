@@ -1,0 +1,29 @@
+
+#pwa-nav{background:#fffefa!important;color:#28533e!important;border-top:1px solid #d5dfd4!important;box-shadow:0 -4px 18px #173a2414!important}
+#pwa-nav a{color:#345e49!important;font:700 11px/1.2 system-ui,sans-serif!important;min-height:44px!important;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:5px 1px!important;text-align:center;border-radius:12px!important;background:transparent!important}
+#pwa-nav a svg{width:23px!important;height:23px!important;margin:0!important;flex-shrink:0}
+#pwa-nav a:focus-visible{outline:2px solid #a87d2c;outline-offset:-2px}
+html:not(.ia-locked) #pwa-nav a[data-signature-active="true"]{background:#e2eee2!important;color:#104b33!important}
+body.ia-section-screen #pwa-nav a:not(.ia-screen-active){color:#345e49!important}
+body.ia-profile-screen #pwa-nav a:not([data-personal-entry]){color:#345e49!important}
+html:not(.ia-locked) body.ia-profile-screen #pwa-nav a[data-personal-entry]{background:#e2eee2!important;color:#104b33!important}
+@media(max-width:800px){#pwa-nav a[href="#album-digital"],#pwa-nav a[href="#enfrentamientos"]{display:none!important}#pwa-nav{gap:4px;padding-inline:7px!important}}
+@media(max-width:360px){#pwa-nav a{font-size:10px!important}}
+body.ia-profile-screen #ia-account{background:#f2f1e9!important;padding:16px!important}
+#ia-profile{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:5px 0 22px!important;color:#17392c!important}
+#ia-profile h2,#ia-profile h3{font:800 clamp(22px,6vw,35px)/1.12 system-ui,sans-serif!important;letter-spacing:-.04em;text-transform:none!important;color:#17392c!important}
+#ia-profile-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:5px!important;background:#e4e9e0!important;border-radius:13px!important}
+#ia-profile-tabs button{border:0!important;border-image:none!important;outline:0!important;border-radius:9px!important;min-height:44px!important;padding:8px 2px!important;font:700 11px/1.2 system-ui,sans-serif!important;background:transparent!important;color:#28513d!important}
+#ia-profile-tabs button[aria-pressed=true]{background:#fffefa!important;color:#154e36!important;box-shadow:0 2px 6px #173a2420!important}
+#ia-fan-card{border:1px solid #4f765e!important;border-image:none!important;outline:0!important;border-radius:22px!important;background:linear-gradient(115deg,#113e2cf5,#1e5d43eb),url('../assets/azulejo-andaluz.svg?v=3') center/160px!important;color:#fffefa!important;padding:23px!important;box-shadow:0 8px 24px #153d2830!important}
+#ia-fan-card .ia-fan-top span,#ia-fan-card small,#ia-fan-card footer{color:#f0d9a1!important}
+#ia-fan-card #ia-fan-name,#ia-fan-card #ia-fan-club{color:#fffefa!important;font-family:system-ui,sans-serif!important}
+#ia-profile .ia-fan-player,#ia-team-summary .ia-player-stats>span{border:1px solid #d2dfd0!important;border-image:none!important;outline:0!important;border-radius:14px!important;background:#fffefa!important;color:#17392c!important}
+#ia-profile .ia-fan-player{padding:12px!important;grid-template-columns:56px minmax(0,1fr) 44px!important}
+#ia-profile button:focus-visible,#ia-profile a:focus-visible,#ia-profile input:focus-visible,#ia-profile select:focus-visible{outline:3px solid #aa7c2d!important;outline-offset:2px}
+#ia-profile .ia-favorite-star{min-height:44px!important;min-width:44px!important}
+#app-portada .sig-hero[data-club-theme="gilena"]{background:linear-gradient(110deg,#113957f5,#245a80dc 70%,#2b6b9b99),url('../assets/interclub-court.jpg?v=1') center/cover no-repeat!important}
+#app-portada .sig-favorite-crest{position:absolute;right:17px;top:17px;width:62px;height:62px;object-fit:contain;background:#fffefa;border-radius:13px;padding:5px}
+#app-portada .sig-favorite-crest[hidden]{display:none!important}
+#app-portada .sig-hero[data-favorite="true"] strong{max-width:calc(100% - 65px);font-size:clamp(25px,5vw,41px);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){#pwa-nav a,#ia-profile button{transition:none!important}}

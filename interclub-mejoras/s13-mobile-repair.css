@@ -1,0 +1,39 @@
+
+/* Contain intrinsic grid widths; only roster scrolls horizontally. */
+#app-portada,#app-portada .app-hub-inner,#app-portada #s9-team,#app-portada #s9-team>*{box-sizing:border-box;min-width:0!important;max-width:100%!important}
+#app-portada #s9-team{width:100%;grid-template-columns:minmax(0,1fr)!important}
+#app-portada #s9-team .s9-card{width:100%;min-width:0;max-width:100%;overflow:hidden}
+#app-portada #s9-players{width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;display:flex;contain:inline-size;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+#app-portada #s9-team .s9-banner>div{min-width:0;overflow-wrap:anywhere}
+#app-portada #s9-crest{flex:0 0 80px}
+#app-portada .sig-welcome>div{min-width:0;flex:1}
+#app-portada .sig-welcome h2{overflow-wrap:anywhere}
+#app-portada #s9-picker select{min-width:0;max-width:100%}
+#pwa-nav a>svg~svg{display:none!important}
+@media(max-width:800px){
+html,body{max-width:100%;overflow-x:clip}
+#contenido{width:100%;max-width:100%;min-width:0}
+#app-portada{width:100%!important;padding:0!important;border:0!important;overflow-x:clip}
+#app-portada .app-hub-inner{width:100%!important;max-width:100%!important;padding:18px 16px 24px!important;margin:0 auto!important}
+#app-portada #s9-team{gap:12px;margin:6px 0 18px}
+#app-portada #s9-team .s9-banner{min-height:150px;padding:20px 16px;border-radius:22px;gap:14px}
+#app-portada #s9-team-name{font-size:clamp(22px,6vw,29px)}
+#app-portada #s9-team .s9-card{padding:16px;border-radius:18px}
+#app-portada #s9-players .s10-player{flex:0 0 126px!important}
+#app-portada #s9-players .s10-portrait{height:150px}
+#app-portada .sig-welcome h2{font-size:clamp(23px,6.6vw,30px)!important;line-height:1.15}
+#app-portada .sig-welcome{gap:8px;align-items:center}
+#app-portada .sig-welcome #s8-theme,#app-portada .sig-account{flex-shrink:0}
+#app-portada .sig-quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#app-portada .sig-quick a{min-width:0}
+#app-portada .sig-quick a span{width:48px;height:48px;max-width:100%}
+.site-header{width:100%;max-width:100%;box-sizing:border-box}
+.site-header .nav{width:100%;min-width:0;max-width:100%;gap:8px;padding-inline:12px}
+.site-header .brand{min-width:0}
+.site-header .brand-name{font-size:10px;overflow-wrap:anywhere}
+.site-header .nav-action{font-size:10px;padding:8px}
+#pwa-nav{width:100%;max-width:100%;box-sizing:border-box}
+#pwa-nav a{min-width:0;flex:1 1 0;max-width:100%;line-height:1.15}
+#pwa-nav a svg{width:21px;height:21px;margin:0 auto 4px}
+}
+@media(max-width:350px){.site-header .nav-action{display:none!important}#app-portada .app-hub-inner{padding-inline:12px!important}#app-portada #s9-crest{flex-basis:68px;width:68px;height:68px}}
