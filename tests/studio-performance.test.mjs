@@ -3,6 +3,7 @@ import { Script, runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const css=readFileSync(new URL('../interclub-base.css',import.meta.url),'utf8');
 const js=readFileSync(new URL('../app-historias-v4.js',import.meta.url),'utf8');
 test('classic app JavaScript parses',()=>{new Script(js)});
 test('initial HTML and JS remain within raw source budgets',()=>{
@@ -11,8 +12,8 @@ test('initial HTML and JS remain within raw source budgets',()=>{
 });
 test('court preload matches background URL including version',()=>{
   assert.ok(html.includes('href="assets/interclub-court.jpg?v=1"'));
-  for(const match of html.matchAll(/url\(["']?(assets\/interclub-court\.jpg[^"')]*?)["']?\)/g)) assert.equal(match[1],'assets/interclub-court.jpg?v=1');
-  assert.ok(html.includes("url('assets/interclub-court.jpg?v=1')"));
+  for(const match of css.matchAll(/url\(["']?(assets\/interclub-court\.jpg[^"')]*?)["']?\)/g)) assert.equal(match[1],'assets/interclub-court.jpg?v=1');
+  assert.match(css,/url\(["']?assets\/interclub-court\.jpg\?v=1/);
 });
 test('lazy images use asynchronous decoding',()=>{
   const lazy=[...js.matchAll(/loading="lazy"[^>]*>/g)];
@@ -32,3 +33,4 @@ test('rapid input schedules only one render per independent search',()=>{
   assert.match(js,/state\.search = event\.target\.value; scheduleClubRender\(\)/);
   assert.match(js,/state\.playerSearch = event\.target\.value; state\.playerLimit = 24; schedulePlayerRender\(\)/);
 });
+
