@@ -1338,73 +1338,119 @@ for(const el of [home,away,date,document.getElementById('poster-round')])el.addE
 
 const svg=document.getElementById('club-map'),status=document.getElementById('map-status'),focus=document.getElementById('map-focus'),pending=document.getElementById('map-pending'),button=document.getElementById('map-export'),ns='http://www.w3.org/2000/svg';let revision=0,points=[],mapProvinces=[],view=[0,0,1600,1100],animation=0;function plain(s){const t=document.createElement('textarea');t.innerHTML=s||'';return t.value}function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s*-\s*/g,'-')}const lookup=Object.fromEntries(Object.entries(coords).map(([k,v])=>[norm(k),v]));function el(tag,attrs={},text){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;return n}function xy(lat,lon){return [100+(lon+7.6)*230,150+(38.8-lat)*290]}function rings(f){return f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates}function path(f){return rings(f).flatMap(p=>p.map(r=>r.map(([lon,lat],i)=>(i?'L':'M')+xy(lat,lon).join(',')).join(' ')+'Z')).join(' ')}function inside(lon,lat,r){let yes=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [x,y]=r[i],[X,Y]=r[j];if((y>lat)!==(Y>lat)&&lon<(X-x)*(lat-y)/(Y-y)+x)yes=!yes}return yes}function contains(f,lat,lon){return rings(f).some(p=>inside(lon,lat,p[0])&&!p.slice(1).some(r=>inside(lon,lat,r)))}function zoom(target){cancelAnimationFrame(animation);const from=view.slice(),start=performance.now();function tick(now){const t=Math.min(1,(now-start)/420),e=1-(1-t)**3;view=from.map((x,i)=>x+(target[i]-x)*e);svg.setAttribute('viewBox',view.join(' '));if(t<1)animation=requestAnimationFrame(tick)}animation=requestAnimationFrame(tick)}function select(p){zoom([p.x-220,p.y-150,440,300]);status.textContent=p.name+' · '+p.town}document.getElementById('map-reset').onclick=()=>zoom([0,0,1600,1100]);function factor(k){const w=Math.min(1600,Math.max(300,view[2]*k)),h=w*1100/1600;zoom([view[0]+(view[2]-w)/2,view[1]+(view[3]-h)/2,w,h])}document.getElementById('map-plus').onclick=()=>factor(.7);document.getElementById('map-minus').onclick=()=>factor(1.4);focus.onchange=()=>{if(focus.value!==''&&points[+focus.value])select(points[+focus.value])};
 const fingers=new Map();let gesture=null,moved=false,lastTap=0;svg.style.touchAction='none';svg.style.cursor='grab';function applyView(v){cancelAnimationFrame(animation);view=v;svg.setAttribute('viewBox',view.join(' '))}function snapshot(){const p=Array.from(fingers.values()),b=svg.getBoundingClientRect();return {v:view.slice(),cx:p.reduce((n,q)=>n+q.x,0)/p.length,cy:p.reduce((n,q)=>n+q.y,0)/p.length,d:p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0,b}}svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;cancelAnimationFrame(animation);if(!fingers.size)moved=false;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture=snapshot();if(fingers.size>1)moved=true});svg.addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId)||!gesture)return;fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=Array.from(fingers.values()),cx=p.reduce((n,q)=>n+q.x,0)/p.length,cy=p.reduce((n,q)=>n+q.y,0)/p.length,g=gesture;if(Math.hypot(cx-g.cx,cy-g.cy)>5||p.length>1)moved=true;if(!moved)return;try{svg.setPointerCapture(e.pointerId)}catch(_){}const d=p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0,w=Math.max(150,Math.min(1600,g.v[2]*(g.d&&d?g.d/d:1))),h=w*1100/1600,fx=(g.cx-g.b.left)/g.b.width,fy=(g.cy-g.b.top)/g.b.height;applyView([g.v[0]+fx*g.v[2]-(cx-g.b.left)/g.b.width*w,g.v[1]+fy*g.v[3]-(cy-g.b.top)/g.b.height*h,w,h])});function release(e){if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);if(fingers.size)gesture=snapshot();else{gesture=null;if(!moved&&e.pointerType==='touch'&&!e.target.closest('[role=button]')){const now=Date.now();if(now-lastTap<300){const b=svg.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,fy=(e.clientY-b.top)/b.height,w=Math.max(150,view[2]*.6),h=w*1100/1600;zoom([view[0]+fx*(view[2]-w),view[1]+fy*(view[3]-h),w,h]);lastTap=0}else lastTap=now}}}svg.addEventListener('pointerup',release);svg.addEventListener('pointercancel',release);svg.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();e.preventDefault();moved=false}},true);svg.addEventListener('wheel',e=>{e.preventDefault();const b=svg.getBoundingClientRect(),fx=(e.clientX-b.left)/b.width,fy=(e.clientY-b.top)/b.height,w=Math.max(150,Math.min(1600,view[2]*Math.exp(e.deltaY*.001))),h=w*1100/1600;applyView([view[0]+fx*(view[2]-w),view[1]+fy*(view[3]-h),w,h])},{passive:false});
+const crestCache=new Map();
+async function prepareCrest(url){
+ if(!url||url.startsWith('data:'))return url;
+ if(crestCache.has(url))return crestCache.get(url);
+ const task=(async()=>{
+  const response=await fetch(url);if(!response.ok)throw Error('Escudo no disponible');
+  const blob=await response.blob();let image,objectUrl;
+  try{
+   if(typeof createImageBitmap==='function')image=await createImageBitmap(blob);
+   else{
+    objectUrl=URL.createObjectURL(blob);image=new Image();
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=objectUrl});
+   }
+   const scale=Math.min(1,640/Math.max(image.width,image.height));
+   const w=Math.max(1,Math.round(image.width*scale)),h=Math.max(1,Math.round(image.height*scale));
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,w,h);
+   const pixels=ctx.getImageData(0,0,w,h),d=pixels.data,seen=new Uint8Array(w*h),queue=new Int32Array(w*h);
+   let head=0,tail=0;
+   function add(i){
+    if(i<0||i>=w*h||seen[i])return;seen[i]=1;
+    const k=i*4,r=d[k],g=d[k+1],b=d[k+2],alpha=d[k+3];
+    if(alpha<16||(Math.min(r,g,b)>=242&&Math.max(r,g,b)-Math.min(r,g,b)<=18)){queue[tail++]=i;d[k+3]=0}
+   }
+   for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}
+   for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}
+   while(head<tail){
+    const i=queue[head++],x=i%w;
+    if(x>0)add(i-1);if(x<w-1)add(i+1);add(i-w);add(i+w);
+   }
+   let l=w,t=h,r=-1,b=-1;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>16){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+   if(r<l){l=0;t=0;r=w-1;b=h-1}
+   ctx.putImageData(pixels,0,0);
+   const crop=document.createElement('canvas'),pad=3;
+   crop.width=r-l+1+pad*2;crop.height=b-t+1+pad*2;
+   crop.getContext('2d').drawImage(canvas,l,t,r-l+1,b-t+1,pad,pad,r-l+1,b-t+1);
+   return crop.toDataURL('image/png');
+  }finally{if(image&&image.close)image.close();if(objectUrl)URL.revokeObjectURL(objectUrl)}
+ })();
+ crestCache.set(url,task);
+ try{return await task}catch(e){crestCache.delete(url);throw e}
+}
+async function hydrateCrests(){
+ const current=points.slice();
+ await Promise.all(current.map(async p=>{
+  if(!p.crest||p.crest.startsWith('data:'))return;
+  const url=p.crest;
+  try{
+   const data=await prepareCrest(url);p.crest=data;
+   for(const im of svg.querySelectorAll('image'))if(im.getAttribute('href')===url)im.setAttribute('href',data);
+  }catch(e){}
+ }));
+}
 function renderClubBadges(root,interactive=false){
- const labelSpecs=[['HUELVA',37.65,-6.85],['SEVILLA',37.55,-5.85],['CÁDIZ',36.45,-5.85],['CÓRDOBA',38,-4.75],['MÁLAGA',36.8,-4.7],['JAÉN',38,-3.45],['GRANADA',37.35,-3.15],['ALMERÍA',37.05,-2.35]];
+ const specs=[['HUELVA',37.65,-6.85],['SEVILLA',37.55,-5.85],['CÁDIZ',36.45,-5.85],['CÓRDOBA',38,-4.75],['MÁLAGA',36.8,-4.7],['JAÉN',38,-3.45],['GRANADA',37.35,-3.15],['ALMERÍA',37.05,-2.35]];
  for(const node of Array.from(root.children)){
   const tag=node.tagName.toLowerCase();
   if(tag==='g'||(tag==='text'&&!node.textContent.includes('PROPIO RITMO')))node.remove();
  }
  const ctx=document.createElement('canvas').getContext('2d');ctx.font='bold 20px Arial, sans-serif';
- const obstacles=[],pins=points.map(p=>[p.x,p.y]);
- const overlaps=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+ const obstacles=[],pins=points.map(p=>[p.x,p.y]),occupied=[];
+ const overlap=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
  const at=(x,y)=>[38.8-(y-150)/290,(x-100)/230-7.6];
  const on=(f,x,y)=>!!f&&contains(f,...at(x,y));
  const all=(x,y)=>mapProvinces.some(f=>on(f,x,y));
- const circleFits=(f,x,y,r)=>on(f,x,y)&&Array.from({length:8},(_,j)=>{
-  const a=j*Math.PI/4;return on(f,x+Math.cos(a)*r,y+Math.sin(a)*r);
- }).every(Boolean);
- const labels=el('g'),leaders=el('g'),badges=el('g');
- root.append(leaders,labels,badges);
- for(const [name,lat,lon] of labelSpecs){
+ const corners=(x,y,r)=>[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r],[x,y-r],[x,y+r],[x-r,y],[x+r,y]];
+ const fits=(f,x,y,r)=>on(f,x,y)&&corners(x,y,r).every(([xx,yy])=>on(f,xx,yy));
+ const leaders=el('g'),labels=el('g'),badges=el('g');root.append(leaders,labels,badges);
+ for(const [name,lat,lon] of specs){
   const [ox,oy]=xy(lat,lon),w=ctx.measureText(name).width+14,h=26;
-  const province=mapProvinces.find(f=>norm(f.properties.name)===norm(name));
-  let chosen=null;
+  const f=mapProvinces.find(f=>norm(f.properties.name)===norm(name));
   for(const [dx,dy] of [[0,0],[0,-30],[0,30],[-35,-15],[35,-15],[-35,20],[35,20],[0,-58],[0,58]]){
    const x=ox+dx,y=oy+dy,box=[x-w/2,y-h/2,x+w/2,y+h/2];
-   if(!on(province,x,y)||obstacles.some(b=>overlaps(box,b)))continue;
-   if(pins.some(([px,py])=>px>box[0]-7&&px<box[2]+7&&py>box[1]-7&&py<box[3]+7))continue;
-   chosen={x,y,box};break;
+   if(!on(f,x,y)||obstacles.some(q=>overlap(box,q)))continue;
+   if(pins.some(([px,py])=>px>box[0]-5&&px<box[2]+5&&py>box[1]-5&&py<box[3]+5))continue;
+   obstacles.push(box);
+   labels.append(el('text',{x,y:y+7,'text-anchor':'middle','font-family':'Arial, sans-serif','font-size':20,'font-weight':'bold',fill:'#07563d',stroke:'#fffdf7','stroke-width':4,'paint-order':'stroke'},name));
+   break;
   }
-  if(!chosen)continue;
-  obstacles.push(chosen.box);
-  labels.append(el('text',{x:chosen.x,y:chosen.y+7,'text-anchor':'middle','font-family':'Arial, sans-serif','font-size':20,'font-weight':'bold',fill:'#07563d',stroke:'#fffdf7','stroke-width':4,'paint-order':'stroke'},name));
  }
- const occupied=[];
  const sorted=points.slice().sort((a,b)=>{
   const density=p=>pins.filter(([x,y])=>Math.hypot(x-p.x,y-p.y)<75).length;
   return density(b)-density(a);
  });
  for(const p of sorted){
-  const province=mapProvinces.find(f=>norm(f.properties.name)===norm(p.town.split(' · ').pop()));
-  const ownPin=(x,y)=>Math.hypot(x-p.x,y-p.y)<1;
+  const f=mapProvinces.find(f=>norm(f.properties.name)===norm(p.town.split(' · ').pop()));
   let chosen=null;
-  for(const [r,own] of [[22,true],[18,true],[18,false],[14,false]]){
+  for(const [r,own] of [[27,true],[23,true],[23,false],[19,false]]){
    for(let dist=0;dist<=500&&!chosen;dist+=8){
     const steps=dist===0?1:Math.max(12,Math.ceil(2*Math.PI*dist/12));
     for(let j=0;j<steps;j++){
-     const a=2*Math.PI*j/steps,x=p.x+dist*Math.cos(a),y=p.y+dist*Math.sin(a);
-     if(own?!circleFits(province,x,y,r+3):!Array.from({length:8},(_,k)=>all(x+Math.cos(k*Math.PI/4)*(r+3),y+Math.sin(k*Math.PI/4)*(r+3))).every(Boolean))continue;
-     const box=[x-r-3,y-r-3,x+r+3,y+r+3];
-     if(obstacles.some(b=>overlaps(box,b)))continue;
-     if(occupied.some(q=>Math.hypot(q.x-x,q.y-y)<q.r+r+6))continue;
-     if(pins.some(([px,py])=>!ownPin(px,py)&&Math.hypot(px-x,py-y)<r+7))continue;
-     chosen={x,y,r};break;
+     const a=2*Math.PI*j/steps,x=p.x+dist*Math.cos(a),y=p.y+dist*Math.sin(a),pad=r+3;
+     if(own?!fits(f,x,y,pad):!corners(x,y,pad).every(([xx,yy])=>all(xx,yy)))continue;
+     const box=[x-pad,y-pad,x+pad,y+pad];
+     if(obstacles.some(q=>overlap(box,q))||occupied.some(q=>overlap(box,q.box)))continue;
+     if(pins.some(([px,py])=>Math.hypot(px-p.x,py-p.y)>1&&px>box[0]-5&&px<box[2]+5&&py>box[1]-5&&py<box[3]+5))continue;
+     chosen={x,y,r,box};break;
     }
    }
    if(chosen)break;
   }
   if(!chosen)continue;
   const {x,y,r}=chosen;occupied.push(chosen);
-  if(Math.hypot(x-p.x,y-p.y)>3){
-   const d=Math.hypot(x-p.x,y-p.y),ex=x+(p.x-x)*r/d,ey=y+(p.y-y)*r/d;
-   leaders.append(el('line',{x1:p.x,y1:p.y,x2:ex,y2:ey,stroke:'#07563d','stroke-width':2,opacity:.8}));
+  const distance=Math.hypot(x-p.x,y-p.y);
+  if(distance>3){
+   const k=Math.min(r/Math.max(Math.abs(x-p.x),Math.abs(y-p.y)),1);
+   leaders.append(el('line',{x1:p.x,y1:p.y,x2:x+(p.x-x)*k,y2:y+(p.y-y)*k,stroke:'#07563d','stroke-width':1.5,opacity:.75}),
+    el('circle',{cx:p.x,cy:p.y,r:2.8,fill:'#b5934f',stroke:'#fffdf7','stroke-width':1}));
   }
-  leaders.append(el('circle',{cx:p.x,cy:p.y,r:4.5,fill:'#c2a15b',stroke:'#07563d','stroke-width':1.5}));
   const g=el('g',{transform:'translate('+x+','+y+')'});
-  g.append(el('title',{},p.name+' · '+p.town),el('circle',{r:r+2,fill:'#fffdf7',stroke:'#07563d','stroke-width':2}),
-   el('circle',{r:r-1,fill:'none',stroke:'#c2a15b','stroke-width':1}));
-  const side=r*1.35;
-  if(p.crest)g.append(el('image',{href:p.crest,x:-side/2,y:-side/2,width:side,height:side,preserveAspectRatio:'xMidYMid meet'}));
+  g.append(el('title',{},p.name+' · '+p.town));
+  if(p.crest)g.append(el('image',{href:p.crest,x:-r,y:-r,width:r*2,height:r*2,preserveAspectRatio:'xMidYMid meet'}));
   else g.append(el('text',{'text-anchor':'middle',y:5,'font-size':r*.55,fill:'#07563d'},p.code||'CLUB'));
   if(interactive){
    g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',p.name+' · '+p.town);
@@ -1422,25 +1468,29 @@ async function refresh(){const v=++revision;button.disabled=true;status.textCont
  const [x,y]=xy(...pos),p={x,y,name:plain(c.name),town:plain(c.town),crest:c.crest?plain(c.crest):'',code:plain(c.code)};
  points.push(p);focus.add(new Option(p.name+' — '+p.town,String(points.length-1)));
 }
-const rendered=renderClubBadges(svg,true);
+const rendered=renderClubBadges(svg,true);hydrateCrests();
 status.textContent=rendered+' de '+clubs.length+' clubes mostrados en el mapa · '+(clubs.length-rendered)+' pendientes'+(liveMode?'':' · Datos de demostración');button.disabled=false}
 async function exportPoster(vector){
 button.disabled=true;
 try{
  const story=document.getElementById('map-format').value==='story',W=1080,H=story?1920:1350;
  const out=el('svg',{xmlns:ns,width:W,height:H,viewBox:'0 0 '+W+' '+H}),defs=el('defs');
- const pattern=el('pattern',{id:'tile',width:80,height:80,patternUnits:'userSpaceOnUse'});
- pattern.append(el('rect',{width:80,height:80,fill:'#f6f1e4'}),el('path',{d:'M40 0L49 22L68 12L58 31L80 40L58 49L68 68L49 58L40 80L31 58L12 68L22 49L0 40L22 31L12 12L31 22Z',fill:'#07563d'}),el('path',{d:'M40 18L47 33L62 40L47 47L40 62L33 47L18 40L33 33Z',fill:'#f6f1e4',stroke:'#c2a15b','stroke-width':2}),el('circle',{cx:40,cy:40,r:5,fill:'#07563d'}),el('rect',{width:80,height:80,fill:'none',stroke:'#c7bfa8','stroke-width':1}));
- defs.append(pattern);out.append(defs,el('rect',{width:W,height:H,fill:'url(#tile)'}),el('rect',{x:25,y:25,width:1030,height:H-50,rx:7,fill:'#f6f1e4',stroke:'#07563d','stroke-width':4}),el('rect',{x:37,y:37,width:1006,height:H-74,rx:4,fill:'none',stroke:'#c2a15b','stroke-width':2}));
+ out.append(defs,el('rect',{width:W,height:H,fill:'#f7f3e8'}));
+ function corner(x,y,sx,sy){
+  out.append(el('path',{d:'M0 0 H42 M0 0 V42 M6 6 H27 M6 6 V27 M10 10 L18 10 L10 18 Z',
+   transform:'translate('+x+' '+y+') scale('+sx+' '+sy+')',fill:'none',stroke:'#ad925b','stroke-width':1.5}));
+ }
+ corner(28,28,1,1);corner(W-28,28,-1,1);corner(28,H-28,1,-1);corner(W-28,H-28,-1,-1);
  function txt(x,y,t,size,color='#07563d',family='Georgia, serif',weight='bold'){out.append(el('text',{x,y,'text-anchor':'middle','font-family':family,'font-size':size,'font-weight':weight,fill:color},t))}
- const top=story?106:82;
+ const top=story?86:66;
  txt(540,top,'XV INTERCLUB TENIS ANDALUCÍA',story?27:23);
  txt(540,top+(story?48:38),'ANDALUCÍA TIENE',story?48:39);
  txt(540,top+(story?96:77),'SU PROPIO RITMO',story?48:39);
  const rule=top+(story?116:94);
  out.append(el('path',{d:'M170 '+rule+'H510 M570 '+rule+'H910',stroke:'#c2a15b','stroke-width':2}),el('path',{d:'M540 '+(rule-5)+'l5 5 -5 5 -5 -5Z',fill:'#c2a15b'}));
+ await hydrateCrests();
  const map=svg.cloneNode(true);map.removeAttribute('style');map.removeAttribute('id');
- map.setAttribute('viewBox','85 150 1430 850');map.setAttribute('x',55);map.setAttribute('y',rule+16);map.setAttribute('width',970);map.setAttribute('height',story?520:365);
+ map.setAttribute('viewBox','85 150 1430 850');map.setAttribute('x',35);map.setAttribute('y',rule+8);map.setAttribute('width',1010);map.setAttribute('height',story?590:430);
  // Render the same geographically anchored crests in the export.
  for(const node of Array.from(map.children)){
   const tag=node.tagName.toLowerCase();if(tag==='rect'||tag==='g'||tag==='text')node.remove();
@@ -1450,13 +1500,13 @@ try{
  out.append(map);
  const list=clubs.slice().sort((a,b)=>plain(a.name).localeCompare(plain(b.name),'es'));
  const cols=story?4:5,rows=Math.max(1,Math.ceil(list.length/cols));
- const heading=story?800:590,gridTop=heading+25,gridBottom=H-(story?105:78),rh=(gridBottom-gridTop)/rows,cw=970/cols;
- out.append(el('path',{d:'M95 '+(heading-24)+'H985 M95 '+(heading+8)+'H985',stroke:'#c2a15b','stroke-width':1.5}));
- txt(540,heading,'LOS CLUBES QUE DAN VIDA AL INTERCLUB',story?24:21);
+ const heading=story?825:620,gridTop=heading+25,gridBottom=H-(story?105:78),rh=(gridBottom-gridTop)/rows,cw=970/cols;
+ out.append(el('path',{d:'M110 '+(heading-24)+'H970',stroke:'#c2a15b','stroke-width':1.2}));
+ txt(540,heading,'LOS CLUBES QUE DAN VIDA AL INTERCLUB',story?24:20);
  const ctx=document.createElement('canvas').getContext('2d');
  function fitName(name,maxWidth,maxHeight,start){
   for(let size=start;size>=9;size-=.5){
-   ctx.font='bold '+size+'px Arial, sans-serif';
+   ctx.font='bold '+size+'px Georgia, serif';
    const words=name.split(/\s+/),lines=[];let line='';
    for(const word of words){
     const candidate=line?line+' '+word:word;
@@ -1467,44 +1517,22 @@ try{
   }
   return {lines:[name],size:9,leading:10.3};
  }
- // A consistent ivory glaze and fine ceramic borders for every club.
- const glaze=el('linearGradient',{id:'ivory-glaze',x1:'0%',y1:'0%',x2:'0%',y2:'100%'});
- glaze.append(el('stop',{offset:'0%','stop-color':'#fffdf7'}),el('stop',{offset:'100%','stop-color':'#f1eadb'}));defs.append(glaze);
- function rosette(cx,cy,r){
-  const p=[];for(let j=0;j<16;j++){const a=j*Math.PI/8-Math.PI/2,rr=j%2?r*.48:r;p.push((cx+Math.cos(a)*rr)+' '+(cy+Math.sin(a)*rr))}
-  return 'M'+p.join('L')+'Z';
- }
  list.forEach((c,i)=>{
-  const left=55+cw*(i%cols)+5,y=gridTop+Math.floor(i/cols)*rh+4,w=cw-10,h=rh-8,cx=left+w/2;
-  const cut=Math.min(8,h*.09);
-  function frame(inset){const x=left+inset,yy=y+inset,ww=w-2*inset,hh=h-2*inset;
-   return 'M'+(x+cut)+' '+yy+'H'+(x+ww-cut)+'L'+(x+ww)+' '+(yy+cut)+'V'+(yy+hh-cut)+'L'+(x+ww-cut)+' '+(yy+hh)+'H'+(x+cut)+'L'+x+' '+(yy+hh-cut)+'V'+(yy+cut)+'Z';
-  }
-  out.append(el('path',{d:frame(0),fill:'url(#ivory-glaze)',stroke:'#357254','stroke-width':1.6}),
-   el('path',{d:frame(4),fill:'none',stroke:'#c2a15b','stroke-width':.85}));
-  const r=story?4.5:3, inset=story?12:9;
-  for(const [xx,yy] of [[left+inset,y+inset],[left+w-inset,y+inset],[left+inset,y+h-inset],[left+w-inset,y+h-inset]]){
-   out.append(el('path',{d:rosette(xx,yy,r),fill:'#397052',opacity:.8}));
-  }
-  const logo=Math.min(story?54:34,h*.42,w*.4),logoY=y+8;
+  const cx=55+cw*(i%cols+.5),y=gridTop+Math.floor(i/cols)*rh;
+  const logo=Math.min(story?62:39,rh*.50,cw*.50),logoY=y+3;
   if(c.crest)out.append(el('image',{href:plain(c.crest),x:cx-logo/2,y:logoY,width:logo,height:logo,preserveAspectRatio:'xMidYMid meet'}));
-  else txt(cx,logoY+logo*.7,plain(c.code||'CLUB'),logo*.28,'#07563d','Arial, sans-serif');
-  const textTop=logoY+logo+4,available=y+h-7-textTop;
-  const fitted=fitName(plain(c.name),w-32,available,story?17:12.5);
+  else txt(cx,logoY+logo*.7,plain(c.code||'CLUB'),logo*.27);
+  const textTop=logoY+logo+5,available=y+rh-5-textTop;
+  const fitted=fitName(plain(c.name),cw-22,available,story?17:12.5);
   const first=textTop+(available-fitted.lines.length*fitted.leading)/2+fitted.size;
-  fitted.lines.forEach((line,j)=>txt(cx,first+j*fitted.leading,line,fitted.size,'#164c36','Arial, sans-serif'));
+  fitted.lines.forEach((line,j)=>txt(cx,first+j*fitted.leading,line,fitted.size,'#164c36','Georgia, serif'));
  });
  txt(540,H-(story?57:42),'15 AÑOS · '+list.length+' EQUIPOS · UNA MISMA ILUSIÓN',story?20:17);
  let failed=0;
  await Promise.all(Array.from(out.querySelectorAll('image')).map(async im=>{
   const href=im.getAttribute('href');if(!href||href.startsWith('data:'))return;
-  try{
-   const res=await fetch(href);if(!res.ok)throw Error();
-   const blob=await res.blob(),data=await new Promise((resolve,reject)=>{
-    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);
-   });
-   im.setAttribute('href',data);
-  }catch(e){failed++;im.remove()}
+  try{im.setAttribute('href',await prepareCrest(href))}
+  catch(e){failed++;im.remove()}
  }));
  const a=document.createElement('a');
  function svgUrl(){
