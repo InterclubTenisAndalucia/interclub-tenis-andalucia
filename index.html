@@ -1388,19 +1388,37 @@ try{
   }
   return {lines:[name],size:9,leading:10.3};
  }
+ // Glazed ceramic colours, distributed across the club grid.
+ const glazes=['#174b3a','#174568','#793d29','#354e75','#60406c','#285c5c','#76532b','#3e5532',
+ '#225b48','#265778','#87452e','#435b82','#70486e','#30635d','#80572d','#4b6038',
+ '#1d503e','#214d71','#80402b','#394d76','#67436b','#275b62','#745029','#405333',
+ '#245541','#294f70','#74402f','#3e5478','#63466d','#315c55','#79562e','#495a35'];
+ function rosette(cx,cy,r){
+  const p=[];for(let j=0;j<16;j++){const a=j*Math.PI/8-Math.PI/2,rr=j%2?r*.48:r;p.push((cx+Math.cos(a)*rr)+' '+(cy+Math.sin(a)*rr))}
+  return 'M'+p.join('L')+'Z';
+ }
  list.forEach((c,i)=>{
   const left=55+cw*(i%cols)+4,y=gridTop+Math.floor(i/cols)*rh+3,w=cw-8,h=rh-6,cx=left+w/2;
-  const cut=Math.min(9,h*.09);
+  const glaze=glazes[(i*7)%glazes.length],cut=Math.min(9,h*.09);
   function frame(inset){const x=left+inset,yy=y+inset,ww=w-2*inset,hh=h-2*inset;
    return 'M'+(x+cut)+' '+yy+'H'+(x+ww-cut)+'L'+(x+ww)+' '+(yy+cut)+'V'+(yy+hh-cut)+'L'+(x+ww-cut)+' '+(yy+hh)+'H'+(x+cut)+'L'+x+' '+(yy+hh-cut)+'V'+(yy+cut)+'Z';
   }
-  out.append(el('path',{d:frame(0),fill:'#fffdf7',stroke:'#397052','stroke-width':1.5}),el('path',{d:frame(4),fill:'none',stroke:'#c2a15b','stroke-width':.85}));
-  const logo=Math.min(story?52:34,h*.39,w*.45),logoY=y+7;
-  if(c.crest)out.append(el('image',{href:plain(c.crest),x:cx-logo/2,y:logoY,width:logo,height:logo,preserveAspectRatio:'xMidYMid meet'}));
-  const textTop=logoY+logo+4,available=y+h-7-textTop;
-  const fitted=fitName(plain(c.name),w-20,available,story?17:12.5);
+  out.append(el('path',{d:frame(0),fill:glaze,stroke:'#b99a58','stroke-width':1.5}),
+   el('path',{d:frame(4),fill:'none',stroke:'#e2c888','stroke-width':.9,opacity:.8}));
+  const r=story?6:4, inset=story?13:10;
+  for(const [xx,yy] of [[left+inset,y+inset],[left+w-inset,y+inset],[left+inset,y+h-inset],[left+w-inset,y+h-inset]]){
+   out.append(el('path',{d:rosette(xx,yy,r),fill:'#e5cb90',opacity:.8}));
+  }
+  const logo=Math.min(story?49:30,h*.37,w*.42),logoY=y+8,rad=logo/2+3;
+  const clipId='club-crest-'+i,clip=el('clipPath',{id:clipId});
+  clip.append(el('rect',{x:cx-logo/2,y:logoY,width:logo,height:logo,rx:story?5:3}));defs.append(clip);
+  out.append(el('rect',{x:cx-rad,y:logoY-3,width:rad*2,height:rad*2,rx:story?7:4,fill:'#fff8e9',stroke:'#c2a15b','stroke-width':1}));
+  if(c.crest)out.append(el('image',{href:plain(c.crest),x:cx-logo/2,y:logoY,width:logo,height:logo,'clip-path':'url(#'+clipId+')',preserveAspectRatio:'xMidYMid meet'}));
+  else txt(cx,logoY+logo*.68,plain(c.code||'CLUB'),logo*.28,'#07563d','Arial, sans-serif');
+  const textTop=logoY+logo+5,available=y+h-7-textTop;
+  const fitted=fitName(plain(c.name),w-32,available,story?17:12.5);
   const first=textTop+(available-fitted.lines.length*fitted.leading)/2+fitted.size;
-  fitted.lines.forEach((line,j)=>txt(cx,first+j*fitted.leading,line,fitted.size,'#07563d','Arial, sans-serif'));
+  fitted.lines.forEach((line,j)=>txt(cx,first+j*fitted.leading,line,fitted.size,'#fff8e9','Arial, sans-serif'));
  });
  txt(540,H-(story?57:42),'15 AÑOS · '+list.length+' EQUIPOS · UNA MISMA ILUSIÓN',story?20:17);
  let failed=0;
