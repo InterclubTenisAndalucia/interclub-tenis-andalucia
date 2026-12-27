@@ -1258,7 +1258,7 @@ html[data-s8-theme="dark"] #app-portada #s9-team .s9-stats small {
     </section>
 
     <section class="paper-section" id="carteles"><div class="wrap"><h2 class="section-title">Estudio de carteles</h2><p>Elige dos clubes y descarga tu cartel de encuentro.</p><div style="display:flex;flex-wrap:wrap;gap:12px;margin:20px 0"><label>Local <select id="poster-home"></select></label><label>Visitante <select id="poster-away"></select></label><label>Jornada <select id="poster-round"><option>Jornada 1</option><option>Jornada 2</option><option>Fase previa</option><option>Octavos de final</option><option>Cuartos de final</option><option>Semifinal</option><option>Final</option></select></label><label>Fecha <input id="poster-date" type="date"></label><button class="button button-ivory" id="poster-download">Descargar PNG</button></div><p id="poster-status" role="status"></p><canvas id="poster-canvas" width="1080" height="1920" style="width:min(100%,480px);height:auto;border:1px solid #14583a"></canvas></div></section>
-    <section class="paper-section" id="mapa"><div class="wrap"><h2 class="section-title">Andalucía tiene su propio ritmo</h2><p>Mapa gráfico de los clubes participantes.</p><select id="map-format" aria-label="Formato de Instagram"><option value="story">Historia · 9:16</option><option value="post">Publicación · 4:5</option></select> <button class="button button-ivory" id="map-export">Descargar cartel PNG</button> <button class="button button-ivory" id="map-svg-export">SVG</button><p id="map-status" role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="button button-ivory" id="map-reset">Vista Andalucía</button><button class="button button-ivory" id="map-plus">Ampliar +</button><button class="button button-ivory" id="map-minus">Reducir −</button><select id="map-focus" style="width:100%;max-width:100%;min-width:0" aria-label="Localidad"><option value="">Elegir localidad</option></select></div><div style="overflow:hidden;width:100%;max-width:100%;min-width:0;border:1px solid #14583a"><svg xmlns="http://www.w3.org/2000/svg" id="club-map" viewBox="0 0 1600 1100" style="display:block;width:100%;max-width:100%;height:auto;background:#f6f1e4;touch-action:pan-y" aria-label="Mapa vectorial de Andalucía"></svg></div><div id="map-pending"></div></div></section>
+    <section class="paper-section" id="mapa"><div class="wrap"><h2 class="section-title">Andalucía tiene su propio ritmo</h2><p>Mapa gráfico de los clubes participantes.</p><select id="map-format" aria-label="Formato de Instagram"><option value="story">Historia · 9:16</option><option value="post">Publicación · 4:5</option></select> <select id="map-quality" aria-label="Resolución del cartel"><option value="4">Máxima · 4×</option><option value="3">HD · 3×</option><option value="2">Alta · 2×</option><option value="1">Estándar · 1×</option></select> <button class="button button-ivory" id="map-export">Descargar cartel PNG</button> <button class="button button-ivory" id="map-svg-export">SVG</button><p id="map-status" role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="button button-ivory" id="map-reset">Vista Andalucía</button><button class="button button-ivory" id="map-plus">Ampliar +</button><button class="button button-ivory" id="map-minus">Reducir −</button><select id="map-focus" style="width:100%;max-width:100%;min-width:0" aria-label="Localidad"><option value="">Elegir localidad</option></select></div><div style="overflow:hidden;width:100%;max-width:100%;min-width:0;border:1px solid #14583a"><svg xmlns="http://www.w3.org/2000/svg" id="club-map" viewBox="0 0 1600 1100" style="display:block;width:100%;max-width:100%;height:auto;background:#f6f1e4;touch-action:pan-y" aria-label="Mapa vectorial de Andalucía"></svg></div><div id="map-pending"></div></div></section>
     <section class="stats-section" id="estadisticas" aria-labelledby="stats-heading">
       <div class="wrap">
         <div class="section-top">
@@ -1356,18 +1356,27 @@ try{
  out.append(el('path',{d:'M170 '+rule+'H510 M570 '+rule+'H910',stroke:'#c2a15b','stroke-width':2}),el('path',{d:'M540 '+(rule-5)+'l5 5 -5 5 -5 -5Z',fill:'#c2a15b'}));
  const map=svg.cloneNode(true);map.removeAttribute('style');map.removeAttribute('id');
  map.setAttribute('viewBox','85 150 1430 850');map.setAttribute('x',55);map.setAttribute('y',rule+16);map.setAttribute('width',970);map.setAttribute('height',story?520:365);
- const bg=map.querySelector('rect');if(bg)bg.remove();
- const title=Array.from(map.children).find(n=>n.tagName.toLowerCase()==='text'&&n.textContent.includes('PROPIO RITMO'));if(title)title.remove();
- // Keep province names clear of the club badges in the exported map.
- const occupied=[];
- for(const image of map.querySelectorAll('image')){
-  const g=image.parentElement, tr=g&&g.getAttribute('transform'),m=tr&&tr.match(/translate\(\s*([-\d.]+)[ ,]+([-\d.]+)/);
-  if(m)occupied.push([Number(m[1])-23,Number(m[2])-23,Number(m[1])+23,Number(m[2])+23]);
+ // Export the geography at its real positions. The club crests appear in the grid below.
+ const labels=Array.from(map.children).filter(n=>n.tagName.toLowerCase()==='text'&&!n.textContent.includes('PROPIO RITMO')).map(n=>({name:n.textContent,x:Number(n.getAttribute('x')),y:Number(n.getAttribute('y'))}));
+ for(const n of Array.from(map.children)){
+  const tag=n.tagName.toLowerCase();
+  if(tag==='rect'||tag==='g'||tag==='text')n.remove();
  }
- for(const node of Array.from(map.children).filter(n=>n.tagName.toLowerCase()==='text')){
-  const x=Number(node.getAttribute('x')),y=Number(node.getAttribute('y')),w=node.textContent.length*8.5;
-  if(occupied.some(b=>x-w/2<b[2]&&x+w/2>b[0]&&y-20<b[3]&&y+4>b[1]))node.remove();
+ const pins=Array.from(new Map(points.map(p=>[p.x+','+p.y,[p.x,p.y]])).values()),placed=[];
+ const measure=document.createElement('canvas').getContext('2d');measure.font='bold 20px Arial, sans-serif';
+ for(const l of labels){
+  const width=measure.measureText(l.name).width+12,height=25;
+  const candidates=[[0,0],[0,-30],[0,30],[-40,-20],[40,-20],[-40,20],[40,20],[0,-58],[0,58]];
+  let chosen=null;
+  for(const [dx,dy] of candidates){
+   const x=l.x+dx,y=l.y+dy,box=[x-width/2,y-height/2,x+width/2,y+height/2];
+   if(pins.some(([px,py])=>px>box[0]-10&&px<box[2]+10&&py>box[1]-10&&py<box[3]+10))continue;
+   if(placed.some(q=>box[0]<q[2]&&box[2]>q[0]&&box[1]<q[3]&&box[3]>q[1]))continue;
+   chosen={x,y,box};break;
+  }
+  if(chosen){placed.push(chosen.box);map.append(el('text',{x:chosen.x,y:chosen.y+7,'text-anchor':'middle','font-family':'Arial, sans-serif','font-size':20,'font-weight':'bold',fill:'#07563d',stroke:'#fffdf7','stroke-width':4,'paint-order':'stroke'},l.name))}
  }
+ for(const [x,y] of pins)map.append(el('circle',{cx:x,cy:y,r:7,fill:'#fffdf7',stroke:'#07563d','stroke-width':2}),el('circle',{cx:x,cy:y,r:3.5,fill:'#b5934f'}));
  out.append(map);
  const list=clubs.slice().sort((a,b)=>plain(a.name).localeCompare(plain(b.name),'es'));
  const cols=story?4:5,rows=Math.max(1,Math.ceil(list.length/cols));
@@ -1388,58 +1397,80 @@ try{
   }
   return {lines:[name],size:9,leading:10.3};
  }
- // Glazed ceramic colours, distributed across the club grid.
- const glazes=['#174b3a','#174568','#793d29','#354e75','#60406c','#285c5c','#76532b','#3e5532',
- '#225b48','#265778','#87452e','#435b82','#70486e','#30635d','#80572d','#4b6038',
- '#1d503e','#214d71','#80402b','#394d76','#67436b','#275b62','#745029','#405333',
- '#245541','#294f70','#74402f','#3e5478','#63466d','#315c55','#79562e','#495a35'];
+ // A consistent ivory glaze and fine ceramic borders for every club.
+ const glaze=el('linearGradient',{id:'ivory-glaze',x1:'0%',y1:'0%',x2:'0%',y2:'100%'});
+ glaze.append(el('stop',{offset:'0%','stop-color':'#fffdf7'}),el('stop',{offset:'100%','stop-color':'#f1eadb'}));defs.append(glaze);
  function rosette(cx,cy,r){
   const p=[];for(let j=0;j<16;j++){const a=j*Math.PI/8-Math.PI/2,rr=j%2?r*.48:r;p.push((cx+Math.cos(a)*rr)+' '+(cy+Math.sin(a)*rr))}
   return 'M'+p.join('L')+'Z';
  }
  list.forEach((c,i)=>{
-  const left=55+cw*(i%cols)+4,y=gridTop+Math.floor(i/cols)*rh+3,w=cw-8,h=rh-6,cx=left+w/2;
-  const glaze=glazes[(i*7)%glazes.length],cut=Math.min(9,h*.09);
+  const left=55+cw*(i%cols)+5,y=gridTop+Math.floor(i/cols)*rh+4,w=cw-10,h=rh-8,cx=left+w/2;
+  const cut=Math.min(8,h*.09);
   function frame(inset){const x=left+inset,yy=y+inset,ww=w-2*inset,hh=h-2*inset;
    return 'M'+(x+cut)+' '+yy+'H'+(x+ww-cut)+'L'+(x+ww)+' '+(yy+cut)+'V'+(yy+hh-cut)+'L'+(x+ww-cut)+' '+(yy+hh)+'H'+(x+cut)+'L'+x+' '+(yy+hh-cut)+'V'+(yy+cut)+'Z';
   }
-  out.append(el('path',{d:frame(0),fill:glaze,stroke:'#b99a58','stroke-width':1.5}),
-   el('path',{d:frame(4),fill:'none',stroke:'#e2c888','stroke-width':.9,opacity:.8}));
-  const r=story?6:4, inset=story?13:10;
+  out.append(el('path',{d:frame(0),fill:'url(#ivory-glaze)',stroke:'#357254','stroke-width':1.6}),
+   el('path',{d:frame(4),fill:'none',stroke:'#c2a15b','stroke-width':.85}));
+  const r=story?4.5:3, inset=story?12:9;
   for(const [xx,yy] of [[left+inset,y+inset],[left+w-inset,y+inset],[left+inset,y+h-inset],[left+w-inset,y+h-inset]]){
-   out.append(el('path',{d:rosette(xx,yy,r),fill:'#e5cb90',opacity:.8}));
+   out.append(el('path',{d:rosette(xx,yy,r),fill:'#397052',opacity:.8}));
   }
-  const logo=Math.min(story?49:30,h*.37,w*.42),logoY=y+8,rad=logo/2+3;
-  const clipId='club-crest-'+i,clip=el('clipPath',{id:clipId});
-  clip.append(el('rect',{x:cx-logo/2,y:logoY,width:logo,height:logo,rx:story?5:3}));defs.append(clip);
-  out.append(el('rect',{x:cx-rad,y:logoY-3,width:rad*2,height:rad*2,rx:story?7:4,fill:'#fff8e9',stroke:'#c2a15b','stroke-width':1}));
-  if(c.crest)out.append(el('image',{href:plain(c.crest),x:cx-logo/2,y:logoY,width:logo,height:logo,'clip-path':'url(#'+clipId+')',preserveAspectRatio:'xMidYMid meet'}));
-  else txt(cx,logoY+logo*.68,plain(c.code||'CLUB'),logo*.28,'#07563d','Arial, sans-serif');
-  const textTop=logoY+logo+5,available=y+h-7-textTop;
+  const logo=Math.min(story?54:34,h*.42,w*.4),logoY=y+8;
+  if(c.crest)out.append(el('image',{href:plain(c.crest),x:cx-logo/2,y:logoY,width:logo,height:logo,preserveAspectRatio:'xMidYMid meet'}));
+  else txt(cx,logoY+logo*.7,plain(c.code||'CLUB'),logo*.28,'#07563d','Arial, sans-serif');
+  const textTop=logoY+logo+4,available=y+h-7-textTop;
   const fitted=fitName(plain(c.name),w-32,available,story?17:12.5);
   const first=textTop+(available-fitted.lines.length*fitted.leading)/2+fitted.size;
-  fitted.lines.forEach((line,j)=>txt(cx,first+j*fitted.leading,line,fitted.size,'#fff8e9','Arial, sans-serif'));
+  fitted.lines.forEach((line,j)=>txt(cx,first+j*fitted.leading,line,fitted.size,'#164c36','Arial, sans-serif'));
  });
  txt(540,H-(story?57:42),'15 AÑOS · '+list.length+' EQUIPOS · UNA MISMA ILUSIÓN',story?20:17);
  let failed=0;
  await Promise.all(Array.from(out.querySelectorAll('image')).map(async im=>{
   const href=im.getAttribute('href');if(!href||href.startsWith('data:'))return;
-  try{const res=await fetch(href);if(!res.ok)throw Error();const blob=await res.blob();
-   const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)});im.setAttribute('href',data);
+  try{
+   const res=await fetch(href);if(!res.ok)throw Error();
+   const blob=await res.blob(),data=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);
+   });
+   im.setAttribute('href',data);
   }catch(e){failed++;im.remove()}
  }));
- if(!vector){out.setAttribute('width',W*3);out.setAttribute('height',H*3)}
- const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)],{type:'image/svg+xml;charset=utf-8'}));
  const a=document.createElement('a');
- if(vector){a.href=url;a.download='interclub-'+(story?'historia':'publicacion')+'.svg';a.click()}
- else{
-  const im=new Image();await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=url});
-  const canvas=document.createElement('canvas');canvas.width=W*3;canvas.height=H*3;
-  const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(im,0,0,W*3,H*3);
-  a.href=canvas.toDataURL('image/png');a.download='interclub-'+(story?'historia':'publicacion')+'-HD-'+canvas.width+'x'+canvas.height+'.png';a.click();
+ function svgUrl(){
+  return URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)],{type:'image/svg+xml;charset=utf-8'}));
  }
- setTimeout(()=>URL.revokeObjectURL(url),1000);
- if(failed)status.textContent='Cartel exportado; '+failed+' imágenes no se pudieron incorporar.';
+ if(vector){
+  const url=svgUrl();a.href=url;a.download='interclub-'+(story?'historia':'publicacion')+'.svg';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+ }else{
+  const requested=Number(document.getElementById('map-quality')?.value||4);
+  const scales=[4,3,2,1].filter(s=>s<=requested);let png=null,actual=0;
+  for(const scale of scales){
+   let url=null,canvas=null;
+   try{
+    out.setAttribute('width',W*scale);out.setAttribute('height',H*scale);
+    url=svgUrl();const im=new Image();
+    await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=url});
+    canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
+    const ctx=canvas.getContext('2d');if(!ctx)throw Error();
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    ctx.drawImage(im,0,0,canvas.width,canvas.height);
+    png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(png&&png.size){actual=scale;break}
+   }catch(e){}finally{
+    if(url)URL.revokeObjectURL(url);
+    if(canvas){canvas.width=0;canvas.height=0}
+   }
+  }
+  if(!png||!actual)throw Error('El dispositivo no pudo generar el PNG');
+  const pngUrl=URL.createObjectURL(png);a.href=pngUrl;
+  a.download='interclub-'+(story?'historia':'publicacion')+'-'+W*actual+'x'+H*actual+'.png';a.click();
+  setTimeout(()=>URL.revokeObjectURL(pngUrl),3000);
+  if(actual<requested)status.textContent='Descarga completada a '+W*actual+' × '+H*actual+' px por la memoria disponible.';
+ }
+ if(failed)status.textContent='Cartel exportado. No se pudieron incorporar '+failed+' escudos.';
+
 }catch(e){status.textContent='No se pudo exportar el cartel: '+e.message}finally{button.disabled=false}
 }button.onclick=()=>exportPoster(false);document.getElementById('map-svg-export').onclick=()=>exportPoster(true);window.refreshClubMap=refresh;refresh()})();
 
