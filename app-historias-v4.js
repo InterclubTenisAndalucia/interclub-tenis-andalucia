@@ -951,3 +951,72 @@ async function saveStoryCanvas(canvas,m){const blob=await new Promise(resolve=>c
 function storyGlobal(m){const parts=storyParts(m);if(!parts.length)return "VS";let h=0,a=0;for(const p of parts){let x=0,y=0;for(const [u,v] of p.sets||[]){const hi=Math.max(u,v),lo=Math.min(u,v);if(!((hi===6&&lo<=4)||(hi===7&&(lo===5||lo===6))||(hi>=10&&hi-lo>=2)))continue;if(u>v)x++;else y++}if(x>=2)h++;else if(y>=2)a++}return h+" — "+a}
 
 function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remove();const d=document.createElement("dialog");d.id="story-editor-dialog";d.style.cssText="width:min(94vw,620px);max-height:90vh;overflow:auto;background:#f7f2e3;color:#154c36;border:4px double #154c36;padding:16px;box-sizing:border-box";d.innerHTML='<h2>Diseña tu cartel</h2><p>Personaliza el resultado antes de descargarlo.</p><div style="display:grid;gap:12px"><label>Estilo <select name="style"><option value="tile">Azulejo tradicional</option><option value="sport">Deportivo</option><option value="institution">Institucional dorado</option></select></label><label>Fotografías <input name="photo" type="range" min="48" max="70" value="68"></label><label>Nombres <input name="name" type="range" min="26" max="38" value="34"></label><label>Resultado global <input name="score" type="range" min="48" max="100" value="86"></label><label><input name="date" type="checkbox" checked> Mostrar fecha</label><button type="button" data-preview>Actualizar vista previa</button><div data-image style="text-align:center"></div><button type="button" data-download>Descargar PNG · 2160 × 3840</button><button type="button" data-close>Cerrar</button></div>';document.body.append(d);d.showModal();const get=n=>d.querySelector('[name="'+n+'"]');let canvas;const preview=async()=>{const b=d.querySelector("[data-preview]"),dl=d.querySelector("[data-download]");b.disabled=dl.disabled=true;try{canvas=await drawStory(m,{style:get("style").value,photo:+get("photo").value,name:+get("name").value,score:+get("score").value,date:get("date").checked});canvas.style.cssText="width:100%;max-width:320px;height:auto";d.querySelector("[data-image]").replaceChildren(canvas)}catch(e){d.querySelector("[data-image]").textContent=e.message}finally{b.disabled=dl.disabled=false}};d.querySelector("[data-preview]").onclick=preview;d.querySelector("[data-download]").onclick=async()=>{await preview();if(canvas)await saveStoryCanvas(canvas,m)};d.querySelector("[data-close]").onclick=()=>d.close();d.addEventListener("close",()=>d.remove());preview()}
+
+
+/* Cartel general de jornada — datos oficiales, sin modificar encuentros */
+(function roundPosterFeature(){
+  const init=()=>{
+    const studio=document.querySelector('#carteles .wrap'),toolbar=document.querySelector('#enfrentamientos .match-toolbar');
+    if(!studio||document.getElementById('round-poster-open'))return;
+    const block=document.createElement('div');block.style.cssText='padding:16px;margin:18px 0;border:1px solid #b69a52;border-radius:14px';
+    block.innerHTML='<strong>Cartel general de jornada</strong><p>Todos los enfrentamientos oficiales, escudos y horarios disponibles en una sola imagen.</p><button id="round-poster-open" type="button" class="button button-ivory">Ver cartel de la jornada</button>';
+    studio.querySelector('h2')?.after(block);
+    const open=(preset)=>{
+      if(!state.live){window.alert('Los datos oficiales todavía se están cargando.');return}
+      const all=[...(state.scheduledMatches||[]),...state.matches],rounds=[...new Set(all.map(m=>m.round))].sort((a,b)=>a-b);
+      if(!rounds.length){window.alert('No hay jornadas publicadas todavía.');return}
+      document.getElementById('round-poster-dialog')?.remove();
+      const d=document.createElement('dialog');d.id='round-poster-dialog';d.style.cssText='width:min(94vw,690px);max-height:90dvh;overflow:auto;background:#f7f2e3;color:#154c36;border:3px double #b69a52;border-radius:16px;padding:18px;box-sizing:border-box';
+      d.innerHTML='<h2 style="margin:0 0 12px">Cartel general de jornada</h2><div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><label>Jornada <select data-round></select></label><button type="button" data-download disabled>Descargar PNG · Alta calidad</button><button type="button" data-close>Cerrar</button></div><p data-status role="status"></p><div data-preview style="text-align:center"></div>';
+      document.body.append(d);const sel=d.querySelector('[data-round]'),dl=d.querySelector('[data-download]'),status=d.querySelector('[data-status]');
+      for(const r of rounds)sel.add(new Option('Jornada '+r,r));if(rounds.map(String).includes(String(preset)))sel.value=String(preset);
+      let version=0,canvas=null;
+      const loadImage=async url=>{if(!url)return null;return new Promise(resolve=>{const im=new Image();im.crossOrigin='anonymous';let settled=false;const finish=v=>{if(settled)return;settled=true;clearTimeout(timer);resolve(v)};const timer=setTimeout(()=>finish(null),5000);im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=url})};
+      const preview=async()=>{
+        const v=++version;canvas=null;dl.disabled=true;status.textContent='Preparando cartel…';
+        try{
+          const matches=all.filter(m=>String(m.round)===sel.value).sort((a,b)=>a.home.localeCompare(b.home,'es'));
+          const names=new Map(state.clubs.map(c=>[c.name,c]));
+          const clubs=[...new Set(matches.flatMap(m=>[m.home,m.away]))];
+          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-15.png'),loadImage('assets/azulejo-andaluz.svg'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
+          if(v!==version||!d.isConnected)return;
+          const pics=new Map(clubs.map((n,i)=>[n,images[i]]));
+          const W=1080,H=1920,green='#103f30',paper='#f7f0dc',gold='#ba9b51';
+          const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;cv.setAttribute('aria-label','Cartel de jornada '+sel.value+' con '+matches.length+' enfrentamientos');const c=cv.getContext('2d');c.scale(2,2);
+          const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+          function text(t,x,y,size,color=green,align='center',weight='700',family='Georgia'){c.fillStyle=color;c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y)}
+          function fit(t,x,y,max,size,color=green,align='center',family='Arial'){let s=size;do{c.font='700 '+s+'px '+family;if(c.measureText(t).width<=max)break;s--}while(s>14);text(t,x,y,s,color,align,'700',family)}
+          function wrapped(t,x,y,max,size){let lines=[],line='';c.font='700 '+size+'px Arial';for(const word of t.split(/\s+/)){const next=line?line+' '+word:word;if(line&&c.measureText(next).width>max){lines.push(line);line=word}else line=next}if(line)lines.push(line);if(lines.length>2){fit(t,x,y,max,size);return}lines.forEach((s,i)=>fit(s,x,y+(i-(lines.length-1)/2)*(size+2),max,size))}
+          function pic(im,x,y,w,h){if(!im)return;const s=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x+(w-im.naturalWidth*s)/2,y+(h-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s)}
+          rect(0,0,W,H,green);
+          if(tile){for(let y=0;y<H;y+=100)for(let x=0;x<W;x+=100)pic(tile,x,y,100,100)}
+          rect(30,30,1020,1860,gold);rect(37,37,1006,1846,paper);rect(46,46,988,226,green);
+          pic(logo,69,67,140,130);
+          fit('XV INTERCLUB TENIS ANDALUCÍA',logo?620:540,100,logo?780:940,37,paper,'center','Georgia');
+          text('15º ANIVERSARIO  ·  2027',logo?620:540,143,24,gold);
+          text('JORNADA '+sel.value,540,216,65,paper);
+          text(clubs.length+' EQUIPOS  ·  '+matches.length+' ENFRENTAMIENTOS',540,303,29);
+          rect(58,335,964,52,green);text('LOCAL',275,361,24,paper);text('VISITANTE',805,361,24,paper);
+          const rowH=Math.min(88,Math.floor(1350/Math.max(1,matches.length)));
+          matches.forEach((m,i)=>{
+            const y=390+i*rowH;rect(58,y,964,rowH-3,i%2?'#eee5d0':'#fffaf0');
+            const center=y+rowH*.36,crestSize=Math.min(47,rowH*.56);
+            pic(pics.get(m.home),73,center-crestSize/2,crestSize,crestSize);pic(pics.get(m.away),1007-crestSize,center-crestSize/2,crestSize,crestSize);
+            wrapped(m.home,305,center,345,Math.min(25,Math.floor(rowH*.31)));wrapped(m.away,775,center,345,Math.min(25,Math.floor(rowH*.31)));
+            text('VS',540,center,24,gold);
+            const date=m.date&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)?m.date.split('-').reverse().join('/')+' · ':'';
+            const hour=typeof m.time==='string'&&/^\d{2}:\d{2}/.test(m.time)?m.time.slice(0,5):'Horario por confirmar';
+            text(date+hour,540,y+rowH*.82,Math.min(19,Math.floor(rowH*.23)),green,'center','500','Arial');
+          });
+          rect(46,1773,988,101,green);fit('Andalucía juega. Un solo Interclub.',540,1824,920,38,paper,'center','Georgia');
+          cv.style.cssText='display:block;width:100%;max-width:480px;height:auto;margin:auto;border:1px solid #b69a52';
+          d.querySelector('[data-preview]').replaceChildren(cv);canvas=cv;dl.disabled=false;const missing=clubs.filter(n=>!pics.get(n)).length;status.textContent=matches.length+' enfrentamientos · 2160 × 3840 px'+(missing?' · '+missing+' escudos no disponibles.':'');
+        }catch(e){if(v===version)status.textContent='No se pudo preparar el cartel: '+e.message}
+      };
+      sel.addEventListener('change',preview);dl.onclick=()=>{if(!canvas)return;const r=sel.value;canvas.toBlob(blob=>{if(!blob){status.textContent='No se pudo exportar la imagen.';return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Interclub-XV-Jornada-'+r+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)},'image/png')};d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{version++;d.remove()});d.showModal();preview();
+    };
+    block.querySelector('button').onclick=()=>open(document.getElementById('round-filter')?.value);
+    if(toolbar){const b=document.createElement('button');b.type='button';b.className='button button-ivory';b.textContent='Cartel de jornada';b.onclick=()=>open(document.getElementById('round-filter')?.value);toolbar.append(b)}
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
