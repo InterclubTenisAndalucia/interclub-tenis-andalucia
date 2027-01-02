@@ -294,7 +294,6 @@ function matchPlayersMarkup(names, clubName) {
 }
 
 function renderMatches(round) {
-  renderOfficialCalendar();
   const list = document.getElementById("match-list");
   const toolbar = document.querySelector(".match-toolbar");
   const calendar=[...state.matches,...(state.scheduledMatches||[])];
@@ -666,6 +665,7 @@ async function loadData() {
   renderPlayers();
   renderSampleStats();
   renderMatches("all");
+  if (location.hash === "#calendario") renderOfficialCalendar();
   const rounds = Array.from(new Set([...state.matches,...state.scheduledMatches].map((match) => match.round))).sort((a, b) => a - b);
   const roundFilter = document.getElementById("round-filter");
   if (roundFilter) {
@@ -1056,9 +1056,11 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
 /* Calendario XV: vista de solo lectura de los encuentros oficiales. */
 function renderOfficialCalendar(){
   const root=document.getElementById("calendario");
-  if(!root)return;
+  if(!root || !state.live)return;
+  if(root._calendarMatches===state.matches && root._calendarScheduled===state.scheduledMatches)return;
+  root._calendarMatches=state.matches;root._calendarScheduled=state.scheduledMatches;
   const round=root.querySelector("[data-cal-round]"),club=root.querySelector("[data-cal-club]"),list=root.querySelector("[data-cal-list]"),status=root.querySelector("[data-cal-status]"),stats=root.querySelector("[data-cal-stats]");
-  const all=[...(state.scheduledMatches||[]),...state.matches];
+  const all=[...(state.scheduledMatches||[]),...state.matches].sort((a,b)=>a.round-b.round||String(a.date||"9999").localeCompare(String(b.date||"9999"))||a.home.localeCompare(b.home,"es"));
   const rounds=[...new Set(all.map(m=>m.round))].sort((a,b)=>a-b);
   const names=[...new Set(all.flatMap(m=>[m.home,m.away]))].sort((a,b)=>a.localeCompare(b,"es"));
   const oldRound=round.value,oldClub=club.value;
@@ -1066,25 +1068,30 @@ function renderOfficialCalendar(){
   club.replaceChildren(new Option("Todos los clubes","all"),...names.map(n=>new Option(n,n)));
   if([...round.options].some(o=>o.value===oldRound))round.value=oldRound;
   if([...club.options].some(o=>o.value===oldClub))club.value=oldClub;
+  const validDate=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d);
+  const formatter=new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+  const dateLabel=d=>formatter.format(new Date(d+"T12:00:00Z"));
+  const map=new Map(state.clubs.map(c=>[c.name,c]));
+  const teams=new Map();
+  const team=(name,side)=>{const key=side+"|"+name;if(!teams.has(key))teams.set(key,'<div class="ita-cal-team">'+crestMarkup(map.get(name))+'<span><small>'+side+'</small><b>'+escapeHTML(name)+'</b></span></div>');return teams.get(key)};
+  let lastSelection=null;
   function paint(){
+    const selection=round.value+"|"+club.value;if(selection===lastSelection)return;lastSelection=selection;
     const matches=all.filter(m=>(round.value==="all"||String(m.round)===round.value)&&(club.value==="all"||m.home===club.value||m.away===club.value));
-    const validDate=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d);
-    const dateLabel=d=>new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(d+"T12:00:00Z"));
-    const map=new Map(state.clubs.map(c=>[c.name,c]));
-    const team=(name,side)=>'<div class="ita-cal-team">'+crestMarkup(map.get(name))+'<span><small>'+side+'</small><b>'+escapeHTML(name)+'</b></span></div>';
-    stats.innerHTML='<span><strong>'+matches.length+'</strong> cruces</span><span><strong>'+matches.filter(m=>validDate(m.date)).length+'</strong> con fecha</span><span><strong>'+matches.filter(m=>!validDate(m.date)).length+'</strong> pendientes de fecha</span>';
+    const dated=matches.filter(m=>validDate(m.date)).length;
+    stats.innerHTML='<span><strong>'+matches.length+'</strong> cruces</span><span><strong>'+dated+'</strong> con fecha</span><span><strong>'+(matches.length-dated)+'</strong> pendientes de fecha</span>';
     status.textContent=matches.length===1?"1 encuentro":matches.length+" encuentros";
     if(!matches.length){list.innerHTML='<p class="ita-cal-empty">No hay encuentros para esta selección.</p>';return;}
     const groups=new Map();
-    for(const m of matches.sort((a,b)=>a.round-b.round||String(a.date||"9999").localeCompare(String(b.date||"9999"))||a.home.localeCompare(b.home,"es"))){
+    for(const m of matches){
       const date=validDate(m.date)?m.date:"pending",key=m.round+"|"+date;
       if(!groups.has(key))groups.set(key,{round:m.round,date,matches:[]});
       groups.get(key).matches.push(m);
     }
-    list.innerHTML=[...groups.values()].map(g=>'<section class="ita-cal-group"><div class="ita-cal-grouphead"><div><small>JORNADA '+escapeHTML(g.round)+'</small><h3>'+escapeHTML(g.date==="pending"?"Fecha por confirmar":dateLabel(g.date))+'</h3></div><span>'+g.matches.length+' '+(g.matches.length===1?"cruce":"cruces")+'</span></div><div class="ita-cal-grid">'+g.matches.map(m=>'<article class="ita-cal-fixture"><div class="ita-cal-pair">'+team(m.home,"LOCAL")+'<strong class="ita-cal-vs">'+escapeHTML(storyGlobal(m))+'</strong>'+team(m.away,"VISITANTE")+'</div><div class="ita-cal-meta"><span>'+escapeHTML(storyStatus(m))+'</span><span>Horario por confirmar</span></div></article>').join("")+'</div></section>').join("");
+    list.innerHTML=[...groups.values()].map(g=>'<section class="ita-cal-group"><div class="ita-cal-grouphead"><div><small>JORNADA '+escapeHTML(g.round)+'</small><h3>'+escapeHTML(g.date==="pending"?"Fecha por confirmar":dateLabel(g.date))+'</h3></div><span>'+g.matches.length+' '+(g.matches.length===1?"cruce":"cruces")+'</span></div><div class="ita-cal-grid">'+g.matches.map(m=>'<article class="ita-cal-fixture"><div class="ita-cal-pair">'+team(m.home,"LOCAL")+'<strong class="ita-cal-vs">'+escapeHTML(storyGlobal(m))+'</strong>'+team(m.away,"VISITANTE")+'</div><div class="ita-cal-meta"><span>'+escapeHTML(storyStatus(m))+'</span><span>'+escapeHTML(m.time||m.scheduled_time||'Horario por confirmar')+'</span></div></article>').join("")+'</div></section>').join("");
   }
   round.onchange=paint;club.onchange=paint;
   root.querySelector("[data-cal-reset]").onclick=()=>{round.value=club.value="all";paint()};
-  root.querySelector("[data-cal-details]").onclick=()=>{const r=document.getElementById("round-filter");if(r&&[...r.options].some(o=>o.value===round.value)){r.value=round.value;r.dispatchEvent(new Event("change"))}document.getElementById("match-list")?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})};
+  root.querySelector("[data-cal-details]").onclick=()=>{const r=document.getElementById("round-filter");if(r&&[...r.options].some(o=>o.value===round.value)){r.value=round.value;r.dispatchEvent(new Event("change"))}location.hash="enfrentamientos"};
   paint();
 }
