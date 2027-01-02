@@ -982,71 +982,49 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
           const matches=all.filter(m=>String(m.round)===sel.value).sort((a,b)=>a.home.localeCompare(b.home,'es'));
           const names=new Map(state.clubs.map(c=>[c.name,c]));
           const clubs=[...new Set(matches.flatMap(m=>[m.home,m.away]))];
-          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-logo.png'),loadImage('assets/azulejo-andaluz.svg'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
+          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-logo.png'),loadImage('https://cdn.pika.art/v2/creation/uploads/c37fae4c-5c5c-48ae-ad9f-c4fc17531305/94dbbb89553945f3aaaa9a92f3b3e961.png'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
           if(v!==version||!d.isConnected)return;
           const pics=new Map(clubs.map((n,i)=>[n,images[i]]));
-          const W=1080,H=1920,green='#104731',deep='#073a28',paper='#fbf4df',gold='#bb8a35',blue='#164b81',ink='#122e24';
+          const W=1080,H=1920,deep='#06452c',paper='#fbf1d9',gold='#b88a35',ink='#143326';
+          if(!tile||!logo)throw Error('No se pudo cargar la plantilla o el logo oficial. Reintenta.');
           const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;cv.setAttribute('aria-label','Cartel de jornada '+sel.value+' con '+matches.length+' enfrentamientos');const c=cv.getContext('2d');c.scale(2,2);
           const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
           function text(t,x,y,size,color=ink,align='center',weight='700',family='Georgia'){c.fillStyle=color;c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y)}
-          function fit(t,x,y,max,size,color=ink,align='center',family='Georgia',weight='700'){let z=size;do{c.font=weight+' '+z+'px '+family;if(c.measureText(t).width<=max)break;z--}while(z>12);text(t,x,y,z,color,align,weight,family)}
-          function team(t,x,y,max,size){t=String(t).toLocaleUpperCase('es');let lines=[],line='';c.font='700 '+size+'px Georgia';for(const word of t.split(/\s+/)){const next=line?line+' '+word:word;if(line&&c.measureText(next).width>max){lines.push(line);line=word}else line=next}if(line)lines.push(line);if(lines.length>3){fit(t,x,y,max,size,ink,'left');return}if(lines.length===3)size=Math.min(size,20);lines.forEach((v,i)=>fit(v,x,y+(i-(lines.length-1)/2)*(size+2),max,size,ink,'left'))}
+          function fit(t,x,y,max,size,color=ink,align='center',family='Georgia',weight='700'){let z=size;do{c.font=weight+' '+z+'px '+family;if(c.measureText(t).width<=max)break;z--}while(z>11);text(t,x,y,z,color,align,weight,family)}
+          function team(t,x,y,max,size){t=String(t).toLocaleUpperCase('es');let lines=[],line='';c.font='700 '+size+'px Georgia';for(const word of t.split(/\s+/)){const n=line?line+' '+word:word;if(line&&c.measureText(n).width>max){lines.push(line);line=word}else line=n}if(line)lines.push(line);if(lines.length>3){fit(t,x,y,max,size,ink,'left');return}if(lines.length===3)size=Math.min(size,18);lines.forEach((v,i)=>fit(v,x,y+(i-(lines.length-1)/2)*(size+1),max,size,ink,'left'))}
           function pic(im,x,y,w,h){if(!im||!im.naturalWidth||!im.naturalHeight)return;const z=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x+(w-im.naturalWidth*z)/2,y+(h-im.naturalHeight*z)/2,im.naturalWidth*z,im.naturalHeight*z)}
-          function roundRect(x,y,w,h,r,fill,border,sw=1){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(border){c.strokeStyle=border;c.lineWidth=sw;c.stroke()}}
-          function frame(x,y,w,h,fill,border,sw=3){let k=Math.min(34,h*.25);c.beginPath();c.moveTo(x+k,y);c.lineTo(x+w-k,y);c.quadraticCurveTo(x+w-k,y+k,x+w,y+k);c.lineTo(x+w,y+h-k);c.quadraticCurveTo(x+w-k,y+h-k,x+w-k,y+h);c.lineTo(x+k,y+h);c.quadraticCurveTo(x+k,y+h-k,x,y+h-k);c.lineTo(x,y+k);c.quadraticCurveTo(x+k,y+k,x+k,y);c.closePath();c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=sw;c.stroke()}}
-          function diamond(x,y,r,fill,outline){c.beginPath();c.moveTo(x,y-r*.73);c.lineTo(x+r,y);c.lineTo(x,y+r*.73);c.lineTo(x-r,y);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=outline;c.lineWidth=2;c.stroke()}
-          function flower(x,y,r,col){c.save();c.translate(x,y);for(let i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);c.beginPath();c.moveTo(0,-r*.10);c.bezierCurveTo(-r*.34,-r*.3,-r*.28,-r*.80,0,-r);c.bezierCurveTo(r*.28,-r*.80,r*.34,-r*.3,0,-r*.10);c.fillStyle=col;c.fill();c.strokeStyle='#e6c883';c.lineWidth=.9;c.stroke();c.restore()}c.beginPath();c.arc(0,0,r*.17,0,Math.PI*2);c.fillStyle=gold;c.fill();c.restore()}
-          function corner(x,y,flipX,flipY){c.save();c.translate(x,y);c.scale(flipX,flipY);c.beginPath();c.moveTo(0,0);c.lineTo(230,0);c.bezierCurveTo(194,28,187,86,125,94);c.bezierCurveTo(119,158,65,161,0,230);c.closePath();c.fillStyle='#f3e7c7';c.fill();c.strokeStyle=gold;c.lineWidth=5;c.stroke();c.clip();c.strokeStyle=blue;c.lineWidth=7;c.beginPath();c.moveTo(5,206);c.bezierCurveTo(15,100,124,170,104,75);c.bezierCurveTo(90,14,145,34,218,6);c.stroke();for(const [a,b,r] of [[48,48,37],[128,32,28],[28,132,27],[91,89,18]])flower(a,b,r,blue);for(let i=0;i<5;i++){c.save();c.translate(53+i*23,157-i*27);c.rotate(-.8);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-17,-18,0,-36);c.quadraticCurveTo(17,-18,0,0);c.fillStyle=green;c.fill();c.restore()}c.restore()}
-          const bg=c.createLinearGradient(0,0,1080,1920);bg.addColorStop(0,'#fff9e9');bg.addColorStop(.58,'#f8f0db');bg.addColorStop(1,'#eee0bd');rect(0,0,W,H,bg);
-          // Subtle paper grain, deterministic so exports are repeatable.
-          c.save();c.globalAlpha=.065;let seed=2701;for(let i=0;i<16000;i++){seed=(seed*1664525+1013904223)>>>0;const x=seed%W;seed=(seed*1664525+1013904223)>>>0;const y=seed%H;rect(x,y,1+(seed%3),1,'#755727')}c.restore();
-          c.strokeStyle=green;c.lineWidth=10;c.strokeRect(7,7,1066,1906);c.strokeStyle=gold;c.lineWidth=3;c.strokeRect(16,16,1048,1888);c.strokeStyle='#e3c88a';c.lineWidth=1;c.strokeRect(23,23,1034,1874);
-          corner(20,20,1,1);corner(1060,20,-1,1);corner(20,1900,1,-1);corner(1060,1900,-1,-1);
-          // Official artwork only — no recreated tournament wordmark.
-          frame(238,34,604,168,deep,gold,5);
-          frame(248,44,584,148,green,'#e1bd6e',1.5);
-          if(!logo)throw Error('No se pudo cargar el logo oficial del Interclub');
-          pic(logo,327,47,426,141);
-          for(const [x,dir] of [[216,-1],[864,1]]){c.save();c.translate(x,125);c.scale(dir,1);c.strokeStyle=gold;c.lineWidth=2;c.beginPath();c.moveTo(0,55);c.quadraticCurveTo(45,0,21,-45);c.stroke();for(let j=0;j<6;j++){c.save();c.translate(5+j*4,45-j*16);c.rotate(-.6+j*.11);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(20,-3,19,-22);c.quadraticCurveTo(1,-16,0,0);c.fillStyle=gold;c.fill();c.restore()}c.restore()}
-          frame(370,207,340,36,'#e4be6e',gold,2);text('XV ANIVERSARIO',540,225,22,deep);
-          frame(73,254,934,99,deep,gold,5);frame(82,263,916,81,green,'#e4be6e',1);
-          flower(125,303,19,'#e7cc88');flower(955,303,19,'#e7cc88');
-          fit('JORNADA '+sel.value,540,303,752,66,paper);
-          text(clubs.length+' EQUIPOS  ·  '+matches.length+' ENFRENTAMIENTOS',540,382,29,deep);
-          const rowStart=430,rowH=Math.min(78,Math.floor(1250/Math.max(1,matches.length)));
-          text('LOCAL',250,414,16,green);text('VISITANTE',634,414,16,green);text('HORARIO',937,414,16,green);
-          const schedule=(m)=>{
-            const raw=String(m.date||'');
-            const date=/^\d{4}-\d{2}-\d{2}/.test(raw)?raw.slice(0,10).split('-').reverse().join('/'):'';
-            const val=String(m.time||m.scheduled_time||'');
-            const tm=val.match(/^([01]\d|2[0-3]):[0-5]\d/)||raw.match(/[T ]([01]\d|2[0-3]):[0-5]\d/);
-            const hour=tm?tm[0].replace(/^[T ]/,'')+' h':'';
-            return {date,hour,confirmed:!!(date||hour)};
-          };
-          roundRect(35,rowStart-4,1010,matches.length*rowH+8,18,'#e9d8b5',gold,3);
+          function rr(x,y,w,h,r,fill,border){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=2;c.stroke()}}
+          function diamond(x,y,r){c.beginPath();c.moveTo(x,y-r*.8);c.lineTo(x+r,y);c.lineTo(x,y+r*.8);c.lineTo(x-r,y);c.closePath();c.fillStyle=deep;c.fill();c.strokeStyle=gold;c.lineWidth=2;c.stroke()}
+          c.drawImage(tile,0,0,W,H);
+          // Keep the original painted ornamentation and replace all generated information.
+          // The official logo is drawn unchanged, on an opaque panel covering the sample logo.
+          rr(405,27,270,265,24,deep,null);
+          pic(logo,411,32,258,250);
+          // Remove the sample round title and counts using a clean ceramic panel.
+          rr(186,358,708,162,28,paper,gold);
+          fit('JORNADA '+sel.value,540,415,665,80,deep);
+          fit(clubs.length+' EQUIPOS  ·  '+matches.length+' ENFRENTAMIENTOS',540,485,670,28,deep);
+          // Overlay the entire sample schedule so no generated crest, name or time remains.
+          rr(42,530,996,1017,16,'#e6c891',gold);
+          const rowStart=536,rowH=1005/Math.max(1,matches.length);
+          const sched=m=>{const raw=String(m.date||''),date=/^\d{4}-\d{2}-\d{2}/.test(raw)?raw.slice(0,10).split('-').reverse().join('/'):'',val=String(m.time||m.scheduled_time||''),tm=val.match(/^([01]\d|2[0-3]):[0-5]\d/)||raw.match(/[T ]([01]\d|2[0-3]):[0-5]\d/);return {date,hour:tm?tm[0].replace(/^[T ]/,'')+' h':''}};
           matches.forEach((m,i)=>{
-            const y=rowStart+i*rowH,h=rowH-2,mid=y+h/2,sch=schedule(m),sz=Math.min(59,h-10);
-            rect(41,y,998,h,i%2?'#f7ecd3':'#fff9eb');
-            frame(49,mid-22,53,44,deep,gold,2);text(i+1,75,mid,25,paper);
-            pic(pics.get(m.home),112,mid-sz/2,sz,sz);team(m.home,180,mid,239,Math.min(23,Math.floor(h*.30)));
-            diamond(450,mid,28,deep,gold);text('VS',450,mid,17,paper);
-            pic(pics.get(m.away),488,mid-sz/2,sz,sz);team(m.away,557,mid,257,Math.min(23,Math.floor(h*.30)));
-            rect(823,y+8,1,h-16,'#c7a773');
-            if(sch.confirmed){roundRect(835,mid-24,193,48,9,deep,gold,1.5);if(sch.date&&sch.hour){fit(sch.date,931,mid-10,174,19,paper);fit(sch.hour,931,mid+11,174,19,paper)}else fit(sch.date||sch.hour,931,mid,174,20,paper)}
-            else{roundRect(835,mid-24,193,48,9,'#faf1dc',gold,1);text('Horario por',931,mid-9,17,ink,'center','600','Georgia');text('confirmar',931,mid+11,17,ink,'center','600','Georgia')}
-            rect(41,y+h,998,1,'#c8a05b');
+            const y=rowStart+i*rowH,h=rowH-1,mid=y+h/2,sz=Math.min(53,h-7),sc=sched(m);
+            rect(48,y,984,h,i%2?'#f5e8cb':'#fff4dd');
+            rect(48,y,58,h,deep);text(i+1,77,mid,Math.min(31,h*.56),paper);
+            pic(pics.get(m.home),113,mid-sz/2,sz,sz);team(m.home,177,mid,232,Math.min(23,Math.floor(h*.38)));
+            diamond(439,mid,25);text('VS',439,mid,17,paper);
+            pic(pics.get(m.away),475,mid-sz/2,sz,sz);team(m.away,539,mid,265,Math.min(23,Math.floor(h*.38)));
+            rect(815,y+5,1,h-10,gold);
+            const confirmed=sc.date||sc.hour;
+            rr(827,mid-Math.min(24,h*.40),196,Math.min(48,h*.80),10,confirmed?deep:'#fff3d9',gold);
+            if(sc.date&&sc.hour){fit(sc.date,925,mid-10,183,17,paper);fit(sc.hour,925,mid+10,183,17,paper)}
+            else if(confirmed)fit(sc.date||sc.hour,925,mid,183,20,paper);
+            else {text('Horario por',925,mid-8,17,ink,'center','600');text('confirmar',925,mid+10,17,ink,'center','600')}
+            rect(48,y+h,984,1,gold);
           });
-          // Stylised Andalusian white-village frieze, decorative rather than a real location.
-          const skyY=1693;
-          c.save();c.beginPath();c.rect(25,skyY,1030,145);c.clip();
-          c.beginPath();c.moveTo(25,1798);c.lineTo(25,1754);c.lineTo(180,1700);c.lineTo(300,1740);c.lineTo(410,1710);c.lineTo(540,1750);c.lineTo(670,1706);c.lineTo(850,1743);c.lineTo(1055,1698);c.lineTo(1055,1838);c.lineTo(25,1838);c.closePath();c.fillStyle='#b9c3a1';c.fill();
-          c.beginPath();c.moveTo(25,1838);c.lineTo(25,1794);c.quadraticCurveTo(200,1749,395,1795);c.quadraticCurveTo(650,1746,1055,1778);c.lineTo(1055,1838);c.closePath();c.fillStyle='#648369';c.fill();
-          for(let i=0;i<27;i++){const x=85+i*34,y=1780+(i*19%29),bw=28+(i*7%14),bh=22+(i*11%21);rect(x,y-bh,bw,bh,'#fff4d8');rect(x-1,y-bh,bw+2,4,'#a4793e');rect(x+5,y-12,4,7,'#466b54');rect(x+bw-10,y-12,4,7,'#466b54')}
-          rect(518,1718,30,87,'#f7ebc7');rect(527,1730,12,16,green);c.beginPath();c.moveTo(512,1718);c.lineTo(533,1694);c.lineTo(554,1718);c.fillStyle='#ae8345';c.fill();
-          c.restore();
-          frame(152,1824,776,67,deep,gold,4);fit('Andalucía juega. Un solo Interclub.',540,1858,730,32,paper,'center','Georgia','700');
           cv.style.cssText='display:block;width:100%;max-width:480px;height:auto;margin:auto;border:1px solid #b69a52';
-          d.querySelector('[data-preview]').replaceChildren(cv);canvas=cv;dl.disabled=false;const missing=clubs.filter(n=>!pics.get(n)).length;status.textContent=matches.length+' enfrentamientos · 2160 × 3840 px · Cerámica andaluza'+(missing?' · '+missing+' escudos no disponibles.':'');
+          d.querySelector('[data-preview]').replaceChildren(cv);canvas=cv;dl.disabled=false;const missing=clubs.filter(n=>!pics.get(n)).length;status.textContent=matches.length+' enfrentamientos · 2160 × 3840 px · Azulejo verde'+(missing?' · '+missing+' escudos no disponibles.':'');
         }catch(e){if(v===version)status.textContent='No se pudo preparar el cartel: '+e.message}
       };
       sel.addEventListener('change',preview);dl.onclick=()=>{if(!canvas)return;const r=sel.value;canvas.toBlob(blob=>{if(!blob){status.textContent='No se pudo exportar la imagen.';return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Interclub-XV-Jornada-'+r+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)},'image/png')};d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{version++;d.remove()});d.showModal();preview();
