@@ -975,18 +975,19 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
       document.body.append(d);const sel=d.querySelector('[data-round]'),dl=d.querySelector('[data-download]'),status=d.querySelector('[data-status]');
       for(const r of rounds)sel.add(new Option('Jornada '+r,r));if(rounds.map(String).includes(String(preset)))sel.value=String(preset);
       let version=0,canvas=null;
-      const loadImage=async url=>{if(!url)return null;return new Promise(resolve=>{const im=new Image();im.crossOrigin='anonymous';let settled=false;const finish=v=>{if(settled)return;settled=true;clearTimeout(timer);resolve(v)};const timer=setTimeout(()=>finish(null),5000);im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=url})};
+      const loadImage=async url=>{if(!url)return null;return new Promise(resolve=>{const im=new Image();im.crossOrigin='anonymous';let settled=false;const finish=v=>{if(settled)return;settled=true;clearTimeout(timer);resolve(v)};const timer=setTimeout(()=>finish(null),20000);im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=url})};
       const preview=async()=>{
         const v=++version;canvas=null;dl.disabled=true;status.textContent='Preparando cartel…';
         try{
           const matches=all.filter(m=>String(m.round)===sel.value).sort((a,b)=>a.home.localeCompare(b.home,'es'));
           const names=new Map(state.clubs.map(c=>[c.name,c]));
           const clubs=[...new Set(matches.flatMap(m=>[m.home,m.away]))];
-          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-logo.png'),loadImage('https://cdn.pika.art/v2/creation/uploads/c37fae4c-5c5c-48ae-ad9f-c4fc17531305/94dbbb89553945f3aaaa9a92f3b3e961.png'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
+          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-logo.png'),loadImage('assets/cartel-azulejo-verde.png'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
           if(v!==version||!d.isConnected)return;
           const pics=new Map(clubs.map((n,i)=>[n,images[i]]));
           const W=1080,H=1920,deep='#06452c',paper='#fbf1d9',gold='#b88a35',ink='#143326';
-          if(!tile||!logo)throw Error('No se pudo cargar la plantilla o el logo oficial. Reintenta.');
+          if(!tile)throw Error('No se pudo cargar el fondo de azulejo verde. Reintenta.');
+          if(!logo)throw Error('No se pudo cargar el logo oficial del Interclub. Reintenta.');
           const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;cv.setAttribute('aria-label','Cartel de jornada '+sel.value+' con '+matches.length+' enfrentamientos');const c=cv.getContext('2d');c.scale(2,2);
           const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
           function text(t,x,y,size,color=ink,align='center',weight='700',family='Georgia'){c.fillStyle=color;c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y)}
