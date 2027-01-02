@@ -970,7 +970,7 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
       const all=[...(state.scheduledMatches||[]),...state.matches],rounds=[...new Set(all.map(m=>m.round))].sort((a,b)=>a-b);
       if(!rounds.length){window.alert('No hay jornadas publicadas todavía.');return}
       document.getElementById('round-poster-dialog')?.remove();
-      const d=document.createElement('dialog');d.id='round-poster-dialog';d.style.cssText='width:min(96vw,690px);max-height:92dvh;overflow:auto;background:#f7f2e3;color:#154c36;border:1px solid #b69a52;border-radius:16px;padding:12px;box-sizing:border-box';
+      const d=document.createElement('dialog');d.id='round-poster-dialog';d.style.cssText='position:fixed;inset:0;margin:auto;width:min(96vw,690px);max-height:86dvh;overflow:auto;background:#f7f2e3;color:#154c36;border:1px solid #b69a52;border-radius:18px;padding:16px;box-sizing:border-box;z-index:10000';
       d.innerHTML='<h2 style="margin:0 0 12px">Cartel general de jornada</h2><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><label>Jornada <select data-round></select></label><button type="button" data-download disabled>Descargar PNG</button><button type="button" data-close>Cerrar</button></div><p data-status role="status"></p><div data-preview style="text-align:center"></div>';
       document.body.append(d);const sel=d.querySelector('[data-round]'),dl=d.querySelector('[data-download]'),status=d.querySelector('[data-status]');
       for(const r of rounds)sel.add(new Option('Jornada '+r,r));if(rounds.map(String).includes(String(preset)))sel.value=String(preset);
@@ -982,49 +982,52 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
           const matches=all.filter(m=>String(m.round)===sel.value).sort((a,b)=>a.home.localeCompare(b.home,'es'));
           const names=new Map(state.clubs.map(c=>[c.name,c]));
           const clubs=[...new Set(matches.flatMap(m=>[m.home,m.away]))];
-          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-logo.png'),loadImage('assets/cartel-azulejo-verde.png'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
+          const [logo,...images]=await Promise.all([loadImage('assets/interclub-logo.png'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
           if(v!==version||!d.isConnected)return;
           const pics=new Map(clubs.map((n,i)=>[n,images[i]]));
-          const W=1080,H=1920,deep='#06452c',paper='#fbf1d9',gold='#b88a35',ink='#143326';
-          if(!tile)throw Error('No se pudo cargar el fondo de azulejo verde. Reintenta.');
+          const W=1080,H=1920,deep='#073e2e',green='#126148',paper='#fbf6e8',gold='#c8a562',ink='#143a2d';
           if(!logo)throw Error('No se pudo cargar el logo oficial del Interclub. Reintenta.');
           const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;cv.setAttribute('aria-label','Cartel de jornada '+sel.value+' con '+matches.length+' enfrentamientos');const c=cv.getContext('2d');c.scale(2,2);
           const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
-          function text(t,x,y,size,color=ink,align='center',weight='700',family='Georgia'){c.fillStyle=color;c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y)}
-          function fit(t,x,y,max,size,color=ink,align='center',family='Georgia',weight='700'){let z=size;do{c.font=weight+' '+z+'px '+family;if(c.measureText(t).width<=max)break;z--}while(z>11);text(t,x,y,z,color,align,weight,family)}
-          function team(t,x,y,max,size){t=String(t).toLocaleUpperCase('es');let lines=[],line='';c.font='700 '+size+'px Georgia';for(const word of t.split(/\s+/)){const n=line?line+' '+word:word;if(line&&c.measureText(n).width>max){lines.push(line);line=word}else line=n}if(line)lines.push(line);if(lines.length>3){fit(t,x,y,max,size,ink,'left');return}if(lines.length===3)size=Math.min(size,18);lines.forEach((v,i)=>fit(v,x,y+(i-(lines.length-1)/2)*(size+1),max,size,ink,'left'))}
+          function text(t,x,y,size,color=ink,align='center',weight='700',family='Arial'){c.fillStyle=color;c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y)}
+          function fit(t,x,y,max,size,color=ink,align='center',family='Arial',weight='700'){let z=size;do{c.font=weight+' '+z+'px '+family;if(c.measureText(String(t)).width<=max)break;z--}while(z>10);text(t,x,y,z,color,align,weight,family)}
+          function team(t,x,y,max,size){t=String(t);let lines=[],line='';c.font='700 '+size+'px Arial';for(const word of t.split(/\s+/)){const n=line?line+' '+word:word;if(line&&c.measureText(n).width>max){lines.push(line);line=word}else line=n}if(line)lines.push(line);if(lines.length>3){fit(t,x,y,max,size,ink,'left');return}if(lines.length===3)size=Math.min(size,19);lines.forEach((v,i)=>fit(v,x,y+(i-(lines.length-1)/2)*(size+2),max,size,ink,'left'))}
           function pic(im,x,y,w,h){if(!im||!im.naturalWidth||!im.naturalHeight)return;const z=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x+(w-im.naturalWidth*z)/2,y+(h-im.naturalHeight*z)/2,im.naturalWidth*z,im.naturalHeight*z)}
-          function rr(x,y,w,h,r,fill,border){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=2;c.stroke()}}
-          function diamond(x,y,r){c.beginPath();c.moveTo(x,y-r*.8);c.lineTo(x+r,y);c.lineTo(x,y+r*.8);c.lineTo(x-r,y);c.closePath();c.fillStyle=deep;c.fill();c.strokeStyle=gold;c.lineWidth=2;c.stroke()}
-          c.drawImage(tile,0,0,W,H);
-          // Keep the original painted ornamentation and replace all generated information.
-          // The official logo is drawn unchanged, on an opaque panel covering the sample logo.
-          rr(405,27,270,265,24,deep,null);
-          pic(logo,411,32,258,250);
-          // Remove the sample round title and counts using a clean ceramic panel.
-          rr(186,358,708,162,28,paper,gold);
-          fit('JORNADA '+sel.value,540,415,665,80,deep);
-          fit(clubs.length+' EQUIPOS  ·  '+matches.length+' ENFRENTAMIENTOS',540,485,670,28,deep);
-          // Overlay the entire sample schedule so no generated crest, name or time remains.
-          rr(42,530,996,1017,16,'#e6c891',gold);
-          const rowStart=536,rowH=1005/Math.max(1,matches.length);
+          function rr(x,y,w,h,r,fill,border){r=Math.min(r,w/2,h/2);c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=1.5;c.stroke()}}
+          function poly(pts,fill,stroke){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.4;c.stroke()}}
+          function tile(x,y,z){c.save();c.translate(x,y);c.scale(z/60,z/60);rect(0,0,60,60,'#f4edda');c.strokeStyle='#d2c3a0';c.lineWidth=1;c.strokeRect(0,0,60,60);for(let i=0;i<4;i++){c.save();c.translate(30,30);c.rotate(i*Math.PI/2);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-22,-7,-24,-25,0,-29);c.bezierCurveTo(24,-25,22,-7,0,0);c.fillStyle=i%2?green:deep;c.fill();c.restore()}poly([[30,20],[40,30],[30,40],[20,30]],gold);for(const [a,b] of [[5,5],[55,5],[5,55],[55,55]]){c.beginPath();c.arc(a,b,3,0,Math.PI*2);c.fillStyle=green;c.fill()}c.restore()}
+          rect(0,0,W,H,deep);
+          for(let x=0;x<W;x+=60){tile(x,0,60);tile(x,H-60,60)}
+          for(let y=60;y<H-60;y+=60){tile(0,y,60);tile(W-60,y,60)}
+          rect(61,61,W-122,H-122,gold);rect(66,66,W-132,H-132,deep);
+          // Header: genuine logo, high contrast, no substitute wordmark.
+          for(let x=78;x<1002;x+=42){c.globalAlpha=.16;tile(x,78,42);c.globalAlpha=1}
+          rr(398,88,284,190,20,deep,gold);pic(logo,415,96,250,174);
+          text('XV ANIVERSARIO  /  TEMPORADA 2027',540,304,20,'#e1c98e','center','700');
+          fit('JORNADA '+String(sel.value).padStart(2,'0'),540,367,850,82,paper,'center','Georgia');
+          text(clubs.length+' EQUIPOS  ·  '+matches.length+' ENFRENTAMIENTOS',540,423,25,'#e1c98e');
+          rect(81,455,918,2,gold);
+          const rowStart=505,rowH=1265/Math.max(1,matches.length);
+          text('LOCAL',292,481,19,paper);text('VISITANTE',661,481,19,paper);text('FECHA / HORA',921,481,16,paper);
           const sched=m=>{const raw=String(m.date||''),date=/^\d{4}-\d{2}-\d{2}/.test(raw)?raw.slice(0,10).split('-').reverse().join('/'):'',val=String(m.time||m.scheduled_time||''),tm=val.match(/^([01]\d|2[0-3]):[0-5]\d/)||raw.match(/[T ]([01]\d|2[0-3]):[0-5]\d/);return {date,hour:tm?tm[0].replace(/^[T ]/,'')+' h':''}};
           matches.forEach((m,i)=>{
-            const y=rowStart+i*rowH,h=rowH-1,mid=y+h/2,sz=Math.min(53,h-7),sc=sched(m);
-            rect(48,y,984,h,i%2?'#f5e8cb':'#fff4dd');
-            rect(48,y,58,h,deep);text(i+1,77,mid,Math.min(31,h*.56),paper);
-            pic(pics.get(m.home),113,mid-sz/2,sz,sz);team(m.home,177,mid,232,Math.min(23,Math.floor(h*.38)));
-            diamond(439,mid,25);text('VS',439,mid,17,paper);
-            pic(pics.get(m.away),475,mid-sz/2,sz,sz);team(m.away,539,mid,265,Math.min(23,Math.floor(h*.38)));
-            rect(815,y+5,1,h-10,gold);
+            const y=rowStart+i*rowH,h=rowH-5,mid=y+h/2,sz=Math.min(62,h-8),sc=sched(m);
+            rr(79,y,922,h,9,i%2?'#f0ead8':paper);
+            rect(79,y+5,4,h-10,gold);
+            text(String(i+1).padStart(2,'0'),104,mid,Math.min(17,h*.4),green);
+            rr(122,mid-sz/2,sz,sz,8,'#fffdf7');pic(pics.get(m.home),125,mid-sz/2+3,sz-6,sz-6);team(m.home,192,mid,251,Math.min(24,Math.floor(h*.36)));
+            poly([[469,mid-20],[489,mid],[469,mid+20],[449,mid]],green);text('VS',469,mid,13,paper);
+            rr(495,mid-sz/2,sz,sz,8,'#fffdf7');pic(pics.get(m.away),498,mid-sz/2+3,sz-6,sz-6);team(m.away,565,mid,255,Math.min(24,Math.floor(h*.36)));
+            rect(829,y+9,1,h-18,'#d7c8a4');
             const confirmed=sc.date||sc.hour;
-            rr(827,mid-Math.min(24,h*.40),196,Math.min(48,h*.80),10,confirmed?deep:'#fff3d9',gold);
-            if(sc.date&&sc.hour){fit(sc.date,925,mid-10,183,17,paper);fit(sc.hour,925,mid+10,183,17,paper)}
-            else if(confirmed)fit(sc.date||sc.hour,925,mid,183,20,paper);
-            else {text('Horario por',925,mid-8,17,ink,'center','600');text('confirmar',925,mid+10,17,ink,'center','600')}
-            rect(48,y+h,984,1,gold);
+            rr(840,mid-Math.min(28,h*.4),150,Math.min(56,h*.8),8,confirmed?green:'#e7dfc9');
+            if(sc.date&&sc.hour){fit(sc.date,915,mid-11,143,18,paper);fit(sc.hour,915,mid+11,143,19,paper)}
+            else if(confirmed)fit(sc.date||sc.hour,915,mid,143,18,paper);
+            else {text('Horario por',915,mid-9,15,ink,'center','500');text('confirmar',915,mid+9,15,ink,'center','500')}
           });
-          cv.style.cssText='display:block;width:100%;max-width:480px;height:auto;margin:auto;border:1px solid #b69a52';
+          rect(81,1783,918,1,gold);
+          text('Andalucía juega. Un solo Interclub.',540,1823,30,paper,'center','700','Georgia');
+          cv.style.cssText='display:block;width:100%;max-width:580px;height:auto;margin:auto;border:1px solid #b69a52;border-radius:5px';
           d.querySelector('[data-preview]').replaceChildren(cv);canvas=cv;dl.disabled=false;const missing=clubs.filter(n=>!pics.get(n)).length;status.textContent=matches.length+' enfrentamientos · 2160 × 3840 px · Azulejo verde'+(missing?' · '+missing+' escudos no disponibles.':'');
         }catch(e){if(v===version)status.textContent='No se pudo preparar el cartel: '+e.message}
       };
