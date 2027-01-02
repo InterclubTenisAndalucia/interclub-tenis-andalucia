@@ -982,37 +982,39 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
           const matches=all.filter(m=>String(m.round)===sel.value).sort((a,b)=>a.home.localeCompare(b.home,'es'));
           const names=new Map(state.clubs.map(c=>[c.name,c]));
           const clubs=[...new Set(matches.flatMap(m=>[m.home,m.away]))];
-          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-15.png'),loadImage('assets/azulejo-andaluz.svg'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
+          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-logo.png'),loadImage('assets/azulejo-andaluz.svg'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
           if(v!==version||!d.isConnected)return;
           const pics=new Map(clubs.map((n,i)=>[n,images[i]]));
-          const W=1080,H=1920,green='#0d382d',paper='#f7f1df',gold='#e4bc73',ink='#143b2f';
+          const W=1080,H=1920,green='#104731',deep='#073a28',paper='#fbf4df',gold='#bb8a35',blue='#164b81',ink='#122e24';
           const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;cv.setAttribute('aria-label','Cartel de jornada '+sel.value+' con '+matches.length+' enfrentamientos');const c=cv.getContext('2d');c.scale(2,2);
           const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
-          function text(t,x,y,size,color=paper,align='center',weight='700',family='Arial'){c.fillStyle=color;c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y)}
-          function fit(t,x,y,max,size,color=paper,align='center',family='Arial',weight='700'){let z=size;do{c.font=weight+' '+z+'px '+family;if(c.measureText(t).width<=max)break;z--}while(z>12);text(t,x,y,z,color,align,weight,family)}
-          function team(t,x,y,max,size,align){let lines=[],line='';c.font='700 '+size+'px Arial';for(const word of t.split(/\s+/)){const next=line?line+' '+word:word;if(line&&c.measureText(next).width>max){lines.push(line);line=word}else line=next}if(line)lines.push(line);if(lines.length>2){fit(t,x,y,max,size,paper,align);return}lines.forEach((v,i)=>fit(v,x,y+(i-(lines.length-1)/2)*(size+3),max,size,paper,align))}
+          function text(t,x,y,size,color=ink,align='center',weight='700',family='Georgia'){c.fillStyle=color;c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y)}
+          function fit(t,x,y,max,size,color=ink,align='center',family='Georgia',weight='700'){let z=size;do{c.font=weight+' '+z+'px '+family;if(c.measureText(t).width<=max)break;z--}while(z>12);text(t,x,y,z,color,align,weight,family)}
+          function team(t,x,y,max,size){t=String(t).toLocaleUpperCase('es');let lines=[],line='';c.font='700 '+size+'px Georgia';for(const word of t.split(/\s+/)){const next=line?line+' '+word:word;if(line&&c.measureText(next).width>max){lines.push(line);line=word}else line=next}if(line)lines.push(line);if(lines.length>3){fit(t,x,y,max,size,ink,'left');return}if(lines.length===3)size=Math.min(size,20);lines.forEach((v,i)=>fit(v,x,y+(i-(lines.length-1)/2)*(size+2),max,size,ink,'left'))}
           function pic(im,x,y,w,h){if(!im||!im.naturalWidth||!im.naturalHeight)return;const z=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x+(w-im.naturalWidth*z)/2,y+(h-im.naturalHeight*z)/2,im.naturalWidth*z,im.naturalHeight*z)}
-          function roundRect(x,y,w,h,r,fill,border){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=1;c.stroke()}}
-          function star(x,y,r,fill,outline){c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,rr=i%2?r*.58:r;const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(outline){c.strokeStyle=outline;c.lineWidth=2;c.stroke()}}
-          const bg=c.createLinearGradient(0,0,1080,1920);bg.addColorStop(0,'#1c5b45');bg.addColorStop(.38,'#0c342a');bg.addColorStop(1,'#061e19');rect(0,0,W,H,bg);
-          // Large engraved Andalusian geometry, not a repetitive picture frame.
-          c.save();c.globalAlpha=.13;for(let y=-40;y<2200;y+=148)for(let x=-70;x<1200;x+=148){star(x,y,101,null,'#bcceaa');star(x,y,48,null,'#d7b87a')}c.restore();
-          const halo=c.createRadialGradient(540,45,20,540,45,580);halo.addColorStop(0,'rgba(239,219,157,.20)');halo.addColorStop(1,'rgba(239,219,157,0)');rect(0,0,W,450,halo);
-          rect(0,0,W,8,gold);rect(0,H-8,W,8,gold);
-          // Editorial header with official badge and large round number.
-          roundRect(46,32,104,104,20,'#103b30','#987745');pic(logo,52,38,92,92);
-          text('INTERCLUB TENIS ANDALUCÍA',172,55,26,paper,'left','800');
-          text('XV EDICIÓN  /  15º ANIVERSARIO',173,91,19,gold,'left','700');
-          text('2027',1032,57,25,gold,'right','700');
-          text('CALENDARIO OFICIAL',1032,94,15,'#c7d7c7','right','600');
-          rect(47,150,985,1,'#759480');
-          fit('JORNADA '+String(sel.value).padStart(2,'0'),46,204,980,91,paper,'left','Arial','900');
-          text(clubs.length+' EQUIPOS',49,270,24,gold,'left','700');
-          text(matches.length+' ENFRENTAMIENTOS',1031,270,24,gold,'right','700');
-          // Tiles as a ceremonial central band.
-          for(let x=62;x<1040;x+=46){star(x,303,18,x%3===0?'#d4ad67':'#42795e','#d4ad67');star(x,303,7,paper,null)}
-          text('LOCAL',52,342,17,'#bad0bd','left','700');text('VISITANTE',1028,342,17,'#bad0bd','right','700');
-          const rowStart=362,rowH=Math.min(91,Math.floor(1438/Math.max(1,matches.length)));
+          function roundRect(x,y,w,h,r,fill,border,sw=1){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(border){c.strokeStyle=border;c.lineWidth=sw;c.stroke()}}
+          function frame(x,y,w,h,fill,border,sw=3){let k=Math.min(34,h*.25);c.beginPath();c.moveTo(x+k,y);c.lineTo(x+w-k,y);c.quadraticCurveTo(x+w-k,y+k,x+w,y+k);c.lineTo(x+w,y+h-k);c.quadraticCurveTo(x+w-k,y+h-k,x+w-k,y+h);c.lineTo(x+k,y+h);c.quadraticCurveTo(x+k,y+h-k,x,y+h-k);c.lineTo(x,y+k);c.quadraticCurveTo(x+k,y+k,x+k,y);c.closePath();c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=sw;c.stroke()}}
+          function diamond(x,y,r,fill,outline){c.beginPath();c.moveTo(x,y-r*.73);c.lineTo(x+r,y);c.lineTo(x,y+r*.73);c.lineTo(x-r,y);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=outline;c.lineWidth=2;c.stroke()}
+          function flower(x,y,r,col){c.save();c.translate(x,y);for(let i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);c.beginPath();c.moveTo(0,-r*.10);c.bezierCurveTo(-r*.34,-r*.3,-r*.28,-r*.80,0,-r);c.bezierCurveTo(r*.28,-r*.80,r*.34,-r*.3,0,-r*.10);c.fillStyle=col;c.fill();c.strokeStyle='#e6c883';c.lineWidth=.9;c.stroke();c.restore()}c.beginPath();c.arc(0,0,r*.17,0,Math.PI*2);c.fillStyle=gold;c.fill();c.restore()}
+          function corner(x,y,flipX,flipY){c.save();c.translate(x,y);c.scale(flipX,flipY);c.beginPath();c.moveTo(0,0);c.lineTo(230,0);c.bezierCurveTo(194,28,187,86,125,94);c.bezierCurveTo(119,158,65,161,0,230);c.closePath();c.fillStyle='#f3e7c7';c.fill();c.strokeStyle=gold;c.lineWidth=5;c.stroke();c.clip();c.strokeStyle=blue;c.lineWidth=7;c.beginPath();c.moveTo(5,206);c.bezierCurveTo(15,100,124,170,104,75);c.bezierCurveTo(90,14,145,34,218,6);c.stroke();for(const [a,b,r] of [[48,48,37],[128,32,28],[28,132,27],[91,89,18]])flower(a,b,r,blue);for(let i=0;i<5;i++){c.save();c.translate(53+i*23,157-i*27);c.rotate(-.8);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-17,-18,0,-36);c.quadraticCurveTo(17,-18,0,0);c.fillStyle=green;c.fill();c.restore()}c.restore()}
+          const bg=c.createLinearGradient(0,0,1080,1920);bg.addColorStop(0,'#fff9e9');bg.addColorStop(.58,'#f8f0db');bg.addColorStop(1,'#eee0bd');rect(0,0,W,H,bg);
+          // Subtle paper grain, deterministic so exports are repeatable.
+          c.save();c.globalAlpha=.065;let seed=2701;for(let i=0;i<16000;i++){seed=(seed*1664525+1013904223)>>>0;const x=seed%W;seed=(seed*1664525+1013904223)>>>0;const y=seed%H;rect(x,y,1+(seed%3),1,'#755727')}c.restore();
+          c.strokeStyle=green;c.lineWidth=10;c.strokeRect(7,7,1066,1906);c.strokeStyle=gold;c.lineWidth=3;c.strokeRect(16,16,1048,1888);c.strokeStyle='#e3c88a';c.lineWidth=1;c.strokeRect(23,23,1034,1874);
+          corner(20,20,1,1);corner(1060,20,-1,1);corner(20,1900,1,-1);corner(1060,1900,-1,-1);
+          // Official artwork only — no recreated tournament wordmark.
+          frame(238,34,604,168,deep,gold,5);
+          frame(248,44,584,148,green,'#e1bd6e',1.5);
+          if(!logo)throw Error('No se pudo cargar el logo oficial del Interclub');
+          pic(logo,327,47,426,141);
+          for(const [x,dir] of [[216,-1],[864,1]]){c.save();c.translate(x,125);c.scale(dir,1);c.strokeStyle=gold;c.lineWidth=2;c.beginPath();c.moveTo(0,55);c.quadraticCurveTo(45,0,21,-45);c.stroke();for(let j=0;j<6;j++){c.save();c.translate(5+j*4,45-j*16);c.rotate(-.6+j*.11);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(20,-3,19,-22);c.quadraticCurveTo(1,-16,0,0);c.fillStyle=gold;c.fill();c.restore()}c.restore()}
+          frame(370,207,340,36,'#e4be6e',gold,2);text('XV ANIVERSARIO',540,225,22,deep);
+          frame(73,254,934,99,deep,gold,5);frame(82,263,916,81,green,'#e4be6e',1);
+          flower(125,303,19,'#e7cc88');flower(955,303,19,'#e7cc88');
+          fit('JORNADA '+sel.value,540,303,752,66,paper);
+          text(clubs.length+' EQUIPOS  ·  '+matches.length+' ENFRENTAMIENTOS',540,382,29,deep);
+          const rowStart=430,rowH=Math.min(78,Math.floor(1250/Math.max(1,matches.length)));
+          text('LOCAL',250,414,16,green);text('VISITANTE',634,414,16,green);text('HORARIO',937,414,16,green);
           const schedule=(m)=>{
             const raw=String(m.date||'');
             const date=/^\d{4}-\d{2}-\d{2}/.test(raw)?raw.slice(0,10).split('-').reverse().join('/'):'';
@@ -1021,28 +1023,30 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
             const hour=tm?tm[0].replace(/^[T ]/,'')+' h':'';
             return {date,hour,confirmed:!!(date||hour)};
           };
+          roundRect(35,rowStart-4,1010,matches.length*rowH+8,18,'#e9d8b5',gold,3);
           matches.forEach((m,i)=>{
-            const y=rowStart+i*rowH,h=rowH-5,mid=y+h/2,sch=schedule(m),sz=Math.min(66,h-12);
-            const panel=c.createLinearGradient(45,y,1035,y+h);panel.addColorStop(0,i%2?'#235342':'#2b5b46');panel.addColorStop(.5,'#173c30');panel.addColorStop(1,i%2?'#235342':'#2b5b46');
-            roundRect(43,y,994,h,13,panel,'#66816a');
-            roundRect(54,mid-sz/2,sz,sz,9,'#f8f3e7');pic(pics.get(m.home),59,mid-sz/2+5,sz-10,sz-10);
-            roundRect(1026-sz,mid-sz/2,sz,sz,9,'#f8f3e7');pic(pics.get(m.away),1031-sz,mid-sz/2+5,sz-10,sz-10);
-            team(m.home,134,mid,290,Math.min(27,Math.floor(h*.34)),'left');
-            team(m.away,946,mid,290,Math.min(27,Math.floor(h*.34)),'right');
-            rect(439,y+12,1,h-24,'#76907a');rect(640,y+12,1,h-24,'#76907a');
-            if(sch.confirmed){
-              text('VS',540,mid-23,15,gold);
-              if(sch.date&&sch.hour){fit(sch.date,540,mid-2,185,18,paper);fit(sch.hour,540,mid+20,185,20,gold)}
-              else fit(sch.date||sch.hour,540,mid+7,185,22,gold);
-            }else{
-              text('VS',540,mid-15,23,gold,'center','800');
-              text('Horario por confirmar',540,mid+14,15,'#d1dfd0','center','500');
-            }
+            const y=rowStart+i*rowH,h=rowH-2,mid=y+h/2,sch=schedule(m),sz=Math.min(59,h-10);
+            rect(41,y,998,h,i%2?'#f7ecd3':'#fff9eb');
+            frame(49,mid-22,53,44,deep,gold,2);text(i+1,75,mid,25,paper);
+            pic(pics.get(m.home),112,mid-sz/2,sz,sz);team(m.home,180,mid,239,Math.min(23,Math.floor(h*.30)));
+            diamond(450,mid,28,deep,gold);text('VS',450,mid,17,paper);
+            pic(pics.get(m.away),488,mid-sz/2,sz,sz);team(m.away,557,mid,257,Math.min(23,Math.floor(h*.30)));
+            rect(823,y+8,1,h-16,'#c7a773');
+            if(sch.confirmed){roundRect(835,mid-24,193,48,9,deep,gold,1.5);if(sch.date&&sch.hour){fit(sch.date,931,mid-10,174,19,paper);fit(sch.hour,931,mid+11,174,19,paper)}else fit(sch.date||sch.hour,931,mid,174,20,paper)}
+            else{roundRect(835,mid-24,193,48,9,'#faf1dc',gold,1);text('Horario por',931,mid-9,17,ink,'center','600','Georgia');text('confirmar',931,mid+11,17,ink,'center','600','Georgia')}
+            rect(41,y+h,998,1,'#c8a05b');
           });
-          rect(48,1810,984,1,'#a98a52');star(62,1856,20,null,gold);star(1018,1856,20,null,gold);
-          fit('Andalucía juega. Un solo Interclub.',540,1853,870,34,paper,'center','Georgia','700');
+          // Stylised Andalusian white-village frieze, decorative rather than a real location.
+          const skyY=1693;
+          c.save();c.beginPath();c.rect(25,skyY,1030,145);c.clip();
+          c.beginPath();c.moveTo(25,1798);c.lineTo(25,1754);c.lineTo(180,1700);c.lineTo(300,1740);c.lineTo(410,1710);c.lineTo(540,1750);c.lineTo(670,1706);c.lineTo(850,1743);c.lineTo(1055,1698);c.lineTo(1055,1838);c.lineTo(25,1838);c.closePath();c.fillStyle='#b9c3a1';c.fill();
+          c.beginPath();c.moveTo(25,1838);c.lineTo(25,1794);c.quadraticCurveTo(200,1749,395,1795);c.quadraticCurveTo(650,1746,1055,1778);c.lineTo(1055,1838);c.closePath();c.fillStyle='#648369';c.fill();
+          for(let i=0;i<27;i++){const x=85+i*34,y=1780+(i*19%29),bw=28+(i*7%14),bh=22+(i*11%21);rect(x,y-bh,bw,bh,'#fff4d8');rect(x-1,y-bh,bw+2,4,'#a4793e');rect(x+5,y-12,4,7,'#466b54');rect(x+bw-10,y-12,4,7,'#466b54')}
+          rect(518,1718,30,87,'#f7ebc7');rect(527,1730,12,16,green);c.beginPath();c.moveTo(512,1718);c.lineTo(533,1694);c.lineTo(554,1718);c.fillStyle='#ae8345';c.fill();
+          c.restore();
+          frame(152,1824,776,67,deep,gold,4);fit('Andalucía juega. Un solo Interclub.',540,1858,730,32,paper,'center','Georgia','700');
           cv.style.cssText='display:block;width:100%;max-width:480px;height:auto;margin:auto;border:1px solid #b69a52';
-          d.querySelector('[data-preview]').replaceChildren(cv);canvas=cv;dl.disabled=false;const missing=clubs.filter(n=>!pics.get(n)).length;status.textContent=matches.length+' enfrentamientos · 2160 × 3840 px · Edición deportiva'+(missing?' · '+missing+' escudos no disponibles.':'');
+          d.querySelector('[data-preview]').replaceChildren(cv);canvas=cv;dl.disabled=false;const missing=clubs.filter(n=>!pics.get(n)).length;status.textContent=matches.length+' enfrentamientos · 2160 × 3840 px · Cerámica andaluza'+(missing?' · '+missing+' escudos no disponibles.':'');
         }catch(e){if(v===version)status.textContent='No se pudo preparar el cartel: '+e.message}
       };
       sel.addEventListener('change',preview);dl.onclick=()=>{if(!canvas)return;const r=sel.value;canvas.toBlob(blob=>{if(!blob){status.textContent='No se pudo exportar la imagen.';return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Interclub-XV-Jornada-'+r+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)},'image/png')};d.querySelector('[data-close]').onclick=()=>d.close();d.addEventListener('close',()=>{version++;d.remove()});d.showModal();preview();
