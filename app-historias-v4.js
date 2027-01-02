@@ -982,7 +982,7 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
           const matches=all.filter(m=>String(m.round)===sel.value).sort((a,b)=>a.home.localeCompare(b.home,'es'));
           const names=new Map(state.clubs.map(c=>[c.name,c]));
           const clubs=[...new Set(matches.flatMap(m=>[m.home,m.away]))];
-          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-blanco.svg'),loadImage('assets/cartel-azulejo-verde.png'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
+          const [logo,tile,header,...images]=await Promise.all([loadImage('assets/interclub-blanco.svg'),loadImage('assets/cartel-azulejo-verde.png'),loadImage('assets/cartel-cabecera-limpia.png'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
           if(v!==version||!d.isConnected)return;
           const pics=new Map(clubs.map((n,i)=>[n,images[i]]));
           const W=1080,H=1920,deep='#06452c',paper='#fbf1d9',gold='#b88a35',ink='#143326';
@@ -997,15 +997,12 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
           function rr(x,y,w,h,r,fill,border){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=2;c.stroke()}}
           function diamond(x,y,r){c.beginPath();c.moveTo(x,y-r*.8);c.lineTo(x+r,y);c.lineTo(x,y+r*.8);c.lineTo(x-r,y);c.closePath();c.fillStyle=deep;c.fill();c.strokeStyle=gold;c.lineWidth=2;c.stroke()}
           c.drawImage(tile,0,0,W,H);
-          // Keep the original painted ornamentation and replace all generated information.
-          // The official logo is drawn unchanged, on an opaque panel covering the sample logo.
-          rr(405,27,270,265,24,deep,null);
-          // El SVG original tiene márgenes transparentes: compensarlos sin alterar sus trazados.
-          c.drawImage(logo,379,-5,322,322);
-          // Remove the sample round title and counts using a clean ceramic panel.
-          rr(186,358,708,162,28,paper,gold);
-          fit('JORNADA '+sel.value,540,415,665,80,deep);
-          fit(clubs.length+' EQUIPOS  ·  '+matches.length+' ENFRENTAMIENTOS',540,485,670,28,deep);
+          if(!header)throw Error('No se pudo cargar la cabecera limpia.');
+          c.drawImage(header,0,0,W,460*H/1672);
+          // Preserve original ceramic lettering, replacing only the numeral and counts.
+          c.drawImage(logo,398,-8,284,284);
+          fit(String(sel.value),818,418,84,108,gold,'center','Georgia','700');
+          fit(clubs.length+' EQUIPOS  ·  '+matches.length+' ENFRENTAMIENTOS',540,500,780,29,deep);
           // Overlay the entire sample schedule so no generated crest, name or time remains.
           rr(42,530,996,1017,16,'#e6c891',gold);
           const rowStart=536,rowH=1005/Math.max(1,matches.length);
