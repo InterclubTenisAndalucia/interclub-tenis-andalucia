@@ -1,0 +1,19 @@
+name: Importar cabecera limpia
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/importar-cabecera-limpia.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fL --retry 2 --max-time 60 'https://cdn.pika.art/v2/creation/uploads/c37fae4c-5c5c-48ae-ad9f-c4fc17531305/87175072ecce4069a8dbcc9b2d9036fd.png' -o assets/cartel-cabecera-limpia.png
+          python -c "import struct,pathlib; b=pathlib.Path('assets/cartel-cabecera-limpia.png').read_bytes(); assert b[:8]==bytes.fromhex('89504e470d0a1a0a'); assert struct.unpack('>II',b[16:24])==(941,460)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/cartel-cabecera-limpia.png
+          git diff --cached --quiet || (git commit -m "Guardar cabecera de cerámica limpia" && git push origin HEAD:main)
