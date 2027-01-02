@@ -2177,7 +2177,35 @@ html[data-s8-theme="dark"]:not(.ia-locked) #pwa-nav a.ia-screen-active{backgroun
 #calendario .ita-cal-fixture{contain-intrinsic-size:auto 150px}
 body.ia-section-screen:has(#calendario.ia-screen-target) #pwa-install{display:none!important}
 }
-</style><script id="ita-nav-safe-space">(()=>{const nav=document.getElementById('pwa-nav');if(!nav)return;let last=0;function measure(){const h=Math.ceil(nav.getBoundingClientRect().height);if(h>0&&h!==last){last=h;document.documentElement.style.setProperty('--ita-nav-clear',h+'px')}}if('ResizeObserver'in window)new ResizeObserver(measure).observe(nav);window.addEventListener('resize',measure,{passive:true});requestAnimationFrame(measure)})();</script></body>
+</style><script id="ita-nav-safe-space">(()=>{const nav=document.getElementById('pwa-nav');if(!nav)return;let last=0;function measure(){const h=Math.ceil(nav.getBoundingClientRect().height);if(h>0&&h!==last){last=h;document.documentElement.style.setProperty('--ita-nav-clear',h+'px')}}if('ResizeObserver'in window)new ResizeObserver(measure).observe(nav);window.addEventListener('resize',measure,{passive:true});requestAnimationFrame(measure)})();</script><style id="calendar-ceramic-r4">
+#calendario.ita-cal-page{--cal-tile:url("assets/azulejo-andaluz.svg");--cal-border:#b89a56;--cal-crest-size:84px;border:1px solid var(--cal-border);border-radius:18px;background:var(--cal-tile) center/120px #f7f1df;box-shadow:0 6px 20px #173a2414}
+#calendario .ita-cal-hero{background:linear-gradient(110deg,#0b3e2be8,#15593bde),var(--cal-tile) center/100px;position:relative;border-bottom:5px double #c2a15f;padding:28px 30px}
+#calendario .ita-cal-hero::after{content:"";position:absolute;inset:7px;border:1px solid #e4ce9870;pointer-events:none}
+#calendario .ita-cal-inner{margin:8px;padding:18px 20px 24px;border:1px solid #b89a5670;background:#fffaf0f5;border-radius:10px}
+#calendario .ita-cal-stats span{background:linear-gradient(#fffdf6de,#f4eedcde),var(--cal-tile) center/82px;border:1px solid #c9b57b;border-radius:5px;box-shadow:inset 0 0 0 3px #fffaf0}
+#calendario .ita-cal-group{margin:16px 0 22px}
+#calendario .ita-cal-grouphead{position:relative;margin:10px 0 12px;padding:12px 12px;border:1px solid #b9a56c;border-left:4px solid #15533b;border-radius:4px;background:linear-gradient(90deg,#f9f4e5f5,#f9f4e5ba),var(--cal-tile) right center/94px}
+#calendario .ita-cal-grouphead small{color:#216045;font-weight:800;letter-spacing:.13em}
+#calendario .ita-cal-grouphead h3{margin:3px 0 0}
+#calendario .ita-cal-fixture{position:relative;background:linear-gradient(#fffdf9,#fffaf0);border:1px solid #bfa66b;border-radius:10px;box-shadow:inset 0 0 0 3px #f5ecd4;overflow:hidden;padding:18px 12px 12px;contain-intrinsic-size:auto 194px}
+#calendario .ita-cal-fixture::before{content:"";display:block;position:absolute;inset:0 0 auto;height:7px;background:var(--cal-tile) center/36px;border-bottom:1px solid #bfa66b;pointer-events:none}
+#calendario .ita-cal-pair{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}
+#calendario .ita-cal-team{min-width:0;grid-template-rows:var(--cal-crest-size) auto;gap:7px}
+#calendario .ita-cal-team .crest,#calendario .ita-cal-team .crest.crest--photo{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:var(--cal-crest-size)!important;height:var(--cal-crest-size)!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:none!important;margin:0!important;padding:0!important;flex:none!important;border:1px solid #e2d5b8!important;border-radius:8px!important;background:#fff!important;box-shadow:none!important;overflow:hidden!important;aspect-ratio:1/1}
+#calendario .ita-cal-team .crest img{position:absolute!important;inset:5px!important;display:block!important;box-sizing:border-box!important;width:calc(100% - 10px)!important;height:calc(100% - 10px)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center center!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;transform:none!important;clip-path:none!important;filter:none!important;box-shadow:none!important}
+#calendario .ita-cal-team small{font-size:10px;letter-spacing:.09em;color:#55715e}
+#calendario .ita-cal-team b{font-size:14px;line-height:1.25;color:#17452f}
+#calendario .ita-cal-vs{min-width:36px;min-height:36px;border:1px solid #bc9c54;border-radius:5px;background:#f4ead0;box-shadow:inset 0 0 0 2px #fffaf0;color:#745820}
+#calendario .ita-cal-meta{border-top:1px solid #d5c29a;margin-top:12px;padding:9px 3px 0;font-size:10px}
+#calendario .ita-cal-details{border:3px double #bfa66b;border-radius:8px;background:#154c36;box-shadow:none}
+html[data-s8-theme="dark"] #calendario{background:#20392b}
+html[data-s8-theme="dark"] #calendario .ita-cal-inner{background:#182e24;border-color:#536957}
+html[data-s8-theme="dark"] #calendario .ita-cal-fixture{background:#243c30;box-shadow:inset 0 0 0 3px #345143;border-color:#6f7855}
+html[data-s8-theme="dark"] #calendario .ita-cal-stats span,html[data-s8-theme="dark"] #calendario .ita-cal-grouphead{background:#243c30;box-shadow:none;border-color:#6f7855}
+html[data-s8-theme="dark"] #calendario .ita-cal-grouphead small{color:#b6cdb9}
+html[data-s8-theme="dark"] #calendario .ita-cal-team b{color:#f1f3e8}
+@media(max-width:800px){#calendario.ita-cal-page{--cal-crest-size:clamp(60px,19vw,78px);width:calc(100% - 14px);border-radius:12px}#calendario .ita-cal-hero{padding:21px 17px}#calendario .ita-cal-inner{margin:5px;padding:12px 9px 20px;border-radius:6px}#calendario .ita-cal-fixture{padding:17px 9px 11px;contain-intrinsic-size:auto 185px}#calendario .ita-cal-team b{font-size:clamp(11px,3.35vw,13px)}#calendario .ita-cal-team small{font-size:9px}#calendario .ita-cal-pair{gap:6px}#calendario .ita-cal-grouphead{padding:9px 8px}#calendario .ita-cal-vs{min-width:30px;min-height:32px;font-size:11px}#calendario .ita-cal-stats span{font-size:10px;min-height:62px}#calendario.ita-cal-page{margin-bottom:24px}}
+</style></body>
 </html>
 
 
