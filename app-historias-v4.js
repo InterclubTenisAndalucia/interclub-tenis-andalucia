@@ -644,6 +644,7 @@ async function loadData() {
         round: fixture.round_number,
         home: home.name,
         away: away.name,
+        date: fixture.scheduled_on,
         status: "Resultado validado",
         parts: games.map((game) => ({
           type: game.type === "doubles" ? "Dobles" : game.type === "individual_1" ? "Individual 1" : "Individual 2",
@@ -981,34 +982,57 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
           const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-15.png'),loadImage('assets/azulejo-andaluz.svg'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
           if(v!==version||!d.isConnected)return;
           const pics=new Map(clubs.map((n,i)=>[n,images[i]]));
-          const W=1080,H=1920,green='#103f30',paper='#f7f0dc',gold='#ba9b51';
+          const W=1080,H=1920,green='#124c39',paper='#fbf6e8',gold='#ba8c42',deep='#092e26',ink='#153b31';
           const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;cv.setAttribute('aria-label','Cartel de jornada '+sel.value+' con '+matches.length+' enfrentamientos');const c=cv.getContext('2d');c.scale(2,2);
           const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
-          function text(t,x,y,size,color=green,align='center',weight='700',family='Georgia'){c.fillStyle=color;c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y)}
-          function fit(t,x,y,max,size,color=green,align='center',family='Arial'){let s=size;do{c.font='700 '+s+'px '+family;if(c.measureText(t).width<=max)break;s--}while(s>14);text(t,x,y,s,color,align,'700',family)}
+          function text(t,x,y,size,color=ink,align='center',weight='700',family='Georgia'){c.fillStyle=color;c.font=weight+' '+size+'px '+family;c.textAlign=align;c.textBaseline='middle';c.fillText(String(t),x,y)}
+          function fit(t,x,y,max,size,color=ink,align='center',family='Arial',weight='700'){let s=size;do{c.font=weight+' '+s+'px '+family;if(c.measureText(t).width<=max)break;s--}while(s>12);text(t,x,y,s,color,align,weight,family)}
           function wrapped(t,x,y,max,size){let lines=[],line='';c.font='700 '+size+'px Arial';for(const word of t.split(/\s+/)){const next=line?line+' '+word:word;if(line&&c.measureText(next).width>max){lines.push(line);line=word}else line=next}if(line)lines.push(line);if(lines.length>2){fit(t,x,y,max,size);return}lines.forEach((s,i)=>fit(s,x,y+(i-(lines.length-1)/2)*(size+2),max,size))}
-          function pic(im,x,y,w,h){if(!im)return;const s=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x+(w-im.naturalWidth*s)/2,y+(h-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s)}
-          rect(0,0,W,H,green);
-          if(tile){for(let y=0;y<H;y+=100)for(let x=0;x<W;x+=100)pic(tile,x,y,100,100)}
-          rect(30,30,1020,1860,gold);rect(37,37,1006,1846,paper);rect(46,46,988,226,green);
-          pic(logo,69,67,140,130);
-          fit('XV INTERCLUB TENIS ANDALUCÍA',logo?620:540,100,logo?780:940,37,paper,'center','Georgia');
-          text('15º ANIVERSARIO  ·  2027',logo?620:540,143,24,gold);
-          text('JORNADA '+sel.value,540,216,65,paper);
-          text(clubs.length+' EQUIPOS  ·  '+matches.length+' ENFRENTAMIENTOS',540,303,29);
-          rect(58,335,964,52,green);text('LOCAL',275,361,24,paper);text('VISITANTE',805,361,24,paper);
-          const rowH=Math.min(88,Math.floor(1350/Math.max(1,matches.length)));
+          function pic(im,x,y,w,h){if(!im||!im.naturalWidth||!im.naturalHeight)return;const s=Math.min(w/im.naturalWidth,h/im.naturalHeight);c.drawImage(im,x+(w-im.naturalWidth*s)/2,y+(h-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s)}
+          function stroke(x,y,w,h,col,width=1){c.strokeStyle=col;c.lineWidth=width;c.strokeRect(x,y,w,h)}
+          function diamond(x,y,r,fill,border){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=1.5;c.stroke()}}
+          function ceramic(x,y,size){const r=size/2;c.save();c.translate(x,y);rect(-r+1,-r+1,size-2,size-2,'#efe5c9');stroke(-r+4,-r+4,size-8,size-8,'#bf9c5e',1);for(let a=0;a<8;a++){c.save();c.rotate(a*Math.PI/4);c.beginPath();c.moveTo(0,-r*.87);c.bezierCurveTo(-r*.48,-r*.65,-r*.35,-r*.26,0,-r*.08);c.bezierCurveTo(r*.35,-r*.26,r*.48,-r*.65,0,-r*.87);c.closePath();c.fillStyle=a%2?'#30766a':'#164b42';c.fill();c.strokeStyle='#c9a358';c.lineWidth=.8;c.stroke();c.restore()}diamond(0,0,r*.24,'#c89b48','#fdf0cd');c.restore()}
+          function roundRect(x,y,w,h,r,fill,border){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();c.fillStyle=fill;c.fill();if(border){c.strokeStyle=border;c.lineWidth=1.3;c.stroke()}}
+          rect(0,0,W,H,deep);
+          for(let x=30;x<W;x+=60){ceramic(x,30,60);ceramic(x,H-30,60)}
+          for(let y=90;y<H-30;y+=60){ceramic(30,y,60);ceramic(W-30,y,60)}
+          rect(59,59,962,1802,'#c7a361');rect(64,64,952,1792,paper);stroke(71,71,938,1778,green,2);
+          if(tile){c.save();c.globalAlpha=.22;for(let y=78;y<1840;y+=160)for(let x=80;x<1000;x+=160)pic(tile,x,y,160,160);c.restore()}
+          const grad=c.createLinearGradient(0,75,1080,330);grad.addColorStop(0,deep);grad.addColorStop(.52,'#1c5d46');grad.addColorStop(1,deep);
+          c.save();c.beginPath();c.moveTo(78,78);c.lineTo(1002,78);c.lineTo(1002,257);c.quadraticCurveTo(1002,298,963,298);c.lineTo(697,298);c.quadraticCurveTo(540,358,383,298);c.lineTo(117,298);c.quadraticCurveTo(78,298,78,257);c.closePath();c.fillStyle=grad;c.fill();c.strokeStyle=gold;c.lineWidth=3;c.stroke();c.clip();if(tile){c.globalAlpha=.10;for(let x=80;x<1002;x+=125)pic(tile,x,85,125,125)}c.restore();
+          for(const x of [115,965]){ceramic(x,112,54);diamond(x,252,11,'#ddbe7e')}
+          pic(logo,468,83,144,90);
+          fit('XV INTERCLUB TENIS ANDALUCÍA',540,188,840,35,'#fdf7e5','center','Georgia');
+          text('15º ANIVERSARIO  •  TEMPORADA 2027',540,221,18,'#e1c383','center','600','Arial');
+          fit('JORNADA '+sel.value,540,274,850,66,'#fff9e9','center','Georgia');
+          text(clubs.length+' EQUIPOS   ·   '+matches.length+' ENFRENTAMIENTOS',540,342,22,green,'center','700','Arial');
+          const lineY=367;rect(106,lineY,310,1,gold);rect(664,lineY,310,1,gold);diamond(540,lineY,7,gold);text('CALENDARIO OFICIAL',540,lineY,15,green,'center','700','Arial');
+          text('LOCAL',292,397,19,green,'center','700','Arial');text('VISITANTE',788,397,19,green,'center','700','Arial');
+          const rowH=Math.min(84,Math.floor(1344/Math.max(1,matches.length)));
+          const rowStart=416;
+          const schedule=(m)=>{
+            const raw=String(m.date||'');
+            const date=/^\d{4}-\d{2}-\d{2}/.test(raw)?raw.slice(0,10).split('-').reverse().join('/'):'';
+            const val=String(m.time||m.scheduled_time||'');
+            const tm=val.match(/^([01]\d|2[0-3]):[0-5]\d/)||raw.match(/[T ]([01]\d|2[0-3]):[0-5]\d/);
+            const hour=tm?tm[0].replace(/^[T ]/,'')+' h':'';
+            return {label:[date,hour].filter(Boolean).join(' · ')||'Horario por confirmar',confirmed:!!(date||hour)};
+          };
           matches.forEach((m,i)=>{
-            const y=390+i*rowH;rect(58,y,964,rowH-3,i%2?'#eee5d0':'#fffaf0');
-            const center=y+rowH*.36,crestSize=Math.min(47,rowH*.56);
-            pic(pics.get(m.home),73,center-crestSize/2,crestSize,crestSize);pic(pics.get(m.away),1007-crestSize,center-crestSize/2,crestSize,crestSize);
-            wrapped(m.home,305,center,345,Math.min(25,Math.floor(rowH*.31)));wrapped(m.away,775,center,345,Math.min(25,Math.floor(rowH*.31)));
-            text('VS',540,center,24,gold);
-            const date=m.date&&/^\d{4}-\d{2}-\d{2}$/.test(m.date)?m.date.split('-').reverse().join('/')+' · ':'';
-            const hour=typeof m.time==='string'&&/^\d{2}:\d{2}/.test(m.time)?m.time.slice(0,5):'Horario por confirmar';
-            text(date+hour,540,y+rowH*.82,Math.min(19,Math.floor(rowH*.23)),green,'center','500','Arial');
+            const y=rowStart+i*rowH,center=y+rowH*.35,crestSize=Math.min(50,rowH*.58),sch=schedule(m);
+            roundRect(89,y+2,902,rowH-6,9,i%2?'#f1e9d4':'#fffdf5','#d7c49b');
+            rect(90,y+11,3,rowH-24,gold);rect(987,y+11,3,rowH-24,gold);
+            diamond(102,center,4,gold);diamond(978,center,4,gold);
+            pic(pics.get(m.home),113,center-crestSize/2,crestSize,crestSize);pic(pics.get(m.away),967-crestSize,center-crestSize/2,crestSize,crestSize);
+            wrapped(m.home,332,center,322,Math.min(25,Math.floor(rowH*.30)));wrapped(m.away,748,center,322,Math.min(25,Math.floor(rowH*.30)));
+            diamond(540,center,23,green,gold);text('VS',540,center,15,paper,'center','700','Arial');
+            const sy=y+rowH*.79,sw=sch.confirmed?310:270;
+            roundRect(540-sw/2,sy-10,sw,21,10,sch.confirmed?'#205943':'#e9dfc6',null);
+            fit(sch.label,540,sy+1,sw-14,17,sch.confirmed?'#fff9e9':'#5d553e','center','Arial','600');
           });
-          rect(46,1773,988,101,green);fit('Andalucía juega. Un solo Interclub.',540,1824,920,38,paper,'center','Georgia');
+          const footerY=1776;rect(78,footerY,924,72,deep);stroke(82,footerY+4,916,64,gold,1);
+          for(const x of [112,968])diamond(x,footerY+36,10,gold);
+          fit('Andalucía juega. Un solo Interclub.',540,footerY+35,820,34,paper,'center','Georgia');
           cv.style.cssText='display:block;width:100%;max-width:480px;height:auto;margin:auto;border:1px solid #b69a52';
           d.querySelector('[data-preview]').replaceChildren(cv);canvas=cv;dl.disabled=false;const missing=clubs.filter(n=>!pics.get(n)).length;status.textContent=matches.length+' enfrentamientos · 2160 × 3840 px'+(missing?' · '+missing+' escudos no disponibles.':'');
         }catch(e){if(v===version)status.textContent='No se pudo preparar el cartel: '+e.message}
