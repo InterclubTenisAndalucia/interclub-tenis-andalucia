@@ -982,7 +982,7 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
           const matches=all.filter(m=>String(m.round)===sel.value).sort((a,b)=>a.home.localeCompare(b.home,'es'));
           const names=new Map(state.clubs.map(c=>[c.name,c]));
           const clubs=[...new Set(matches.flatMap(m=>[m.home,m.away]))];
-          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-logo.png'),loadImage('assets/cartel-azulejo-verde.png'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
+          const [logo,tile,...images]=await Promise.all([loadImage('assets/interclub-blanco.svg'),loadImage('assets/cartel-azulejo-verde.png'),...clubs.map(n=>loadImage(names.get(n)?.crest))]);
           if(v!==version||!d.isConnected)return;
           const pics=new Map(clubs.map((n,i)=>[n,images[i]]));
           const W=1080,H=1920,deep='#06452c',paper='#fbf1d9',gold='#b88a35',ink='#143326';
@@ -1000,7 +1000,8 @@ function openStoryEditor(m){document.querySelector("#story-editor-dialog")?.remo
           // Keep the original painted ornamentation and replace all generated information.
           // The official logo is drawn unchanged, on an opaque panel covering the sample logo.
           rr(405,27,270,265,24,deep,null);
-          pic(logo,411,32,258,250);
+          // El SVG original tiene márgenes transparentes: compensarlos sin alterar sus trazados.
+          c.drawImage(logo,379,-5,322,322);
           // Remove the sample round title and counts using a clean ceramic panel.
           rr(186,358,708,162,28,paper,gold);
           fit('JORNADA '+sel.value,540,415,665,80,deep);
